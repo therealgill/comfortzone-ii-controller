@@ -58,12 +58,18 @@ The controller board has two identical RS-485 terminal blocks, each labelled **V
 
 ### Unraid
 
-1. Copy this folder to `/mnt/user/appdata/czii-controller/`. Put your config at `config/config.yaml` (start from `config/config.example.yaml`).
-2. Plug in the adapter and confirm `ls /dev/ttyUSB*` shows it.
-3. Either use the template: copy `unraid/my-czii-controller.xml` to `/boot/config/plugins/dockerMan/templates-user/`, build the image (`docker build -t czii-controller:latest .` in the folder), then add the container from *Docker > Add Container > my-czii-controller*. It has a **Serial adapter** device row and every setting described. Or build with Compose (below).
+1. Plug in the adapter and confirm `ls /dev/ttyUSB*` shows it. Create `/mnt/user/appdata/czii-controller/config/config.yaml` (start from [`config/config.example.yaml`](config/config.example.yaml)).
+2. In an Unraid terminal, download the template:
+   ```
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-czii-controller.xml \
+     https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/unraid/czii-controller.xml
+   ```
+3. **Docker > Add Container**, choose the template **my-czii-controller** and fill in the settings. It has a **Serial adapter** device row and every setting described, and it pulls the published image `ghcr.io/therealgill/comfortzone-ii-controller`.
 4. Open `http://<unraid-ip>:8095` (the template maps 8095 to the app's 8080).
 
 If the log says permission denied on the serial port, run the container as root (the Unraid default), or add the container user to the group that owns the device.
+
+**Building it yourself instead:** copy this folder to `/mnt/user/appdata/czii-controller/`, run `docker build -t czii-controller:latest .` there, and change the template's *Repository* to `czii-controller:latest`.
 
 ### Docker Compose
 
@@ -72,11 +78,11 @@ cp docker-compose.example.yml docker-compose.yml     # then edit it (it is git-i
 docker compose up -d --build
 ```
 
-Without Compose, build the image and run it with the **device**, port 8080, volumes `/config` and `/data`, and the variables from the example file.
+To use the published image instead of building, replace `build: .` with `image: ghcr.io/therealgill/comfortzone-ii-controller:latest`. Without Compose, run the image (or one you built) with the **device**, port 8080, volumes `/config` and `/data`, and the variables from the example file.
 
 ### Updating
 
-Copy the new files over, rebuild the image, and recreate the container with the same settings. History, scenes and saved rules live in `/data` and survive.
+With the published image: on Unraid's Docker tab choose *Check for updates* and apply the update, or `docker compose pull && docker compose up -d`. If you build it yourself: copy the new files over, rebuild the image and recreate the container with the same settings. Either way, history, scenes and saved rules live in `/data` and survive.
 
 ## First run checklist
 

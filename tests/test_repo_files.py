@@ -95,3 +95,22 @@ def test_release_notes_come_from_the_changelog(tmp_path):
     real = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
     dated = re.findall(r"^## \[(\d+\.\d+)\] - (?!Unreleased)", real, re.M)[0]
     assert rn.notes(dated, real).strip()
+
+
+def test_unraid_template_points_at_the_published_image_and_its_own_file():
+    import xml.etree.ElementTree as ET
+    path = os.path.join(ROOT, "unraid", "czii-controller.xml")
+    t = ET.parse(path).getroot()
+    repo = t.findtext("Repository")
+    assert re.fullmatch(r"ghcr\.io/[a-z0-9-]+/comfortzone-ii-controller:latest", repo), repo
+    slug = repo[len("ghcr.io/"):].split(":")[0]
+    assert t.findtext("Project") == f"https://github.com/{slug}" and t.findtext("Support") == f"https://github.com/{slug}/issues"
+    assert t.findtext("TemplateURL") == f"https://raw.githubusercontent.com/{slug}/main/unraid/czii-controller.xml"
+    assert t.findtext("Name") == "czii-controller"
+    names = {c.get("Name") for c in t.findall("Config")}
+    assert {"APP_TITLE", "READ_ONLY", "CZ2_CONNECT", "CZ2_ZONES"} <= names
+    # the README and the Compose example name the same image as the release workflow publishes
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    assert f"ghcr.io/{slug}" in readme and f"raw.githubusercontent.com/{slug}/main/unraid/czii-controller.xml" in readme
+    assert f"ghcr.io/{slug}:latest" in open(os.path.join(ROOT, "docker-compose.example.yml"), encoding="utf-8").read()
+    assert "my-czii-controller.xml" not in readme.split("Building it yourself")[0].replace("templates-user/my-czii-controller.xml", "")

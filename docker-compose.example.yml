@@ -3,6 +3,7 @@
 services:
   hvac:
     build: .
+    # image: ghcr.io/therealgill/comfortzone-ii-controller:latest   # use the published image instead of building (remove the build line)
     container_name: czii-controller
     restart: unless-stopped
     # Optional: run unprivileged. Needs the serial device's group; check with

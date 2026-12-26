@@ -15,6 +15,14 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.12] - Unreleased
+
+### Changed
+- **The Unraid template installs the published image** (`ghcr.io/therealgill/comfortzone-ii-controller`) and now carries its support, project and template links. It was renamed to `unraid/czii-controller.xml`. The README's Unraid steps download it with one command and no longer need the source folder or a local build. Building the image yourself is still described.
+- The Compose example mentions the published image, and the README's update steps cover both ways of running it.
+
+---
+
 ## [3.11] - Unreleased
 
 ### Added
