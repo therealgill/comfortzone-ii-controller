@@ -9,7 +9,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 *The Home tab on the live system (screenshots in this README are real; names and coordinates are redacted).*
 
 **Contents**
-[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Credits and license](#credits-and-license)
+[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Reporting and security](#reporting-problems-and-security) · [Credits and license](#credits-and-license)
 
 ## What it does
 
@@ -392,6 +392,10 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | A room sensor shows stale | Home Assistant is not sending it; check the blueprint automation and the id spelling. Readings over 30 minutes old are ignored. |
 | Container will not start with `READ_ONLY=false` | Set `WEB_USER` + `WEB_PASS` or `API_TOKEN`. |
 | Serial "permission denied" | Run as root, or add the user to the device's group. |
+
+## Reporting problems and security
+
+Bugs and ideas go in the issue forms. They ask you to remove passwords, tokens and your coordinates first, because logs and config files can contain them. **Security problems should be reported privately**: see [SECURITY.md](SECURITY.md) for how, what is in scope and how to run the controller safely. Every push and pull request runs the tests and builds the Docker image (see `.github/workflows/ci.yml`).
 
 ## Credits and license
 

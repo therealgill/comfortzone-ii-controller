@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"        # the same major version as the container's Debian Python
+          cache: pip
+      - uses: actions/setup-node@v4     # the theme and color-scheme tests run under node
+        with:
+          node-version: "20"
+      - name: Install
+        run: python -m pip install -r requirements.txt pytest
+      - name: Run the tests
+        run: python -m pytest tests -q
+
+  image:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Also fails if the pinned cz2 changed so much that the retry patch in the Dockerfile no longer applies.
+      - name: Build
+        run: docker build -t comfortzone-ii-controller:ci .
+      - name: The app starts importing, and the license files ship in the image
+        run: |
+          docker run --rm comfortzone-ii-controller:ci /opt/venv/bin/python -c "import app.main as m; print('version', m.APP_VERSION)"
+          docker run --rm --entrypoint sh comfortzone-ii-controller:ci -c "test -f /srv/LICENSE && test -f /srv/THIRD_PARTY_NOTICES.md && test -f /opt/cz2/LICENSE"

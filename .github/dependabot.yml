@@ -1,0 +1,15 @@
+# Weekly pull requests for new versions of what this project depends on.
+version: 2
+updates:
+  - package-ecosystem: pip          # requirements.txt (the versions are pinned, so they only move through these pull requests)
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker       # the debian base image in the Dockerfile
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

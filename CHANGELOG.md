@@ -15,6 +15,18 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.10] - Unreleased
+
+Preparing the repository for GitHub.
+
+### Added
+- **Continuous integration** (`.github/workflows/ci.yml`): every push to `main` and every pull request runs the tests (Python 3.11 and node) and builds the Docker image, which also checks that the cz2 retry patch still applies.
+- **Dependabot** (`.github/dependabot.yml`): weekly pull requests for the pinned Python packages, the Debian base image and the GitHub Actions versions.
+- **`SECURITY.md`**: how to report a vulnerability privately, what is and is not in scope, and a checklist for running the controller safely.
+- **Issue forms** for bugs and feature requests. The bug form reminds people to remove passwords, tokens and coordinates before pasting logs.
+
+---
+
 ## [3.9] - Unreleased
 
 Housekeeping before the project is published.

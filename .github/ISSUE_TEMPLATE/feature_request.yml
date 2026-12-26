@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea for the controller
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like it to do, and why
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup (optional)
+      description: Panel, number of zones, whether you use Home Assistant. Leave out secrets and your address.
