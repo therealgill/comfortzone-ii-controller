@@ -78,3 +78,17 @@ def test_changelog_page_has_the_apps_sidebar(env):
     assert "<button" not in page.split("<main>")[0].split('class="rail"')[1]    # links, not buttons
     # the version link in the app opens it in the same tab
     assert 'class="ver" href="/changelog"' in open(INDEX, encoding="utf-8").read()
+
+
+def test_changelog_dates_are_in_order():
+    """Newest first everywhere: versions, and the dated day headings inside a release."""
+    log = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+    releases = re.split(r"^## \[", log, flags=re.M)[1:]
+    versions = [tuple(int(x) for x in r.split("]")[0].split(".")) for r in releases]
+    assert versions == sorted(versions, reverse=True), "releases must be newest first"
+    dated = [re.search(r"\] - (\d{4}-\d\d-\d\d)", r) for r in releases]
+    dates = [d.group(1) for d in dated if d]
+    assert dates == sorted(dates, reverse=True), "release dates must not increase going down the page"
+    for r in releases:
+        days = re.findall(r"^### (\d{4}-\d\d-\d\d)", r, re.M)
+        assert days == sorted(days, reverse=True) and len(days) == len(set(days)), f"day headings must be newest first: {days}"

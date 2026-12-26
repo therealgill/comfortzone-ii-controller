@@ -693,3 +693,15 @@ def test_xlsx_text_cannot_become_a_formula(env):
     wb = load_workbook(io.BytesIO(exporters.history_xlsx(ex)))
     assert wb["Summary"]["A8"].value == "'=HYPERLINK(1)" and wb[wb.sheetnames[1]]["G2"].value == "'=1+1"
     assert wb[wb.sheetnames[1]]["G2"].data_type == "s"
+
+
+def test_old_no_sensor_minus_one_is_not_reported_as_an_outdoor_temperature(env):
+    c = make(env); c.poll_once(); now = int(time.time())
+    for i, out in ((3, -1), (2, -1), (1, 52.0)):                 # two readings saved before 2.0, one real
+        st = {"zones": [{"temperature": 70, "heat_setpoint": 68, "cool_setpoint": 74, "damper_position": 0}] * 4,
+              "outside_temp": out, "system_mode": "Auto", "compressor": 0, "fan": 0}
+        c.history.sample(now - i * 300, st, [])
+    s = c.history.series(1, now - 3600)
+    assert [p[1] for p in s["outside"] if now - 1000 <= p[0] <= now - 200] == [52.0]
+    ex = c.export_history(1, 1)
+    assert [p["outdoor"] for p in ex["points"] if now - 1000 <= p["epoch"] <= now - 200] == [None, None, 52.0]

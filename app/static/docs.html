@@ -179,6 +179,7 @@ td:first-child{white-space:nowrap}
 <h3 id="vents">Vents percent</h3>
 <p>How far the zone's damper is open, from 0 to 100. The panel opens and closes dampers to send air where it is needed, so this changes by itself. It is read-only.</p>
 <p><b>Shaded zone cards:</b> a card is tinted light blue while that zone is being cooled and light orange while it is being heated (backup heat counts as heating). That needs two things at once: the equipment is running, <i>and</i> this zone's vents are open. Vents often stay open while the system is idle, so open vents alone do not tint a card. The note under the card also says "Cooling now" or "Heating now", so the state does not depend on colour. A zone with its vents closed, or any zone while the fan runs alone, is not tinted. The same logic sets each zone's <i>action</i> in Home Assistant.</p>
+<p>If you turn on <a href="#appearance">Appearance &gt; Shade zone cards by room temperature</a>, the whole card is shaded by that room's own temperature instead, and the blue or orange heating and cooling tint moves to the "Vents open" line at the bottom of the card. The wording ("Heating now") is the same either way.</p>
 
 <h3 id="zone-notes">Zone notes</h3>
 <p>A blue note under a zone appears when automation is involved: <i>Weather rules are holding this zone...</i> means a weather rule is currently keeping the zone at the stated setpoints. <i>You changed this zone by hand...</i> means a weather rule wanted this zone but is leaving it alone because you changed it yourself.</p>
@@ -403,6 +404,7 @@ td:first-child{white-space:nowrap}
 <li><code>weather</code>: always the forecast location, even if the panel has a sensor.</li>
 </ul>
 <p>Set it in <code>config.yaml</code>: <code>outdoor: {source: auto}</code>. It needs a forecast location (set on the Weather tab or with <code>WEATHER_LAT</code> and <code>WEATHER_LON</code>). The forecast value is a model estimate for the area, typically within a few degrees of your own yard, and it is ignored if the forecast data is more than 6 hours old. A genuine outdoor reading of exactly -1&deg;F would be mistaken for "no sensor" in <code>auto</code>; use <code>panel</code> if that ever applies.</p>
+<p>History saved before this fallback existed recorded the panel's -1 for the outdoor temperature. Those readings are treated as missing: they are left off the history chart and appear blank in exports.</p>
 </section>
 
 <section id="appearance">
@@ -456,6 +458,10 @@ td:first-child{white-space:nowrap}
 <h2>Version and changelog</h2>
 <p>The version is shown at the bottom of the sidebar (at the bottom of the page on a narrow screen), for example <b>v3.0</b>. Click it to open the changelog, a page with the same sidebar as the app that lists every change by version. The plain Markdown file is at <code>/changelog.md</code>. It is also in the status data as <code>version</code>.</p>
 <p>Versions are <b>major.minor</b>. The minor number goes up for small adjustments and bug fixes, and the major number goes up, with minor reset to 0, for big new features.</p>
+<h3 id="tab-links">Linking to a tab</h3>
+<p>The tabs have addresses, so you can bookmark one or link to it from another page: <code>/#home</code>, <code>/#weather</code>, <code>/#sched</code>, <code>/#history</code> and <code>/#system</code>. The sidebar on the changelog page uses these to take you back into the app.</p>
+<h3 id="version-api">For scripts</h3>
+<p>The version is the <code>version</code> field of <code>GET /api/status</code>. The changelog is <code>GET /changelog</code> as a page and <code>GET /changelog.md</code> as plain Markdown. Both need the same login as the rest of the app.</p>
 </section>
 
 <section id="system">

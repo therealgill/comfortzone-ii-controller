@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the ComfortZone II controller (`hvac-cz2`) are recorded here, newest first.
+All notable changes to the ComfortZone II controller (`hvac-cz2`) are recorded here, newest first: the latest version is at the top, and older changes sit below newer ones, including the days and items inside a release.
 
 ## Versioning
 
@@ -12,6 +12,20 @@ Versions are `MAJOR.MINOR`.
 The current version lives in one place, `app/VERSION`. It is shown at the bottom of the sidebar (at the bottom of the page on narrow screens) and is included in `/api/status` as `version`. Every change that ships updates three things together: `app/VERSION`, a new entry at the top of this file, and a note in the README if behaviour changed. A test fails if `app/VERSION` and the newest entry here disagree.
 
 Each entry groups changes under **Added**, **Changed** and **Fixed**.
+
+---
+
+## [3.2] - 2026-12-26
+
+Documentation and screenshots brought up to date, and one data fix.
+
+### Fixed
+- **History and exports showed -1 as the outdoor temperature** for readings saved before version 2.0, when the panel had no outdoor sensor. That pushed the PDF chart's scale down to -10 and filled the outdoor column with -1. Those readings are now treated as missing: left off the chart, blank in exports.
+
+### Changed
+- **README screenshots retaken from the live system** (zone name, location and presence name redacted), so every picture shows the current page: the forecast-location outdoor temperature, the version in the sidebar and the Export menu.
+- **New screenshots and sections:** zone and background shading, holiday and season themes (Christmas and a Halloween preview, light and phone), the Appearance switches and the Colors and holidays dialog, the History Export menu with a PDF report, an HTML report and a PNG chart, and the changelog page on desktop and phone.
+- Documentation (`/docs`) covers the shading option on zone cards, linking to a tab (`/#system`), and the version and changelog routes.
 
 ---
 
@@ -73,64 +87,56 @@ Outdoor temperature fallback and data export.
 
 ## [1.0] - 2026-12-26
 
-First versioned release and the first commit. It gathers everything built from 2026-12-20 to 2026-12-26, listed below in the order it happened. Changes before this point were not versioned individually, so the dates are approximate.
+First versioned release and the first commit. It gathers everything built from 2026-12-20 to 2026-12-26. Like the rest of this file it is listed newest first: the latest day is at the top, and inside each day the latest item is first. Dates are local time. Changes before this point were not versioned individually.
 
-### 2026-12-20: review, fixes and first deployment
+### 2026-12-26: gap handling, documentation and repository
 
-**Fixed (from a full code review)**
-- Edits to `weather.rules` in `config.yaml` were silently ignored after any state save. The state file now stores autonomy, weather rules and location only after they are changed in the UI or API; everything else follows `config.yaml`.
-- Race conditions in automation, away mode, presence changes and rule edits (a re-entrant lock, and snapshots iterate over copies).
-- A stuck panel could hold web threads forever. Commands now give up after 25 seconds with "panel busy", the web server runs 8 threads, and `/healthz` returns 503 when the panel has not answered for about 5 minutes.
-- With writes enabled the app now refuses to start unless a login or API token is set (override with `ALLOW_NO_AUTH`).
-- `/api/zone` requires an explicit `zone` field.
-- Home Assistant thermostats no longer change the system mode. A separate System mode select does. Heat and cool setpoints sent together are written together so the minimum-gap check does not trip.
-- Smaller fixes, including non-ASCII credentials.
+- **Added:** 114 automated tests at this point.
+- **Added:** a git repository for both projects, with secrets, local configuration and the history database excluded, and a blanked `docker-compose.example.yml`.
+- **Added:** a full README: install, wiring, first-run checklist, a walkthrough with 12 screenshots of the live system (zone name, location and presence name redacted), recipes, automation, Home Assistant, API table, configuration reference and troubleshooting.
+- **Added:** **automatic 3 degree gap.** Moving Cool to or Heat to pushes the other setpoint along to keep the required gap, and stops with a message at the limits.
 
-**Added**
-- Deployed to an Unraid server on port 8095, read-only at first.
-- An **Unraid template** so the app appears as a managed container with every setting editable in Unraid.
-- **Android companion app review and fixes:** correct port in the docs, token made optional, a compile error removed, and optional widget setpoint buttons (off by default).
+### 2026-12-21: help and docs, feature build, panel bring-up and live fixes
 
-### 2026-12-21: Android build, Home Assistant, help and docs, feature build
+**Evening**
+- **Fixed:** **Home Assistant showed the old temperature for a few seconds after a change.** The controller now publishes the requested value straight away and the confirmed one afterwards.
+- **Added:** **filter reminder.** It counts blower hours (default 800, matching the panel's own interval), shows a "Change filter" badge in the header that jumps to Maintenance, and sends a Pushover alert.
+- **Fixed:** **Follow schedule did not clear Out.** It now does.
+- **Fixed:** **Until next change, Hold, Out and Follow schedule gave no sign they worked.** They now flip at once, pulse until the panel confirms, and show a "Sending to the panel" notice.
+- **Added:** a Serial adapter device row in the Unraid template.
+- **Added:** **zone cards are shaded** blue or orange while that zone's vents are open and the system is cooling or heating.
+- **Fixed:** **setpoint steppers lagged and flickered.** A slow background read could publish old values, clicks were dropped while a write was running, and a reply to an earlier click redrew an older number. Recently written values are now kept in front of stale reads for up to 2 minutes, clicks queue, and the panel is re-read in the background after a write.
+- **Fixed:** the third-party `cz2` library waited for 5 unrelated frames and slept 3 seconds before every retry, and gave up after 5 tries, so a read took over 100 seconds. The Dockerfile now patches it at build time to retry after 2 frames and 0.3 seconds, up to 100 times, and fails the build if the patch no longer applies. A full read now takes about 20 to 30 seconds.
+- **Fixed:** **every poll timed out after the USB-RS485 adapter was connected.** A full status read takes 20 to 30 seconds on this panel's bus, longer than the 25 second limit. The panel timeout is now 90 seconds and set with the new `CZ2_TIMEOUT` setting.
 
-**Added**
-- The Android app builds (debug APK) and its unit tests pass. Android Studio run configurations.
-- **MQTT and Home Assistant** connected: a thermostat per zone, System mode, Away and Autonomous switches and an outdoor temperature sensor, using the Mosquitto broker.
-- **A `?` help tip on every control and a full documentation page** at `/docs`, with a "Learn more" link from each tip. Tests fail if a control has no tip or documentation.
-- **Big feature build:**
+**Morning**
+- **Added:** the **big feature build**:
   - **History:** temperature charts with setpoint bands and equipment shading, and a run time and estimated cost table with cost settings.
   - **Scenes:** named sets of zone settings, with an editor.
   - **Timed holds:** hold a zone for a set time, then return to the schedule.
   - **Health checks:** zone not reaching setpoint, panel lost, filter and other alerts in a "Needs attention" box and by Pushover.
   - **Room sensors:** ThermoPro Bluetooth sensors (sent from Home Assistant) on zone cards and in history, with occupancy and room temperature rule conditions.
-  - **About 30 more Home Assistant entities:** equipment state, vents per zone, hold and out presets, run time, forecast, filter, per-rule sensors, a Scene select and a Controller events entity.
+  - **About 30 more Home Assistant entities:** equipment state, vents per zone, hold and out presets, run time, forecast, filter, per-rule sensors, a Scene select and a Controller events entity. Apostrophes in zone names become underscores in entity ids.
   - **Presence from Home Assistant**, five **blueprints** and a ready-made **dashboard** file.
   - Energy cost estimates.
-- The `ha_slug` change: apostrophes in zone names become underscores in entity ids.
+- **Added:** **a `?` help tip on every control and a full documentation page** at `/docs`, with a "Learn more" link from each tip. Tests fail if a control has no tip or documentation.
 
-### 2026-12-22: panel bring-up
+### 2026-12-20: review, fixes, first deployment, Android and Home Assistant
 
-**Fixed**
-- **Every poll timed out after the USB-RS485 adapter was connected.** A full status read takes 20 to 30 seconds on this panel's bus, longer than the 25 second limit. The panel timeout is now 90 seconds and set with `CZ2_TIMEOUT`.
-- The third-party `cz2` library waited for 5 unrelated frames and slept 3 seconds before every retry, and gave up after 5 tries, so a read took over 100 seconds. The Dockerfile now patches it at build time to retry after 2 frames and 0.3 seconds, up to 100 times, and fails the build if the patch no longer applies. A full read now takes about 20 to 30 seconds.
+**Evening**
+- **Added:** **MQTT and Home Assistant** connected: a thermostat per zone, System mode, Away and Autonomous switches and an outdoor temperature sensor, using the Mosquitto broker.
+- **Added:** the Android app builds (debug APK) and its unit tests pass. Android Studio run configurations.
 
-### 2026-12-22 to 2026-12-26: fixes and polish on the live system
-
-**Fixed**
-- **Setpoint steppers lagged and flickered.** A slow background read could publish old values, clicks were dropped while a write was running, and a reply to an earlier click redrew an older number. Recently written values are now kept in front of stale reads for up to 2 minutes, clicks queue, and the panel is re-read in the background after a write.
-- **Until next change, Hold, Out and Follow schedule gave no sign they worked.** They now flip at once, pulse until the panel confirms, and show a "Sending to the panel" notice.
-- **Follow schedule did not clear Out.** It now does.
-- **Home Assistant showed the old temperature for a few seconds after a change.** The controller now publishes the requested value straight away and the confirmed one afterwards.
-
-**Added**
-- **Zone cards are shaded** blue or orange while that zone's vents are open and the system is cooling or heating.
-- **Filter reminder:** counts blower hours (default 800, matching the panel's own interval), shows a "Change filter" badge in the header that jumps to Maintenance, and sends a Pushover alert.
-- **Automatic 3 degree gap:** moving Cool to or Heat to pushes the other setpoint along to keep the required gap, and stops with a message at the limits.
-- A `CZ2_TIMEOUT` setting and a Serial adapter device row in the Unraid template.
-
-### 2026-12-26: documentation and repository
-
-**Added**
-- A full README: install, wiring, first-run checklist, a walkthrough with 12 screenshots of the live system (zone name, location and presence name redacted), recipes, automation, Home Assistant, API table, configuration reference and troubleshooting.
-- A git repository for both projects, with secrets, local configuration and the history database excluded, and a blanked `docker-compose.example.yml`.
-- 114 automated tests at this point.
+**Earlier in the day**
+- **Fixed:** **Android companion app review:** correct port in the docs, token made optional, a compile error removed.
+- **Added:** optional Android widget setpoint buttons (off by default).
+- **Added:** an **Unraid template** so the app appears as a managed container with every setting editable in Unraid.
+- **Added:** deployed to an Unraid server on port 8095, read-only at first.
+- **Fixed**, from a full code review:
+  - Smaller fixes, including non-ASCII credentials.
+  - Home Assistant thermostats no longer change the system mode. A separate System mode select does. Heat and cool setpoints sent together are written together so the minimum-gap check does not trip.
+  - `/api/zone` requires an explicit `zone` field.
+  - With writes enabled the app now refuses to start unless a login or API token is set (override with `ALLOW_NO_AUTH`).
+  - A stuck panel could hold web threads forever. Commands now give up after 25 seconds with "panel busy", the web server runs 8 threads, and `/healthz` returns 503 when the panel has not answered for about 5 minutes.
+  - Race conditions in automation, away mode, presence changes and rule edits (a re-entrant lock, and snapshots iterate over copies).
+  - Edits to `weather.rules` in `config.yaml` were silently ignored after any state save. The state file now stores autonomy, weather rules and location only after they are changed in the UI or API; everything else follows `config.yaml`.

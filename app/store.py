@@ -148,6 +148,12 @@ class History:
             self.db.execute("DELETE FROM runtime WHERE hour < ?", (now - 400 * 86400,))
 
     # -- reading ----------------------------------------------------------------
+    NO_SENSOR = -1      # saved by versions before 2.0 when the panel had no outdoor sensor
+
+    @classmethod
+    def _outdoor(cls, v):
+        return None if v is None or v == cls.NO_SENSOR else v
+
     @staticmethod
     def _thin(rows, limit):
         if len(rows) <= limit:
@@ -178,7 +184,7 @@ class History:
         if cur:
             runs.append(cur)
         return {"zone": [list(r) for r in self._thin(z, limit)],
-                "outside": [[r[0], r[1]] for r in self._thin([r for r in s if r[1] is not None], limit)],
+                "outside": [[r[0], r[1]] for r in self._thin([r for r in s if self._outdoor(r[1]) is not None], limit)],
                 "rooms": {k: [list(r) for r in self._thin(v, limit)] for k, v in rooms.items()},
                 "runs": runs}
 
@@ -202,7 +208,7 @@ class History:
         rows = []
         for ts, zone, temp, heat, cool, damper, outside, mode, kind, hum in z:
             row = {"ts": ts, "zone": zone, "temp": temp, "heat": heat, "cool": cool, "vents": damper,
-                   "outdoor": outside, "mode": mode, "equipment": kind, "humidity": hum, "rooms": {}}
+                   "outdoor": self._outdoor(outside), "mode": mode, "equipment": kind, "humidity": hum, "rooms": {}}
             for sid, m in rooms.items():
                 if ts in m:
                     row["rooms"][sid] = {"temp": m[ts][0], "humidity": m[ts][1]}

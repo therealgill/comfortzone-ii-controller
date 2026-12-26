@@ -98,6 +98,9 @@ Copy the new files over, rebuild the image, and recreate the container with the 
 - **Hold for…** holds the zone at its current setpoints for 30 minutes to 24 hours, then returns it to its schedule by itself.
 - A red **Needs attention** box and a header **Change filter** badge appear when the controller notices a problem (see [Maintenance](#system-tab)).
 - **Scenes** applies a saved multi-zone setting. **Change several zones** sets heat and/or cool on any list of zones at once.
+- **Optional shading** (System tab, [Appearance](#appearance-and-themes)): the page background can follow the outside temperature and each zone card can follow its own room temperature. With card shading on, the blue or orange heating and cooling tint moves to the "Vents open" line at the bottom of the card, as in the picture below.
+
+![Zone cards shaded by room temperature, with the heating tint kept on the vents line](docs/screenshots/home-shaded.png)
 
 Hover (or tap, or tab to) any `?` for a short explanation. **Learn more** opens the matching part of the full guide.
 
@@ -121,11 +124,34 @@ The panel's own weekly programs for each zone (four periods a day). Tap a period
 
 ### History tab
 
-![History tab](docs/screenshots/history.png)
+![History tab, with the Export menu](docs/screenshots/history-export.png)
+
+![History chart and run time](docs/screenshots/history.png)
 
 - Choose 6 hours, 24 hours or 7 days, and a zone. The white line is the room temperature, the shaded band is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running (blue cooling, orange heating, red backup heat). Hover the chart for exact values. Room sensors linked to the zone appear as dashed lines.
 - **Export** (above the chart) downloads the data: JSON, CSV and Excel workbooks (full-resolution readings for this zone or all zones), a printable PDF report, PNG and SVG pictures of the chart, a self-contained HTML report, and the run-time table as CSV or JSON.
 - **Run time and cost** lists each day's hours of cooling, heating, backup heat and blower. Cost is an **estimate** from the hours and the settings below. It is not a meter reading.
+
+The Export menu writes these files (all use the zone and range chosen above the chart):
+
+| Choice | You get |
+|---|---|
+| JSON, CSV | Every saved reading (not just the points drawn) for this zone, or all zones. CSV opens in Excel. |
+| Excel workbook | A summary sheet, a sheet and chart per zone with real dates and filters, and a run time sheet. |
+| PDF report | The chart, low, high and average, an hourly table, and run time and cost. |
+| PNG, SVG | Pictures of the chart with a title and legend. |
+| HTML report | One self-contained file with the chart, a summary and every reading, with the data embedded. |
+| Run time | The run time and cost table as CSV, JSON or Excel. |
+
+<p>
+<img src="docs/screenshots/export-pdf.png" width="330" alt="A PDF report">
+<img src="docs/screenshots/export-chart.png" width="520" alt="A PNG chart export">
+</p>
+
+![An HTML report](docs/screenshots/export-report.png)
+
+Readings saved before the outdoor-temperature fallback existed have no outdoor value, so they appear blank in exports and are left off the chart.
+
 
 ![Cost settings](docs/screenshots/cost-settings.png)
 
@@ -148,6 +174,44 @@ Enter your electricity price, an optional peak-rate window, and each piece of eq
 - **What the controller did:** the activity log (who changed what, rule firings, rejected commands).
 - **Diagnostics:** raw table reads and, if enabled, raw writes.
 
+### Appearance and themes
+
+System tab, **Appearance**. Four optional switches, all off by default and saved on the device you use (a phone and a computer can differ). Nothing here changes the panel.
+
+![The Appearance switches](docs/screenshots/appearance.png)
+
+| Switch | What it does |
+|---|---|
+| **Shade the background by outside temperature** | Tints the whole page from blue when cold to red when hot, fading to almost nothing at comfortable temperatures. |
+| **Shade zone cards by room temperature** | Tints each card by that room's temperature. This replaces the card's heating and cooling tint, which moves to the "Vents open" line. |
+| **Holiday themes** | Colors, a header icon and drifting decorations for New Year, Mardi Gras, Valentine's Day, St. Patrick's Day, Easter, Independence Day, Halloween, Thanksgiving, Hanukkah and Christmas. Halloween, Thanksgiving and Christmas last most of the month. Where holidays overlap the shorter one wins. |
+| **Season themes** | Spring, summer, fall and winter from your forecast location (reversed south of the equator). A holiday in effect takes priority. |
+
+The theme that wins (holiday, then season, then standard) supplies the colors for the temperature shading. Here is Christmas, which is in effect as these screenshots were taken, with both kinds of shading on:
+
+![Christmas theme](docs/screenshots/theme-christmas.png)
+
+**Colors and holidays…** opens the settings. Every color has a default and you can change any of them (cold, mild, hot and the accent, per theme), reset a theme, set which temperatures count as cold and hot, untick holidays you do not want, turn the decorations off, and **preview** any theme on any date.
+
+![Colors and holidays dialog](docs/screenshots/appearance-dialog.png)
+
+A light page works with every theme (Halloween previewed here), and so does a phone:
+
+<p>
+<img src="docs/screenshots/theme-halloween-light.png" width="520" alt="Halloween theme, light page">
+<img src="docs/screenshots/phone-theme.png" width="200" alt="Valentine's Day theme on a phone">
+</p>
+
+Decorations are hidden when your device asks for reduced motion, and when printing. Page text stays readable on every default color, and a test checks this.
+
+### Version and changelog
+
+The version is shown at the bottom of the sidebar (at the bottom of the page on a phone). Click it to open the changelog, which lists every change newest first.
+
+![The changelog page](docs/screenshots/changelog.png)
+
+<img src="docs/screenshots/phone-changelog.png" width="220" alt="The changelog on a phone">
+
 ### Documentation page
 
 ![The /docs page](docs/screenshots/docs.png)
@@ -156,7 +220,7 @@ Enter your electricity price, an optional peak-rate window, and each piece of eq
 
 ### On a phone
 
-The UI is mobile first. Add it to the home screen for an app-like launcher.
+The UI is mobile first. Add it to the home screen for an app-like launcher. The sidebar becomes a bar along the bottom.
 
 <p>
 <img src="docs/screenshots/phone-home.png" width="260" alt="Home tab on a phone">
@@ -268,6 +332,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | `POST /api/weather/rules`, `/location`, `/refresh` | Weather rules, location, forecast refresh |
 | `POST /api/presence`, `/api/presence/auto` | Who is home, automatic Away |
 | `GET /api/widget` | Small payload for widgets |
+| `GET /changelog`, `/changelog.md` | The changelog as a page, and as plain Markdown. `version` is also in `GET /api/status` |
 | `POST /api/notify/test` | Send a Pushover test |
 | `POST /api/raw/read`, `/read_all`, `/write` | Diagnostics (writes need `ALLOW_RAW_WRITE=true`) |
 | `GET /ha/dashboard.yaml`, `/ha/blueprints/<name>.yaml` | Home Assistant files |
