@@ -92,3 +92,12 @@ def test_changelog_dates_are_in_order():
     for r in releases:
         days = re.findall(r"^### (\d{4}-\d\d-\d\d)", r, re.M)
         assert days == sorted(days, reverse=True) and len(days) == len(set(days)), f"day headings must be newest first: {days}"
+
+
+def test_history_readout_includes_the_outside_temperature():
+    src = open(INDEX, encoding="utf-8").read()
+    i = src.index("const move = ev =>")
+    block = src[i:src.index("svg.onpointermove", i)]
+    assert "d.outside" in block and "outside ${" in block, "the readout must report the outdoor temperature"
+    assert "<code>Fri 12:32 PM: 68&deg;, heat 68&deg;, cool 72&deg;, outside 44&deg;</code>" in open(
+        os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()

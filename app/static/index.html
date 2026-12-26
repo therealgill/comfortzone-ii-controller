@@ -345,7 +345,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
         </select></label>
     </div>
     <div class="chartwrap" id="hchart"></div>
-    <p class="mut pad" id="hread" aria-live="off">Move over the chart for exact values.</p>
+    <p class="mut pad" id="hread" aria-live="off">Move over the chart for exact values, including the outside temperature.</p>
     <p class="mut pad" style="padding-top:0">Solid line: room temperature. Shaded band: heat to cool setpoints. Dashed lines: room sensors and outdoor. Bars along the bottom: equipment running (blue cooling, orange heating, red backup heat).<button type="button" class="help" data-help="h_chart" aria-label="More info" aria-expanded="false">?</button></p>
   </div>
   <h2 class="h2">Run time and cost<button type="button" class="help" data-help="runtime" aria-label="More info" aria-expanded="false">?</button></h2>
@@ -825,7 +825,7 @@ const HELP = {
   scn_for: ["For a scene that is on hold: how long to keep it before returning the zones to their schedules. Until released means no timer.", "scene-editor"],
   scn_zones: ["Tick the zones the scene changes and set their heat and cool. Zones you leave unticked are not touched. Values must be inside your limits.", "scene-editor"],
   scn_save: ["Save scene stores it. Cancel closes without saving. Delete (shown when editing) removes the scene.", "scene-editor"],
-  hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Samples are kept for 90 days by default.", "history"],
+  hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Move over the chart for the exact reading at that time: room temperature, heat and cool setpoints, the outside temperature and any room sensors. Samples are kept for 90 days by default.", "history"],
   h_range: ["How far back the chart goes: 6 hours, 24 hours or 7 days.", "history"],
   h_zone: ["Which zone to chart. Room sensors linked to the zone are drawn with it.", "history"],
   h_export: ["Download what the chart shows. JSON and CSV are the full saved readings (every 5 minutes, not just the drawn points) for this zone or all zones. Excel is a workbook (a sheet and chart per zone, plus run time) and PDF is a printable report. PNG and SVG are pictures of the chart, and HTML is a one-file report with the chart and a data table. The run time table has its own CSV and JSON.", "history-export"],
@@ -1366,7 +1366,9 @@ function drawHistory() {
     let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
     $("#hcur").setAttribute("x1", X(best[0])); $("#hcur").setAttribute("x2", X(best[0]));
     const rr = rooms.map(([k, v]) => { let b = v[0]; for (const p of v) if (Math.abs(p[0] - best[0]) < Math.abs(b[0] - best[0])) b = p; return `${esc(d.sensors[k] || k)} ${b[1].toFixed(1)}°`; });
-    $("#hread").innerHTML = `${esc(fmt(best[0]))}: ${best[1]}°` + (best[2] != null ? `, heat ${best[2]}°, cool ${best[3]}°` : "") + (rr.length ? ", " + rr.join(", ") : ""); };
+    let ob = null; for (const p of d.outside) if (!ob || Math.abs(p[0] - best[0]) < Math.abs(ob[0] - best[0])) ob = p;       // nearest outdoor reading, whether or not its line is shown
+    const outside = ob && Math.abs(ob[0] - best[0]) <= 3600 ? `, outside ${Math.round(ob[1] * 10) / 10}°` : "";
+    $("#hread").innerHTML = `${esc(fmt(best[0]))}: ${Math.round(best[1] * 10) / 10}°` + (best[2] != null ? `, heat ${best[2]}°, cool ${best[3]}°` : "") + outside + (rr.length ? ", " + rr.join(", ") : ""); };
   svg.onpointermove = move; svg.onpointerdown = move;
 }
 // ---------- export ----------

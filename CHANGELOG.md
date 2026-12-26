@@ -15,6 +15,15 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.3] - 2026-12-26
+
+Small change to the history readout.
+
+### Changed
+- **The history chart's readout now includes the outside temperature**, for example `Fri 12:32 PM: 68°, heat 68°, cool 72°, outside 44°`. It uses the nearest outdoor reading (within an hour) and is shown even when the dashed outdoor line is off. It is left out where there is no outdoor reading.
+
+---
+
 ## [3.2] - 2026-12-26
 
 Documentation and screenshots brought up to date, and one data fix.
