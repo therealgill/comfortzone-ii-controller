@@ -15,6 +15,15 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.14] - 2026-12-26
+
+A small release that only changes how the project is built. The app itself is the same as 3.13.
+
+### Changed
+- **GitHub Actions upgraded** through Dependabot, with CI passing on each: `actions/checkout` 4 to 7, `actions/setup-node` 4 to 7, `docker/setup-qemu-action` 3 to 4, `docker/login-action` 3 to 4 and `docker/build-push-action` 6 to 7. This release is the first image published with them.
+
+---
+
 ## [3.13] - 2026-12-26
 
 ### Security
