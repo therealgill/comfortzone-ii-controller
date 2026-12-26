@@ -493,7 +493,6 @@ td:first-child{white-space:nowrap}
 <tr><td>Open-Meteo</td><td>Forecast and current outside temperature. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Free for non-commercial use.</td><td>CC BY 4.0</td></tr>
 <tr><td>Flask, Waitress, paho-mqtt, PyYAML, openpyxl, ReportLab</td><td>The web server, MQTT, config, Excel and PDF files</td><td>BSD, ZPL, EPL or BSD, MIT, MIT, BSD</td></tr>
 <tr><td>Barlow fonts</td><td>The page's typeface</td><td>SIL Open Font License</td></tr>
-<tr><td>Android app</td><td>Kotlin, Jetpack Compose and Glance, Google Play services</td><td>Apache-2.0, Google terms</td></tr>
 </table></div>
 <p>This app's own code is under the <b>MIT License</b>, chosen because it matches cz2, works with every dependency above, and keeps reuse simple. The full list of dependencies, versions and license texts is in <code>THIRD_PARTY_NOTICES.md</code>, and the license itself is in <code>LICENSE</code>, in the project folder and in the container at <code>/srv/</code>.</p>
 </section>
@@ -528,7 +527,7 @@ td:first-child{white-space:nowrap}
 <p>Lets phones switch Away on and off for you. A phone reports itself as home or away; when nobody is home, Away turns on, and when the first person arrives it turns off, but only if presence turned it on. It needs the <a href="#auto">Auto switch</a> on and the controller not in read-only.</p>
 <h3 id="pres-people">People list</h3>
 <p>Each phone that has reported appears here. <b>Mark away / Mark home</b> overrides what it reported, for example when a phone's location is wrong. <b>Remove</b> forgets the person so they no longer count when deciding whether the house is empty.</p>
-<p>The Android companion app, or any automation app, reports presence with <code>POST /api/presence</code> and a body like <code>{"who":"Alex","home":false}</code>.</p>
+<p>Home Assistant, or any phone automation app, reports presence with <code>POST /api/presence</code> and a body like <code>{"who":"Alex","home":false}</code>.</p>
 <h3 id="alerts">Pushover alerts and test</h3>
 <p>If <code>PUSHOVER_TOKEN</code> and <code>PUSHOVER_USER</code> are set, the controller sends phone alerts for weather rules starting or ending, the panel becoming unreachable or recovering, presence changes, Away and Auto changes not made from this page, and hold timeouts. Choose which with <code>notifications.events</code> in <code>config.yaml</code>. <b>Send a test alert</b> sends one message to confirm the keys work. It is greyed out when Pushover is not set up.</p>
 </section>
@@ -551,7 +550,7 @@ td:first-child{white-space:nowrap}
 
 <section id="activity">
 <h2>System tab: what the controller did</h2>
-<p>The last 100 actions, newest first, with the time and what caused each one: <i>api</i> (this page, the Android app and widgets), <i>mqtt</i> (Home Assistant), <i>rule:</i> followed by a time rule's name, <i>auto:hold-timeout</i>, <i>weather</i>, <i>presence</i> or <i>panel</i> (connection problems and recovery). The list is kept in memory and starts empty when the container restarts.</p>
+<p>The last 100 actions, newest first, with the time and what caused each one: <i>api</i> (this page, widgets and other API clients), <i>mqtt</i> (Home Assistant), <i>rule:</i> followed by a time rule's name, <i>auto:hold-timeout</i>, <i>weather</i>, <i>presence</i> or <i>panel</i> (connection problems and recovery). The list is kept in memory and starts empty when the container restarts.</p>
 </section>
 
 <section id="diagnostics">
@@ -601,7 +600,7 @@ td:first-child{white-space:nowrap}
 
 <section id="ha-presence">
 <h2>Home Assistant: presence</h2>
-<p>Home Assistant's <code>person</code> entities (phones, routers, car trackers) are usually a better "is anyone home?" signal than one phone's geofence. Use the blueprint <b>tell the controller who is home</b> once per person. It publishes <code>home</code> or <code>not_home</code> to <code>czii/presence/&lt;name&gt;/set</code> whenever the person changes and when Home Assistant starts. The controller treats it exactly like a phone report: with <i>Turn on Away when everyone leaves</i> and Auto on, Away follows whether anyone is home. You can use Home Assistant and the Android app together, as long as each person appears under one name.</p>
+<p>Home Assistant's <code>person</code> entities (phones, routers, car trackers) are usually a better "is anyone home?" signal than one phone's geofence. Use the blueprint <b>tell the controller who is home</b> once per person. It publishes <code>home</code> or <code>not_home</code> to <code>czii/presence/&lt;name&gt;/set</code> whenever the person changes and when Home Assistant starts. The controller treats it exactly like a phone report: with <i>Turn on Away when everyone leaves</i> and Auto on, Away follows whether anyone is home. You can use Home Assistant and a phone automation app together, as long as each person appears under one name.</p>
 </section>
 
 <section id="ha-blueprints">
@@ -686,7 +685,7 @@ td:first-child{white-space:nowrap}
 <tr><td>READ_ONLY</td><td><code>true</code> means nothing is ever written to the panel. Set <code>false</code> only after the readings match the wall thermostat.</td></tr>
 <tr><td>POLL_SECONDS</td><td>How often the panel is read (30 by default).</td></tr>
 <tr><td>TZ</td><td>Time zone, used for clock sync and time rules, for example <code>America/Chicago</code>.</td></tr>
-<tr><td>APP_TITLE</td><td>The name shown at the top of the page, in the browser tab, on this help page and the changelog page, and when the page is installed as an app. Default <i>Home comfort</i>, up to 40 characters. Change it in the container's settings and restart. The Android app's name is set when it is built and is not affected.</td></tr>
+<tr><td>APP_TITLE</td><td>The name shown at the top of the page, in the browser tab, on this help page and the changelog page, and when the page is installed as an app. Default <i>Home comfort</i>, up to 40 characters. Change it in the container's settings and restart.</td></tr>
 <tr><td>WEB_USER, WEB_PASS</td><td>Login for the web page (HTTP Basic). Use a long password, and HTTPS if the app is reachable beyond your home network.</td></tr>
 <tr><td>API_TOKEN</td><td>A secret for phones and widgets, sent as <code>Authorization: Bearer ...</code>.</td></tr>
 <tr><td>ALLOW_NO_AUTH</td><td>Lets the container start with writes enabled but no login. Only for a fully trusted network.</td></tr>

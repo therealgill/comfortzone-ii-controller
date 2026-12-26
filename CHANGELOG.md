@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the ComfortZone II controller (`hvac-cz2`) are recorded here, newest first: the latest version is at the top, and older changes sit below newer ones, including the days and items inside a release.
+All notable changes to the ComfortZone II controller are recorded here, newest first: the latest version is at the top, and older changes sit below newer ones, including the days and items inside a release.
 
 ## Versioning
 
@@ -12,6 +12,17 @@ Versions are `MAJOR.MINOR`.
 The current version lives in one place, `app/VERSION`. It is shown at the bottom of the sidebar (at the bottom of the page on narrow screens) and is included in `/api/status` as `version`. Every change that ships updates three things together: `app/VERSION`, a new entry at the top of this file, and a note in the README if behaviour changed. A test fails if `app/VERSION` and the newest entry here disagree.
 
 Each entry groups changes under **Added**, **Changed** and **Fixed**.
+
+---
+
+## [3.9] - Unreleased
+
+Housekeeping before the project is published.
+
+### Changed
+- **The repository is now just the controller.** The project lives at the repository root (it used to be in a `hvac-cz2/` folder), with the Unraid template in `unraid/`.
+- **The Android companion app was removed from the repository**, including its source, its plan and its license notes. The controller's API (`/api/presence`, `/api/widget`, `API_TOKEN`) is unchanged and works with Home Assistant, shortcuts and any other client. Entries below that mention the app are kept as history.
+- The README says plainly that this is an independent project, not made or endorsed by Carrier.
 
 ---
 

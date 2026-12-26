@@ -2,12 +2,14 @@
 
 A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **[cz2](https://github.com/ronisaacson/cz2)** by Ron Isaacson (a Perl script that talks RS-485 to the panel; see [Credits](#credits-and-license)) plus a Python web UI, history database, automation rules, Pushover alerts and an optional MQTT / Home Assistant bridge. The wall thermostat keeps working; this is a second device on the same bus.
 
+> An independent, community project. It is not made by, affiliated with or endorsed by Carrier. "Carrier" and "ComfortZone" are trademarks of their owners and are used here only to say which equipment this works with.
+
 ![Home tab](docs/screenshots/home.png)
 
 *The Home tab on the live system (screenshots in this README are real; names and coordinates are redacted).*
 
 **Contents**
-[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and phone](#alerts-presence-and-the-phone-app) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Credits and license](#credits-and-license)
+[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Credits and license](#credits-and-license)
 
 ## What it does
 
@@ -165,7 +167,7 @@ Enter your electricity price, an optional peak-rate window, and each piece of eq
 
 - **Heating and cooling:** system mode (Heat, Cool, Auto, Emergency heat, Off), fan (Auto or Always on), and an option to use zone 1's settings for every zone.
 - **Away:** holds every zone at the away setpoints and pauses time rules. Weather rules still protect the zones they cover.
-- **Leaving and arriving:** turn Away on automatically when everyone has left, driven by the Android app or Home Assistant. Includes who is home, and **Send a test alert** for Pushover.
+- **Leaving and arriving:** turn Away on automatically when everyone has left, driven by Home Assistant or a phone automation app that calls the API. Includes who is home, and **Send a test alert** for Pushover.
 - **Panel clock:** shows the panel's time, with **Match this server's time** and manual set.
 - **Room sensors:** readings forwarded from Home Assistant, with how old each is.
 - **Maintenance:** the blower-hours filter counter and the **Filter changed** button. The reminder defaults to **800 blower hours**, matching the interval programmed in the panel. When it is due, a *Change filter* badge shows in the header on every tab, a Pushover alert is sent, and Home Assistant is told. This is the controller's own counter, not the panel's CLEAN FILTER message (see [limits](#known-limits)), so when you change the filter, clear the message on the panel *and* press **Filter changed** here.
@@ -297,12 +299,11 @@ A light theme is also available (the moon switch in the header):
 - `config.yaml` values for autonomy, weather rules and location are **defaults**: once you change one in the UI it is saved in `/data/state.json` and overrides the file. Delete that key to follow the config again.
 - Rules are loaded when the container starts. A rule with a typo is skipped and the reason is logged.
 
-## Alerts, presence and the phone app
+## Alerts and presence
 
 - **Pushover:** set `PUSHOVER_TOKEN` and `PUSHOVER_USER`. Alerts for weather rules starting or ending, the panel becoming unreachable (after three failed polls) or recovering, presence changes, Away/Auto changes not made from the web page, hold timeouts, and `health` problems (including the filter reminder). Choose which with `notifications.events`.
 - **Presence:** phones or Home Assistant `POST /api/presence` with `{"who":"Alex","home":false}`. When nobody is home, Away turns on; when anyone gets home it turns off, but only if presence turned it on. Needs Auto on and `READ_ONLY=false`.
-- **Android app** (`../czii-android`): geofence presence reporting, a home-screen widget with optional heat/cool buttons, and the web UI in a WebView. See its README. It builds in Android Studio and has not yet been checked on a real phone.
-- **Widgets and automation apps** can use `GET /api/widget?zones=1,2` with `Authorization: Bearer <API_TOKEN>`.
+- **Widgets and automation apps** (a phone home-screen widget, Home Assistant, shortcuts) can use `GET /api/widget?zones=1,2` with `Authorization: Bearer <API_TOKEN>`.
 
 ## Home Assistant
 
@@ -398,7 +399,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 
 cz2's own README credits the reverse-engineering work behind the protocol, in particular the wiki of the [CZII_to_MQTT](https://github.com/jwarcd/CZII_to_MQTT/wiki/Interpreting-Data) project. That research is what makes any of this possible.
 
-Also used, with thanks: Flask, Waitress, paho-mqtt, PyYAML, openpyxl and ReportLab (Python); the Barlow fonts (SIL Open Font License); and [Open-Meteo](https://open-meteo.com/) for weather data (CC BY 4.0, free for non-commercial use). The Android app uses Kotlin, Jetpack Compose and Glance, and Google Play services. Every dependency and its license is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Also used, with thanks: Flask, Waitress, paho-mqtt, PyYAML, openpyxl and ReportLab (Python); the Barlow fonts (SIL Open Font License); and [Open-Meteo](https://open-meteo.com/) for weather data (CC BY 4.0, free for non-commercial use). Every dependency and its license is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 **License:** the original code in this repository is under the [MIT License](LICENSE). MIT was chosen because it is the license of cz2, the project this one depends on most, it is compatible with every other dependency, and it keeps reuse simple. The third-party parts keep their own licenses.
 

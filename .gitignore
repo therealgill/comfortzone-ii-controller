@@ -1,0 +1,12 @@
+# Secrets and local deployment settings
+docker-compose.yml
+config/config.yaml
+data/
+**/.env
+
+# Caches and local tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.bak

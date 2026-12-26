@@ -20,7 +20,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This license covers the original code in this repository (the controller in
-hvac-cz2/ and the Android app in czii-android/). It does not cover the
+This license covers the original code in this repository. It does not cover the
 third-party software and data described in THIRD_PARTY_NOTICES.md, which keep
 their own licenses.

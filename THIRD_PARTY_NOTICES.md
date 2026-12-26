@@ -51,11 +51,11 @@ The 16 color schemes (`app/static/schemes.css`) are palettes in the style of pop
 
 ## Fonts
 
-**Barlow** and **Barlow Semi Condensed**, Copyright 2017 The Barlow Project Authors (<https://github.com/jpt/barlow>), under the **SIL Open Font License 1.1**. The font files and the license text are in `hvac-cz2/app/static/fonts/` (`OFL-Barlow.txt`).
+**Barlow** and **Barlow Semi Condensed**, Copyright 2017 The Barlow Project Authors (<https://github.com/jpt/barlow>), under the **SIL Open Font License 1.1**. The font files and the license text are in `app/static/fonts/` (`OFL-Barlow.txt`).
 
 ## Python packages (controller)
 
-Pinned in `hvac-cz2/requirements.txt`. Licenses are taken from each package's own metadata.
+Pinned in `requirements.txt`. Licenses are taken from each package's own metadata.
 
 | Package | Version | License |
 |---|---|---|
@@ -73,15 +73,6 @@ Pinned in `hvac-cz2/requirements.txt`. Licenses are taken from each package's ow
 ## System packages in the container image
 
 `debian:bookworm-slim`, plus `python3`, `perl`, `ca-certificates` and these Perl modules that cz2 needs: `libdata-parsebinary-perl`, `libdigest-crc-perl`, `libio-termios-perl`, `libjson-perl`, `libparams-validate-perl`. Debian packages carry their own licenses, in `/usr/share/doc/<package>/copyright` inside the image. The Perl modules are under the Perl terms (Artistic License or GPL), `libparams-validate-perl` under Artistic-2.0. They are installed, not modified or copied into this repository. `git` is used while building the image and is then removed.
-
-## Android app (`czii-android`)
-
-| Component | License |
-|---|---|
-| Kotlin, AndroidX (Compose, Activity, Core, WorkManager, Glance), kotlinx.coroutines | Apache-2.0 |
-| Google Play services location (`play-services-location`) | Google APIs and Play services terms (proprietary, used as a dependency, not redistributed here) |
-| JUnit 4.13.2 (tests only) | EPL-1.0 |
-| `org.json` 20240303 (tests only) | The JSON License |
 
 ## Development tools
 
