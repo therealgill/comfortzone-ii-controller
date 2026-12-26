@@ -24,7 +24,7 @@ jobs:
       contents: write      # create the GitHub release
       packages: write      # push to ghcr.io
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: The tag matches app/VERSION
         run: test "v$(cat app/VERSION)" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match app/VERSION $(cat app/VERSION)"; exit 1; }
