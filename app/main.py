@@ -183,6 +183,17 @@ def parse_schedules(text):
 # --------------------------------------------------------------------------
 # Weather (Open-Meteo: free, no API key)
 # --------------------------------------------------------------------------
+def _read_version():
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "VERSION"), encoding="utf-8") as f:
+            return f.read().strip() or "0.0"
+    except OSError:
+        return "0.0"
+
+
+APP_VERSION = _read_version()
+
+
 class WeatherService:
     URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -1442,6 +1453,7 @@ class Controller:
     def snapshot(self):
         with self.state_lock:
             return {
+                "version": APP_VERSION,
                 "status": self.status,
                 "zone_actions": store.zone_actions(self.status) if self.status else [],
                 "zone_names": self.panel.zone_names,
@@ -1873,6 +1885,15 @@ def create_app(ctl):
     def assets(name):
         return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), name,
                                    max_age=3600)
+
+    @app.get("/changelog.md")
+    def changelog():
+        root = os.path.dirname(os.path.dirname(__file__))
+        try:
+            with open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8") as f:
+                return Response(f.read(), mimetype="text/markdown", headers={"Content-Type": "text/markdown; charset=utf-8"})
+        except OSError:
+            return jsonify({"error": "no changelog in this build"}), 404
 
     @app.get("/")
     def index():

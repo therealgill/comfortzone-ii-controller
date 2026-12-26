@@ -34,6 +34,7 @@ COPY requirements.txt .
 RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install -r requirements.txt
 
 COPY app/ /srv/app/
+COPY CHANGELOG.md /srv/CHANGELOG.md
 
 # Defaults to root so the serial device is readable. To run unprivileged, set
 # `user: "99:100"` and `group_add` for the device's group in docker-compose.yml

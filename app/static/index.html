@@ -8,7 +8,9 @@
   /* Dark is the default; the header switch stores the choice on this device. */
   (function(){var t=null;try{t=localStorage.getItem("czii-theme")}catch(e){}
   document.documentElement.dataset.theme=t==="light"?"light":"dark";
-  if(t==="light")document.querySelector('meta[name=theme-color]').content="#10252e"})();
+  if(t==="light")document.querySelector('meta[name=theme-color]').content="#10252e";
+  try{var c=JSON.parse(localStorage.getItem("czii-ap-cache")||"null"),h=document.documentElement;
+    if(c){for(var k in c.vars)h.style.setProperty(k,c.vars[k]);(c.attrs||[]).forEach(function(a){h.setAttribute(a,"")});if(c.mode)h.dataset.apmode=c.mode}}catch(e){}})();
 </script>
 <link rel="manifest" href="/assets/manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -32,6 +34,29 @@
   --flame:#f2a413; --flame-ink:#925400; --cool:#2aa7c9; --cool-ink:#0b6f89; --alert:#b42318; --ok:#1d7a46;
   color-scheme:light;
 }
+/* optional looks (System > Appearance) */
+:root{--accent:var(--flame);--tint-max:30%;--zone-max:30%}
+:root[data-theme=light]{--tint-max:34%;--zone-max:34%}
+/* with shading on, dim text is a little stronger so it stays readable on the strongest tints */
+html[data-aptint],html[data-apzone]{--ink2:#bcd1d9}
+html[data-theme=light][data-aptint],html[data-theme=light][data-apzone]{--ink2:#2f434b}
+html[data-aptint] body{background:color-mix(in srgb,var(--tint) calc(var(--tint-k) * var(--tint-max)),var(--bg))}
+body{transition:background-color 1.2s}
+html[data-apmode] .top{box-shadow:inset 0 -3px 0 var(--accent)}
+html[data-apmode] .rail button[aria-current=page]{border-top-color:var(--accent);border-left-color:var(--accent)}
+#apmark{margin-right:8px;font-style:normal}
+#apfx{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#apfx span{position:absolute;top:-8vh;opacity:.4;line-height:1;animation:apfall var(--d) linear var(--dl) infinite;will-change:transform}
+#apfx.up span{top:auto;bottom:-8vh;animation-name:apup}
+@keyframes apfall{from{transform:translate3d(0,-8vh,0) rotate(0)}50%{transform:translate3d(var(--sw),55vh,0) rotate(180deg)}to{transform:translate3d(0,110vh,0) rotate(360deg)}}
+@keyframes apup{from{transform:translate3d(0,0,0) scale(.6);opacity:0}15%{opacity:.7}to{transform:translate3d(var(--sw),-110vh,0) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#apfx{display:none}}
+@media print{#apfx{display:none}}
+.ver{display:none;color:var(--ink2);font:500 12px/1.2 var(--fc);text-decoration:none;text-align:center;padding:6px 4px}
+.ver:hover{color:var(--ink);text-decoration:underline}
+.verfoot{display:block;text-align:center;margin-top:28px}
+input[type=color]{width:64px;padding:2px;cursor:pointer}
+.aphol{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.aphol small{color:var(--ink2);margin-left:auto}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f)}
@@ -95,6 +120,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--in
 .zone.act-cool{background:color-mix(in srgb,var(--cool) 9%,transparent)}
 .zone.act-heat{background:color-mix(in srgb,var(--flame) 9%,transparent)}
 .zone{transition:background-color .6s}
+/* temperature shading of the whole card replaces the heating/cooling tint; the vents line keeps that tint */
+.zone.zs{background:color-mix(in srgb,var(--zc) calc(var(--zk) * var(--zone-max)),transparent)}
+.znote.vents{border-radius:4px}
+html[data-apzone] .zone.zs .znote.vents{padding:4px 8px;margin-left:-8px;margin-right:-8px}
+html[data-apzone] .zone.zs .znote.vents.act-cool{background:color-mix(in srgb,var(--cool) 24%,transparent)}
+html[data-apzone] .zone.zs .znote.vents.act-heat{background:color-mix(in srgb,var(--flame) 24%,transparent)}
 .zhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .zhead h3{font:600 20px/1.1 var(--fc)}
 .znow{font:300 44px/1 var(--fc);letter-spacing:-.01em}
@@ -180,6 +211,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;p
   .rail{top:60px;bottom:0;right:auto;width:var(--rail);grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;border-top:0;border-right:1px solid var(--rail-line,var(--rule))}
   .rail button{border-top:0;border-left:3px solid transparent;min-height:72px;justify-content:center}
   .rail button[aria-current=page]{border-left-color:var(--flame)}
+  .rail .ver{display:block;position:absolute;left:0;right:0;bottom:10px}
+  .verfoot{display:none}
   main{margin-left:var(--rail);max-width:none;padding:18px 28px 40px}
   main>.pane{max-width:1100px}
   .zones{grid-template-columns:1fr 1fr}
@@ -219,8 +252,9 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
 </style>
 </head>
 <body>
+<div id="apfx" aria-hidden="true"></div>
 <header class="top">
-  <h1>Home comfort</h1>
+  <h1><i id="apmark" aria-hidden="true"></i>Home comfort</h1>
   <span class="status" id="status" role="status">Connecting</span><button type="button" class="help" data-help="status" aria-label="More info" aria-expanded="false">?</button>
   <span id="filterwrap" hidden><a class="status warn" id="filterbadge" href="#filter">Change filter</a><button type="button" class="help" data-help="filter_badge" aria-label="More info" aria-expanded="false">?</button></span>
   <label class="auto" title="Turns every automatic action on or off"><input type="checkbox" class="switch" id="autonomy" aria-label="Automatic control"> Auto</label><button type="button" class="help" data-help="auto" aria-label="More info" aria-expanded="false">?</button>
@@ -234,6 +268,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   <button data-t="sched" title="Schedules: the panel's weekly programs"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedules</button>
   <button data-t="history" title="History: temperature charts, run time and estimated cost"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>History</button>
   <button data-t="system" title="System: mode, fan, Away, who is home, clock, activity log and diagnostics"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>System</button>
+  <a class="ver" href="/changelog.md" target="_blank" rel="noopener" title="Version. Opens the list of changes."></a>
 </nav>
 
 <main>
@@ -367,6 +402,17 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
     <h2 class="h2">Room sensors<button type="button" class="help" data-help="rsens" aria-label="More info" aria-expanded="false">?</button></h2>
     <div class="sheetbg" id="rsens"></div>
 
+    <h2 class="h2">Appearance<button type="button" class="help" data-help="ap" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:2px">
+      <label class="row"><input type="checkbox" class="switch" id="ap_bg"> Shade the background by outside temperature<button type="button" class="help" data-help="ap_bg" aria-label="More info" aria-expanded="false">?</button></label>
+      <label class="row"><input type="checkbox" class="switch" id="ap_zone"> Shade zone cards by room temperature<button type="button" class="help" data-help="ap_zone" aria-label="More info" aria-expanded="false">?</button></label>
+      <label class="row"><input type="checkbox" class="switch" id="ap_hol"> Holiday themes<button type="button" class="help" data-help="ap_hol" aria-label="More info" aria-expanded="false">?</button></label>
+      <label class="row"><input type="checkbox" class="switch" id="ap_season"> Season themes<button type="button" class="help" data-help="ap_season" aria-label="More info" aria-expanded="false">?</button></label>
+      <p class="mut" id="ap_now" style="margin-top:6px"></p>
+      <div style="margin-top:8px"><button class="btn" id="ap_custom">Colors and holidays…</button><button type="button" class="help" data-help="ap_custom" aria-label="More info" aria-expanded="false">?</button></div>
+      <p class="mut" style="margin-top:6px">These are saved on this device only.</p>
+    </div>
+
     <h2 class="h2">Maintenance<button type="button" class="help" data-help="maint" aria-label="More info" aria-expanded="false">?</button></h2>
     <div class="sheetbg pad" style="display:grid;gap:10px">
       <p id="filter"></p>
@@ -405,6 +451,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   </div>
   </div>
 </section>
+  <a class="ver verfoot" href="/changelog.md" target="_blank" rel="noopener" title="Version. Opens the list of changes."></a>
 </main>
 
 <dialog id="scn_dlg"><form method="dialog" id="scn_form">
@@ -416,6 +463,33 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   </div>
   <fieldset><legend>Zones in this scene<button type="button" class="help" data-help="scn_zones" aria-label="More info" aria-expanded="false">?</button></legend><p class="mut">Tick a zone to include it. Leave heat or cool empty to keep that one as it is.</p><div id="scn_zonerows" style="display:grid;gap:8px"></div></fieldset>
   <div class="row"><button class="btn solid" value="save" id="scn_save">Save scene</button><button class="btn" value="cancel">Cancel</button><button type="button" class="help" data-help="scn_save" aria-label="More info" aria-expanded="false">?</button><span class="grow"></span><button class="btn danger" value="delete" id="scn_del" type="button">Delete</button></div>
+</form></dialog>
+
+<dialog id="ap_dlg"><form method="dialog" id="ap_form">
+  <h2>Colors and holidays</h2>
+  <p class="mut">Every theme has four colors. The first three run from cold to hot and tint the background and the zone cards. The fourth is the accent on the header and the current tab. Changes show straight away and are saved on this device.</p>
+  <fieldset><legend>Colors<button type="button" class="help" data-help="ap_theme" aria-label="More info" aria-expanded="false">?</button></legend>
+    <label class="f"><span>Theme<button type="button" class="help" data-help="ap_theme" aria-label="More info" aria-expanded="false">?</button></span><select id="ap_theme"></select></label>
+    <div class="row">
+      <label class="f"><span>Cold<button type="button" class="help" data-help="ap_c" aria-label="More info" aria-expanded="false">?</button></span><input type="color" id="ap_c_cold"></label>
+      <label class="f"><span>Mild<button type="button" class="help" data-help="ap_c" aria-label="More info" aria-expanded="false">?</button></span><input type="color" id="ap_c_mild"></label>
+      <label class="f"><span>Hot<button type="button" class="help" data-help="ap_c" aria-label="More info" aria-expanded="false">?</button></span><input type="color" id="ap_c_hot"></label>
+      <label class="f"><span>Accent<button type="button" class="help" data-help="ap_c" aria-label="More info" aria-expanded="false">?</button></span><input type="color" id="ap_c_accent"></label>
+    </div>
+    <div><button type="button" class="btn" id="ap_reset">Reset this theme's colors</button><button type="button" class="help" data-help="ap_reset" aria-label="More info" aria-expanded="false">?</button></div>
+  </fieldset>
+  <fieldset><legend>Temperatures that count as cold and hot (&deg;F)<button type="button" class="help" data-help="ap_range" aria-label="More info" aria-expanded="false">?</button></legend>
+    <div class="row">
+      <label class="f"><span>Outside, cold at</span><input type="number" id="ap_o_cold" style="width:90px"></label>
+      <label class="f"><span>Outside, hot at</span><input type="number" id="ap_o_hot" style="width:90px"></label>
+      <label class="f"><span>Rooms, cold at</span><input type="number" id="ap_i_cold" style="width:90px"></label>
+      <label class="f"><span>Rooms, hot at</span><input type="number" id="ap_i_hot" style="width:90px"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Holidays to theme<button type="button" class="help" data-help="ap_hols" aria-label="More info" aria-expanded="false">?</button></legend><div class="aphol" id="ap_hols"></div></fieldset>
+  <label class="row"><input type="checkbox" class="switch" id="ap_deco"> Falling and floating decorations<button type="button" class="help" data-help="ap_deco" aria-label="More info" aria-expanded="false">?</button></label>
+  <label class="f"><span>Preview a theme<button type="button" class="help" data-help="ap_preview" aria-label="More info" aria-expanded="false">?</button></span><select id="ap_preview"></select></label>
+  <div class="row"><button class="btn solid" id="ap_done" value="close">Done</button><button type="button" class="help" data-help="ap_custom" aria-label="More info" aria-expanded="false">?</button></div>
 </form></dialog>
 
 <dialog id="e_dlg"><form method="dialog" id="e_form">
@@ -470,6 +544,160 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
 <div id="toast"></div>
 
 <script>
+/* appearance:start */
+/* Optional looks: temperature shading, holiday and season themes. Pure functions, no DOM, so they can be tested. */
+const CZAP = (() => {
+  const D = (y, m, d) => new Date(y, m - 1, d);
+  const addDays = (dt, n) => { const x = new Date(dt); x.setDate(x.getDate() + n); return x; };
+  const nthWeekday = (y, m, wd, n) => D(y, m, 1 + ((wd - D(y, m, 1).getDay() + 7) % 7) + 7 * (n - 1));
+  const easter = y => {                                   // Gregorian Easter (anonymous algorithm)
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return D(y, Math.floor(n / 31), (n % 31) + 1);
+  };
+  const hanukkah = y => {                                 // 8 days from 25 Kislev, read off the browser's Hebrew calendar
+    try {
+      const f = new Intl.DateTimeFormat("en-u-ca-hebrew", {month: "long", day: "numeric"});
+      for (let d = D(y, 11, 20), i = 0; i < 50; i++, d = addDays(d, 1)) {
+        const p = f.formatToParts(d), mo = p.find(x => x.type === "month").value, dy = +p.find(x => x.type === "day").value;
+        if (/kislev/i.test(mo) && dy === 25) return [d, addDays(d, 7)];
+      }
+    } catch (_) { /* no Hebrew calendar in this browser: the holiday is simply skipped */ }
+    return null;
+  };
+
+  // pal = [cold, mild, hot, accent]. Every colour here is only a default; the user can change each one.
+  const THEMES = {
+    standard: {name: "Standard", kind: "standard", pal: ["#2b6fe6", "#7d93a0", "#e8472f", "#f2a413"]},
+    spring: {name: "Spring", kind: "season", mark: "🌷", fx: ["🌸", "🌼", "🌱"], pal: ["#5b9bd5", "#7fc98b", "#f08fb0", "#58b368"]},
+    summer: {name: "Summer", kind: "season", mark: "☀️", fx: [], pal: ["#2fb4e6", "#f0d04a", "#ff7a33", "#ffb300"]},
+    fall: {name: "Fall", kind: "season", mark: "🍁", fx: ["🍂", "🍁"], pal: ["#6f7fa8", "#d08a3c", "#b5421f", "#e2802a"]},
+    winter: {name: "Winter", kind: "season", mark: "❄️", fx: ["❄️", "❄️", "❅"], pal: ["#5aa9f0", "#9fb8d4", "#c9566b", "#7cc4ff"]},
+    newyear: {name: "New Year", kind: "holiday", mark: "🎉", fx: ["🎉", "✨", "🥂"], dir: "up", pal: ["#1f4fd8", "#a0a8c0", "#e5b83c", "#e5b83c"],
+      win: y => [D(y, 12, 31), D(y + 1, 1, 2)]},
+    mardigras: {name: "Mardi Gras", kind: "holiday", mark: "🎭", fx: ["🎭", "⚜️", "🎉"], pal: ["#6b2fb3", "#2e9e57", "#f2b705", "#f2b705"],
+      win: y => [D(y, 1, 6), addDays(easter(y), -47)]},
+    valentine: {name: "Valentine's Day", kind: "holiday", mark: "💝", fx: ["💗", "💕", "🌹"], dir: "up", pal: ["#8a63d2", "#d98ab0", "#e0245e", "#e0245e"],
+      win: y => [D(y, 2, 7), D(y, 2, 14)]},
+    stpatrick: {name: "St. Patrick's Day", kind: "holiday", mark: "☘️", fx: ["☘️", "🍀"], pal: ["#1d8a4f", "#7ccf8c", "#d8b02a", "#2aa65f"],
+      win: y => [D(y, 3, 10), D(y, 3, 17)]},
+    easter: {name: "Easter", kind: "holiday", mark: "🐣", fx: ["🥚", "🐣", "🌷"], pal: ["#7fb5ee", "#c7a6e8", "#f4a6c2", "#b992e6"],
+      win: y => [addDays(easter(y), -7), easter(y)]},
+    july4: {name: "Independence Day", kind: "holiday", mark: "🎆", fx: ["🎆", "🎇", "⭐"], dir: "up", pal: ["#2457c5", "#b9c2d0", "#d3202f", "#d3202f"],
+      win: y => [D(y, 6, 28), D(y, 7, 5)]},
+    halloween: {name: "Halloween", kind: "holiday", mark: "🎃", fx: ["🎃", "🦇", "👻"], pal: ["#5b2a86", "#6d6d7a", "#f06a00", "#ff7a00"],
+      win: y => [D(y, 10, 1), D(y, 10, 31)]},
+    thanksgiving: {name: "Thanksgiving", kind: "holiday", mark: "🦃", fx: ["🍂", "🍁", "🌽"], pal: ["#8a5a2b", "#c47f2a", "#a8381e", "#d9822b"],
+      win: y => [D(y, 11, 1), nthWeekday(y, 11, 4, 4)]},
+    hanukkah: {name: "Hanukkah", kind: "holiday", mark: "🕎", fx: ["🕎", "✨", "⭐"], dir: "up", pal: ["#1f5fbf", "#9ab6e6", "#f0c43c", "#4d8fe0"], win: hanukkah},
+    christmas: {name: "Christmas", kind: "holiday", mark: "🎄", fx: ["❄️", "🎄", "⭐"], pal: ["#1f7a4a", "#7a8f86", "#c8283a", "#c8283a"],
+      win: y => [D(y, 12, 1), D(y, 12, 26)]},
+  };
+  const HOLIDAYS = Object.keys(THEMES).filter(k => THEMES[k].kind === "holiday");
+  const SEASONS = ["spring", "summer", "fall", "winter"];
+  const DEFAULTS = () => ({bg: false, zone: false, hol: false, season: false, deco: true, colors: {}, range: {o: [20, 100], i: [62, 82]}, off: []});
+  const HEX = /^#[0-9a-f]{6}$/i;
+
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  // The holiday in effect on a date. Where windows overlap the shorter one wins (Valentine's Day inside Mardi Gras season).
+  function holidayFor(date, off = []) {
+    const day = D(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    let best = null;
+    for (const id of HOLIDAYS) {
+      if (off.includes(id)) continue;
+      for (const y of [day.getFullYear() - 1, day.getFullYear()]) {
+        const w = THEMES[id].win(y); if (!w) continue;
+        if (day >= w[0] && day <= w[1]) { const span = w[1] - w[0]; if (!best || span < best.span) best = {id, span}; }
+      }
+    }
+    return best && best.id;
+  }
+  // Meteorological seasons, flipped below the equator.
+  function season(date, lat) {
+    const m = date.getMonth() + 1, n = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+    return SEASONS[lat != null && lat < 0 ? (n + 2) % 4 : n];
+  }
+  function themeFor(date, lat, st, preview) {
+    if (preview && THEMES[preview] && preview !== "standard") return {id: preview, kind: THEMES[preview].kind, why: "preview"};
+    if (st.hol) { const h = holidayFor(date, st.off); if (h) return {id: h, kind: "holiday", why: "holiday"}; }
+    if (st.season) { const s = season(date, lat); return {id: s, kind: "season", why: "season"}; }
+    return {id: "standard", kind: "standard", why: "standard"};
+  }
+  function palette(id, st) {
+    const base = THEMES[id].pal, o = (st.colors || {})[id] || {}, k = ["cold", "mild", "hot", "accent"];
+    return Object.fromEntries(k.map((n, i) => [n, HEX.test(o[n] || "") ? o[n].toLowerCase() : base[i]]));
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const hex = c => "#" + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  // cold ... mild ... hot. k is how strongly to apply it: faint near mild, full at either end.
+  function ramp(v, lo, hi, pal) {
+    if (v == null || isNaN(v) || !(hi > lo)) return null;
+    const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), dist = Math.abs(t - .5) * 2;
+    return {color: t < .5 ? mix(pal.cold, pal.mild, t * 2) : mix(pal.mild, pal.hot, (t - .5) * 2), k: +(.3 + .7 * dist).toFixed(3)};
+  }
+  const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+  // Everything the page needs for one moment. outdoor: degrees F or null.
+  function compute(st, date, lat, outdoor, preview) {
+    const th = themeFor(date, lat, st, preview), pal = palette(th.id, st), T = THEMES[th.id];
+    let tint = null;
+    if (st.bg && outdoor != null) tint = ramp(outdoor, st.range.o[0], st.range.o[1], pal);
+    if (!tint && th.kind !== "standard") tint = {color: pal.mild, k: .5};        // a themed page with no temperature shading gets a flat wash
+    return {theme: th, name: T.name, pal, tint, accent: th.kind === "standard" ? null : pal.accent, mark: T.mark || "",
+      fx: st.deco && T.fx && T.fx.length ? {list: T.fx, dir: T.dir || "down"} : null};
+  }
+  const zoneShade = (t, st, pal) => st.zone ? ramp(t, st.range.i[0], st.range.i[1], pal) : null;
+  function load(raw) {
+    const d = DEFAULTS();
+    try { const j = JSON.parse(raw || "{}");
+      for (const k of ["bg", "zone", "hol", "season", "deco"]) if (typeof j[k] === "boolean") d[k] = j[k];
+      for (const k of ["o", "i"]) if (j.range && Array.isArray(j.range[k]) && j.range[k].length === 2 && j.range[k].every(Number.isFinite) && j.range[k][1] > j.range[k][0]) d.range[k] = j.range[k];
+      if (Array.isArray(j.off)) d.off = j.off.filter(x => HOLIDAYS.includes(x));
+      if (j.colors && typeof j.colors === "object") for (const id of Object.keys(THEMES)) if (j.colors[id] && typeof j.colors[id] === "object")
+        for (const n of ["cold", "mild", "hot", "accent"]) if (HEX.test(j.colors[id][n] || "")) (d.colors[id] = d.colors[id] || {})[n] = j.colors[id][n].toLowerCase();
+    } catch (_) { /* bad saved data: use the defaults */ }
+    return d;
+  }
+  return {THEMES, HOLIDAYS, SEASONS, DEFAULTS, holidayFor, season, themeFor, palette, ramp, mix, contrast, compute, zoneShade, load, easter, nthWeekday, sameDay};
+})();
+/* appearance:end */
+let ap = CZAP.load((() => { try { return localStorage.getItem("czii-appearance"); } catch (_) { return null; } })()),
+    apPreview = (() => { try { return sessionStorage.getItem("czii-ap-preview") || ""; } catch (_) { return ""; } })(), apLast = null, apFxKey = "";
+const apSave = () => { try { localStorage.setItem("czii-appearance", JSON.stringify(ap)); } catch (_) {} };
+function apBuildFx(r) {
+  const box = document.getElementById("apfx"), key = r.fx ? r.theme.id + "|" + r.fx.dir + "|" + r.fx.list.join("") : "";
+  if (key === apFxKey) return;
+  apFxKey = key; box.textContent = ""; box.className = r.fx && r.fx.dir === "up" ? "up" : "";
+  if (!r.fx) return;
+  for (let i = 0; i < 14; i++) {                          // fixed positions and timings: calm, and the same every time
+    const sp = document.createElement("span"); sp.textContent = r.fx.list[i % r.fx.list.length];
+    sp.style.cssText = `left:${(i * 73) % 100}%;font-size:${14 + (i * 7) % 12}px;--d:${16 + (i * 5) % 14}s;--dl:-${((i * 3.7) % 20).toFixed(1)}s;--sw:${(i % 2 ? 1 : -1) * (20 + (i * 11) % 50)}px`;
+    box.append(sp);
+  }
+}
+function applyAppearance() {
+  const st = snap && snap.status, o = st && st.outside_temp != null && st.outside_temp !== "" ? Number(st.outside_temp) : null;
+  const lat = snap && snap.weather && snap.weather.configured ? snap.weather.latitude : null;
+  const r = apLast = CZAP.compute(ap, new Date(), lat, Number.isFinite(o) ? o : null, apPreview), h = document.documentElement;
+  const vars = {}, attrs = [];
+  if (r.tint) { vars["--tint"] = r.tint.color; vars["--tint-k"] = r.tint.k; attrs.push("data-aptint"); }
+  if (r.accent) vars["--accent"] = r.accent;
+  if (ap.zone) attrs.push("data-apzone");
+  for (const n of ["--tint", "--tint-k", "--accent"]) vars[n] != null ? h.style.setProperty(n, vars[n]) : h.style.removeProperty(n);
+  for (const a of ["data-aptint", "data-apzone"]) attrs.includes(a) ? h.setAttribute(a, "") : h.removeAttribute(a);
+  r.theme.kind !== "standard" ? h.dataset.apmode = r.theme.id : delete h.dataset.apmode;
+  document.getElementById("apmark").textContent = r.mark;
+  apBuildFx(r);
+  const why = {preview: "previewing", holiday: "holiday", season: "season", standard: ""}[r.theme.why];
+  const nowEl = document.getElementById("ap_now");
+  if (nowEl) nowEl.textContent = r.theme.kind === "standard" ? "Theme now: standard." : `Theme now: ${r.name} (${why}).`;
+  try { localStorage.setItem("czii-ap-cache", JSON.stringify({vars, attrs, mode: r.theme.kind !== "standard" ? r.theme.id : ""})); } catch (_) {}
+}
+setInterval(() => { const before = apLast && apLast.theme.id; applyAppearance(); if (apLast.theme.id !== before && snap) render(); }, 60000);
+
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const DAYS = ["sun","mon","tue","wed","thu","fri","sat"], PROGS = ["wake","day","eve","sleep"];
@@ -501,6 +729,19 @@ function act(fn, ok) {
 // [text, anchor on /docs]. tests/test_app.py checks every key used below exists here
 // and that every anchor exists in docs.html.
 const HELP = {
+  ap: ["Optional looks for this page: colors that follow the temperature, and holiday and season themes. Each one is a switch below, they are all off until you turn them on, and they are saved on this device only.", "appearance"],
+  ap_bg: ["Tints the whole page from blue when it is cold outside to red when it is hot, fading to almost nothing at comfortable temperatures. It uses the outside temperature shown on the Home tab.", "appearance"],
+  ap_zone: ["Tints each zone card by that room's temperature, blue when cool to red when warm. This replaces the card's heating and cooling tint, which moves to the 'Vents open' line at the bottom of the card so you can still see what each zone is doing.", "appearance"],
+  ap_hol: ["Changes the look of the page during a holiday: its colors, an icon in the header and drifting decorations. Christmas, Thanksgiving and Halloween last most of the month. Holiday themes win over season themes.", "appearance"],
+  ap_season: ["Themes the page for spring, summer, fall or winter, worked out from your forecast location (seasons are reversed south of the equator). A holiday theme, if one is on and in effect, takes priority.", "appearance"],
+  ap_custom: ["Opens the settings for colors, the temperature ranges, which holidays are themed, decorations and a theme preview.", "appearance"],
+  ap_theme: ["Pick the theme whose colors you want to change. Standard is used when no holiday or season theme is in effect. Each theme keeps its own colors.", "appearance"],
+  ap_c: ["Cold, Mild and Hot are the three colors the temperature shading blends between. Accent colors the line under the header and the current tab (holiday and season themes only). Clear any change with the reset button.", "appearance"],
+  ap_reset: ["Puts this theme's four colors back to their defaults.", "appearance"],
+  ap_range: ["The temperatures where the blending reaches full cold and full hot. Outside uses the outside temperature and Rooms uses each zone's temperature. Anything between is blended.", "appearance"],
+  ap_hols: ["Untick any holiday you do not want themed. The dates shown are this year's. Where two overlap the shorter one wins, so Valentine's Day shows inside the Mardi Gras season.", "appearance"],
+  ap_deco: ["The little icons that drift down or float up the page during a holiday or season. Turn them off to keep the colors only. They also stay off if your device is set to reduce motion.", "appearance"],
+  ap_preview: ["Shows any theme right now, whatever the date or switches, so you can see it or adjust its colors. It lasts until you choose Today's theme or close this browser tab.", "appearance"],
   status: ["Shows whether the controller can reach the panel. Live: working. Read-only: it can read but is set not to write. Red: the panel is not answering; hover the badge for the error.", "status"],
   auto: ["Master switch for everything the controller does by itself: time rules, weather rules, the hold timeout and Away-by-presence. Off means it only does what you click.", "auto"],
   theme: ["Switches between the dark and light look. Remembered on this device only.", "theme"],
@@ -688,6 +929,38 @@ $("#darkmode").onchange = e => {
   document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#0d1a20" : "#10252e";
   try { localStorage.setItem("czii-theme", t); } catch (_) {}
 };
+// ---------- appearance settings ----------
+const apRedraw = () => { apSave(); snap ? render() : applyAppearance(); };
+for (const [id, k] of [["ap_bg", "bg"], ["ap_zone", "zone"], ["ap_hol", "hol"], ["ap_season", "season"], ["ap_deco", "deco"]]) {
+  $("#" + id).checked = ap[k]; $("#" + id).onchange = e => { ap[k] = e.target.checked; apRedraw(); };
+}
+const apFields = ["cold", "mild", "hot", "accent"], apThemes = Object.keys(CZAP.THEMES);
+const apFill = () => {
+  const id = $("#ap_theme").value, pal = CZAP.palette(id, ap);
+  apFields.forEach(f => { $("#ap_c_" + f).value = pal[f]; });
+  $("#ap_c_accent").disabled = id === "standard";
+  $("#ap_o_cold").value = ap.range.o[0]; $("#ap_o_hot").value = ap.range.o[1]; $("#ap_i_cold").value = ap.range.i[0]; $("#ap_i_hot").value = ap.range.i[1];
+};
+const apRange = d => { const y = new Date().getFullYear(), w = d.win && (d.win(y) || null); const f = x => x.toLocaleDateString([], {month: "short", day: "numeric"}); return w ? f(w[0]) + " – " + f(w[1]) : ""; };
+$("#ap_custom").onclick = () => {
+  $("#ap_theme").innerHTML = apThemes.map(k => `<option value="${k}">${esc(CZAP.THEMES[k].name)}${CZAP.THEMES[k].kind === "holiday" ? " (holiday)" : CZAP.THEMES[k].kind === "season" ? " (season)" : ""}</option>`).join("");
+  $("#ap_theme").value = apLast && apLast.theme.id || "standard";
+  $("#ap_preview").innerHTML = `<option value="">Today's theme (automatic)</option>` + apThemes.filter(k => k !== "standard").map(k => `<option value="${k}">${esc(CZAP.THEMES[k].name)}</option>`).join("");
+  $("#ap_preview").value = apPreview;
+  $("#ap_hols").innerHTML = CZAP.HOLIDAYS.map(k => `<label class="row" style="min-height:36px"><input type="checkbox" class="switch" data-hol="${k}" ${ap.off.includes(k) ? "" : "checked"}> ${esc(CZAP.THEMES[k].name)}<small>${esc(apRange(CZAP.THEMES[k]))}</small></label>`).join("");
+  $("#ap_deco").checked = ap.deco; apFill(); $("#ap_dlg").showModal();
+};
+$("#ap_theme").onchange = apFill;
+apFields.forEach(f => $("#ap_c_" + f).oninput = e => { const id = $("#ap_theme").value; (ap.colors[id] = ap.colors[id] || {})[f] = e.target.value; apRedraw(); });
+$("#ap_reset").onclick = () => { delete ap.colors[$("#ap_theme").value]; apFill(); apRedraw(); toast("Colors reset"); };
+[["ap_o_cold", "o", 0], ["ap_o_hot", "o", 1], ["ap_i_cold", "i", 0], ["ap_i_hot", "i", 1]].forEach(([id, k, j]) => $("#" + id).onchange = e => {
+  const v = Number(e.target.value), r = ap.range[k].slice(); r[j] = v;
+  if (!Number.isFinite(v) || !(r[1] > r[0])) { e.target.value = ap.range[k][j]; return toast("Cold has to be lower than hot", true); }
+  ap.range[k] = r; apRedraw();
+});
+$("#ap_hols").onchange = e => { const k = e.target.dataset.hol; if (!k) return; ap.off = e.target.checked ? ap.off.filter(x => x !== k) : ap.off.concat(k); apRedraw(); };
+$("#ap_preview").onchange = e => { apPreview = e.target.value; try { apPreview ? sessionStorage.setItem("czii-ap-preview", apPreview) : sessionStorage.removeItem("czii-ap-preview"); } catch (_) {} if (apPreview) $("#ap_theme").value = apPreview; apFill(); apRedraw(); };
+$("#ap_done").onclick = () => $("#ap_dlg").close();
 $("#pres_auto").onchange = e => act(() => api("/api/presence/auto", {enabled: e.target.checked}), e.target.checked ? "Away follows who is home" : "Presence control is off");
 $("#push_test").onclick = () => act(() => api("/api/notify/test", {}), "Test alert sent");
 $("#people").onclick = e => {
@@ -717,6 +990,8 @@ function ruleSentence(r) {
 // ---------- render ----------
 function render() {
   if (!snap) return;
+  applyAppearance();
+  document.querySelectorAll(".ver").forEach(a => a.textContent = snap.version ? "v" + snap.version : "");
   const s = snap.status, L = snap.limits, wx = snap.weather;
   const st = $("#status");
   $("#filterwrap").hidden = !(snap.health && snap.health.issues.some(i => i.kind === "filter"));
@@ -784,8 +1059,9 @@ function zoneHTML(z, n, wx) {
   const wait = inflight[n] ? " pend" : "";
   const pill = (k, label, h) => `<span class="pw"><button class="pill${wait}" aria-pressed="${flagVal(n, k, z)}" data-w data-z="${n}" data-flag="${k}" ${ro}>${label}</button>${hp(h)}</span>`;
   const act = (snap.zone_actions || [])[n - 1], actCls = act === "cooling" ? " act-cool" : act === "heating" ? " act-heat" : "";
+  const zsh = CZAP.zoneShade(t, ap, apLast ? apLast.pal : CZAP.palette("standard", ap));
   const actTxt = act === "cooling" ? " Cooling now." : act === "heating" ? " Heating now." : "";
-  return `<article class="zone${actCls}" data-zone="${n}">
+  return `<article class="zone${actCls}${zsh ? " zs" : ""}" data-zone="${n}"${zsh ? ` style="--zc:${zsh.color};--zk:${zsh.k}"` : ""}>
     <div class="zhead"><h3>${esc(zname(n))}</h3><div class="znow">${t}°<small>now</small>${hp("ribbon")}</div></div>
     <div class="ribbon" role="img" aria-label="${esc(zname(n))} is ${t} degrees. Heat to ${z.heat_setpoint}, cool to ${z.cool_setpoint}.">
       <div class="track"></div><div class="band" style="left:${band}%;width:${Math.max(end - band, 1)}%"></div>${ticks}
@@ -796,7 +1072,7 @@ function zoneHTML(z, n, wx) {
       <div class="sp cool"><span>Cool to${hp("cool")}</span><div class="stepper"><button data-w data-z="${n}" data-k="cool" data-d="-1" aria-label="Lower cool setpoint" ${ro}>−</button><output>${sp(n,"cool",z)}</output><button data-w data-z="${n}" data-k="cool" data-d="1" aria-label="Raise cool setpoint" ${ro}>+</button></div></div>
     </div>
     <div class="zflags">${pill("temporary", "Until next change", "f_temp")}${pill("hold", "Hold", "f_hold")}${pill("out", "Out", "f_out")}<span class="pw"><button class="btn quiet${wait}" data-w data-z="${n}" data-resume="1" ${ro}>Follow schedule</button>${hp("resume")}</span><span class="pw"><select class="holdfor" data-w data-z="${n}" aria-label="Hold ${esc(zname(n))} for a set time" ${ro}><option value="">Hold for…</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="1440">24 hours</option></select>${hp("hold_for")}</span></div>
-    <p class="znote">Vents ${z.damper_position}% open.${actTxt}${hp("vents")}</p>${timer}${rooms}${note}
+    <p class="znote vents${actCls}">Vents ${z.damper_position}% open.${actTxt}${hp("vents")}</p>${timer}${rooms}${note}
   </article>`;
 }
 

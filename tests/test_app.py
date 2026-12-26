@@ -525,6 +525,10 @@ CONTROL_HELP = {
     "e_peak_e": "e_peak_e", "e_peak_p": "e_peak_p", "e_kw_cool": "e_kw_cool", "e_kw_heat": "e_kw_heat", "e_kw_fan": "e_kw_fan",
     "e_aux_fuel": "e_aux_fuel", "e_kw_aux": "e_kw_aux", "e_therms": "e_therms", "e_price_therm": "e_price_therm", "e_save": "e_save",
     "f_reset": "f_reset", "h_export": "h_export",
+    "ap_bg": "ap_bg", "ap_zone": "ap_zone", "ap_hol": "ap_hol", "ap_season": "ap_season", "ap_custom": "ap_custom", "ap_done": "ap_custom",
+    "ap_theme": "ap_theme", "ap_c_cold": "ap_c", "ap_c_mild": "ap_c", "ap_c_hot": "ap_c", "ap_c_accent": "ap_c", "ap_reset": "ap_reset",
+    "ap_o_cold": "ap_range", "ap_o_hot": "ap_range", "ap_i_cold": "ap_range", "ap_i_hot": "ap_range", "ap_deco": "ap_deco",
+    "ap_preview": "ap_preview",
     "r_dest": "r_dest", "r_table": "r_table", "r_row": "r_row", "r_read": "r_read", "r_all": "r_all", "r_data": "r_data", "r_do": "r_do",
 }
 

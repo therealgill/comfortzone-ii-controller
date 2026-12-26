@@ -73,6 +73,8 @@ td:first-child{white-space:nowrap}
   <a href="#runtime">Run time and cost</a>
   <a href="#history-export">Exporting data</a>
   <a href="#outdoor-source">Outdoor temperature source</a>
+  <a href="#appearance">Appearance: temperature shading, holidays, seasons</a>
+  <a href="#version">Version and changelog</a>
   <b>System tab</b>
   <a href="#system">Heating and cooling</a>
   <a href="#away">Away</a>
@@ -401,6 +403,59 @@ td:first-child{white-space:nowrap}
 <li><code>weather</code>: always the forecast location, even if the panel has a sensor.</li>
 </ul>
 <p>Set it in <code>config.yaml</code>: <code>outdoor: {source: auto}</code>. It needs a forecast location (set on the Weather tab or with <code>WEATHER_LAT</code> and <code>WEATHER_LON</code>). The forecast value is a model estimate for the area, typically within a few degrees of your own yard, and it is ignored if the forecast data is more than 6 hours old. A genuine outdoor reading of exactly -1&deg;F would be mistaken for "no sensor" in <code>auto</code>; use <code>panel</code> if that ever applies.</p>
+</section>
+
+<section id="appearance">
+<h2>Appearance: temperature shading, holidays and seasons</h2>
+<p>System tab, <b>Appearance</b>. Four optional switches change how the page looks. All are off until you turn them on. They are saved on the device and browser you use, so a phone and a computer can differ, and they never change anything on the panel.</p>
+<div class="tbl"><table>
+<tr><th>Switch</th><th>What it does</th></tr>
+<tr><td>Shade the background by outside temperature</td><td>Tints the whole page from blue (cold outside) through a neutral grey to red (hot outside). The tint is faint at comfortable temperatures and strongest at the extremes. It follows the outside temperature on the Home tab, so with no outdoor sensor it uses the forecast location's temperature.</td></tr>
+<tr><td>Shade zone cards by room temperature</td><td>Tints each zone card by that room's own temperature, using the same colors. This replaces the card's blue or orange heating and cooling tint. That tint moves to the "Vents open" line at the bottom of the card, so you can still see which zones are heating or cooling.</td></tr>
+<tr><td>Holiday themes</td><td>During a holiday the page takes that holiday's colors, shows an icon beside the title, tints the header line and tab marker, and (unless you turn them off) drifts small decorations over the page. Holidays win over seasons.</td></tr>
+<tr><td>Season themes</td><td>The same idea for spring, summer, fall and winter. Seasons are the usual meteorological ones (March to May is spring in the northern hemisphere, and so on) and come from your forecast location, so they flip south of the equator. With no location set the northern hemisphere is assumed.</td></tr>
+</table></div>
+<h3 id="appearance-layers">How the layers combine</h3>
+<ol>
+<li><b>Holiday</b>, if the switch is on and a holiday is in effect today.</li>
+<li>Otherwise <b>season</b>, if that switch is on.</li>
+<li>Otherwise <b>standard</b>.</li>
+</ol>
+<p>The theme that wins supplies the colors for the temperature shading, so a Halloween night shades from purple through grey to orange, and winter shades in icy blues. With background shading off, a holiday or season theme still gives the page a flat tint in its own color. Zone card shading works with every theme. The sentence under the switches says which theme is in effect.</p>
+<h3 id="appearance-holidays">Holidays</h3>
+<div class="tbl"><table>
+<tr><th>Holiday</th><th>When</th></tr>
+<tr><td>New Year</td><td>31 December to 2 January</td></tr>
+<tr><td>Mardi Gras</td><td>6 January to Fat Tuesday (47 days before Easter)</td></tr>
+<tr><td>Valentine's Day</td><td>7 to 14 February</td></tr>
+<tr><td>St. Patrick's Day</td><td>10 to 17 March</td></tr>
+<tr><td>Easter</td><td>The week up to Easter Sunday</td></tr>
+<tr><td>Independence Day</td><td>28 June to 5 July</td></tr>
+<tr><td>Halloween</td><td>All of October</td></tr>
+<tr><td>Thanksgiving</td><td>1 November to Thanksgiving Day (fourth Thursday)</td></tr>
+<tr><td>Hanukkah</td><td>Eight days from 25 Kislev, read from your browser's Hebrew calendar (skipped if the browser has none)</td></tr>
+<tr><td>Christmas</td><td>1 to 26 December</td></tr>
+</table></div>
+<p>Where two overlap, the shorter one wins: Valentine's Day shows inside the Mardi Gras season, and Hanukkah shows inside December. Untick any holiday in <b>Colors and holidays</b> to skip it. Dates come from the clock on the device you are using.</p>
+<h3 id="appearance-colors">Colors and holidays dialog</h3>
+<div class="tbl"><table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Theme</td><td>Choose which theme's colors to edit. Standard is used when no holiday or season is in effect. Each theme keeps its own colors.</td></tr>
+<tr><td>Cold, Mild, Hot</td><td>The three colors the shading blends between. Mild is used at comfortable temperatures. Pick any color and the page updates at once.</td></tr>
+<tr><td>Accent</td><td>The color of the line under the header and the current tab marker in holiday and season themes. Standard has no accent.</td></tr>
+<tr><td>Reset this theme's colors</td><td>Puts that theme's four colors back to their defaults. Every color has a default.</td></tr>
+<tr><td>Outside and Rooms, cold at and hot at</td><td>The temperatures (&deg;F) where the shading reaches full cold and full hot. Defaults are 20 and 100 outside, and 62 and 82 for rooms. Cold must be lower than hot.</td></tr>
+<tr><td>Holidays to theme</td><td>A switch for each holiday, with this year's dates.</td></tr>
+<tr><td>Falling and floating decorations</td><td>The small drifting icons. Turn them off to keep only the colors. They are also hidden if your device is set to reduce motion, and when printing.</td></tr>
+<tr><td>Preview a theme</td><td>Shows any holiday or season right now, whatever the date or switches, so you can see it or fine-tune its colors. It lasts until you pick "Today's theme" or close the tab.</td></tr>
+</table></div>
+<p>Page text stays readable on every default color. If you choose very light or very saturated colors of your own, text on the page background can lose contrast, so check both the dark and light page themes.</p>
+</section>
+
+<section id="version">
+<h2>Version and changelog</h2>
+<p>The version is shown at the bottom of the sidebar (at the bottom of the page on a narrow screen), for example <b>v3.0</b>. Click it to read the changelog, which lists every change by version. It is also in the status data as <code>version</code>.</p>
+<p>Versions are <b>major.minor</b>. The minor number goes up for small adjustments and bug fixes, and the major number goes up, with minor reset to 0, for big new features.</p>
 </section>
 
 <section id="system">

@@ -143,6 +143,7 @@ Enter your electricity price, an optional peak-rate window, and each piece of eq
 - **Panel clock:** shows the panel's time, with **Match this server's time** and manual set.
 - **Room sensors:** readings forwarded from Home Assistant, with how old each is.
 - **Maintenance:** the blower-hours filter counter and the **Filter changed** button. The reminder defaults to **800 blower hours**, matching the interval programmed in the panel. When it is due, a *Change filter* badge shows in the header on every tab, a Pushover alert is sent, and Home Assistant is told. This is the controller's own counter, not the panel's CLEAN FILTER message (see [limits](#known-limits)), so when you change the filter, clear the message on the panel *and* press **Filter changed** here.
+- **Appearance:** four optional switches, all off by default and saved per device: shade the page background by outside temperature (blue when cold, red when hot), shade each zone card by its room temperature, **holiday themes** (New Year, Mardi Gras, Valentine's Day, St. Patrick's Day, Easter, Independence Day, Halloween, Thanksgiving, Hanukkah, Christmas, with the month-long ones lasting most of the month) and **season themes** from your forecast location. A holiday overrides a season. **Colors and holidays** lets you change any theme's colors (each has a default and a reset), the temperature ranges, which holidays are themed, and preview any theme on any date. With zone shading on, the heating and cooling tint moves to the card's "Vents open" line.
 - **Home Assistant:** links to the dashboard file and the blueprints.
 - **What the controller did:** the activity log (who changed what, rule firings, rejected commands).
 - **Diagnostics:** raw table reads and, if enabled, raw writes.
@@ -316,6 +317,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 ```
 
 - `app/main.py` controller, API and MQTT bridge · `app/store.py` history, run time, cost · `app/features.py` scenes, holds, room sensors, health · `app/ha/` Home Assistant files · `app/static/` the single-page UI and the docs page.
+- **Versioning:** versions are `MAJOR.MINOR` in `app/VERSION`, shown at the bottom of the sidebar. Bump minor for small changes and bug fixes, and major for big features, and add an entry to the top of `CHANGELOG.md` in the same change. A test fails if the two disagree. See [CHANGELOG.md](CHANGELOG.md).
 - Every control in the UI needs a `?` help entry and a section in `app/static/docs.html`; `tests/test_app.py` fails otherwise.
 - `tests/dev_server.py` runs the UI against the mock panel.
 - Tests do not exercise real serial hardware.
