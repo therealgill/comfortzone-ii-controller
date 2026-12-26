@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.5] - 2026-12-26
+
+### Changed
+- The copyright holder in `LICENSE` is now Matthew Gill.
+
+---
+
 ## [3.4] - 2026-12-26
 
 Licensing and credits.
