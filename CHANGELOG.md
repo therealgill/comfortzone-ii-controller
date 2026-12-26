@@ -15,7 +15,7 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
-## [3.12] - Unreleased
+## [3.12] - 2026-12-26
 
 ### Changed
 - **The Unraid template installs the published image** (`ghcr.io/therealgill/comfortzone-ii-controller`) and now carries its support, project and template links. It was renamed to `unraid/czii-controller.xml`. The README's Unraid steps download it with one command and no longer need the source folder or a local build. Building the image yourself is still described.
@@ -23,7 +23,7 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
-## [3.11] - Unreleased
+## [3.11] - 2026-12-26
 
 ### Added
 - **Release workflow** (`.github/workflows/release.yml`): pushing a version tag such as `v3.10` runs the tests and the image build, then publishes a multi-architecture (amd64 and arm64) image to GitHub's container registry, tagged with the version and `latest`, and creates a GitHub release with that version's changelog entry as its notes. The tag must match `app/VERSION`, and a version still marked Unreleased is refused.
@@ -31,7 +31,7 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
-## [3.10] - Unreleased
+## [3.10] - 2026-12-26
 
 Preparing the repository for GitHub.
 
@@ -43,7 +43,7 @@ Preparing the repository for GitHub.
 
 ---
 
-## [3.9] - Unreleased
+## [3.9] - 2026-12-26
 
 Housekeeping before the project is published.
 
