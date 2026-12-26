@@ -123,6 +123,7 @@ PAGE = """<!doctype html>
   try{var c=JSON.parse(localStorage.getItem("czii-ap-cache")||"null");
     if(c){for(var k in c.vars)h.style.setProperty(k,c.vars[k]);(c.attrs||[]).forEach(function(a){if(a==="data-aptint")h.setAttribute(a,"")});if(c.mode)h.dataset.apmode=c.mode}}catch(e){}})();
 </script>
+<script src="/assets/schemes.js"></script>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <title>Changelog · Home comfort</title>
 <style>
@@ -178,6 +179,7 @@ code{font:500 14px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);bo
 }
 @media print{.rail,.top{display:none}main{margin:0;padding:0}}
 </style>
+<link rel="stylesheet" href="/assets/schemes.css">
 </head>
 <body>
 <header class="top">

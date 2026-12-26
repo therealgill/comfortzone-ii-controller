@@ -12,6 +12,7 @@
   try{var c=JSON.parse(localStorage.getItem("czii-ap-cache")||"null"),h=document.documentElement;
     if(c){for(var k in c.vars)h.style.setProperty(k,c.vars[k]);(c.attrs||[]).forEach(function(a){h.setAttribute(a,"")});if(c.mode)h.dataset.apmode=c.mode}}catch(e){}})();
 </script>
+<script src="/assets/schemes.js"></script>
 <link rel="manifest" href="/assets/manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <title>Home comfort</title>
@@ -56,6 +57,8 @@ html[data-apmode] .rail button[aria-current=page]{border-top-color:var(--accent)
 .ver:hover{color:var(--ink);text-decoration:underline}
 .verfoot{display:block;text-align:center;margin-top:28px}
 input[type=color]{width:64px;padding:2px;cursor:pointer}
+.switch:disabled{opacity:.45;cursor:not-allowed}
+.csw{display:flex;gap:3px;justify-content:flex-end;min-height:18px;margin:0 0 6px}.csw i{display:block;width:22px;height:16px;border-radius:3px;border:1px solid var(--rule)}
 .aphol{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.aphol small{color:var(--ink2);margin-left:auto}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -250,6 +253,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
 #tip p{margin:0 0 6px}#tip a{color:inherit;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="/assets/schemes.css">
 </head>
 <body>
 <div id="apfx" aria-hidden="true"></div>
@@ -404,6 +408,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
 
     <h2 class="h2">Appearance<button type="button" class="help" data-help="ap" aria-label="More info" aria-expanded="false">?</button></h2>
     <div class="sheetbg pad" style="display:grid;gap:2px">
+      <div class="row" style="flex-wrap:wrap"><label for="cs_pick">Color scheme<button type="button" class="help" data-help="cs_pick" aria-label="More info" aria-expanded="false">?</button></label><select id="cs_pick" style="margin-left:auto"></select></div>
+      <div class="csw" id="cs_sw" aria-hidden="true"></div>
       <label class="row"><input type="checkbox" class="switch" id="ap_bg"> Shade the background by outside temperature<button type="button" class="help" data-help="ap_bg" aria-label="More info" aria-expanded="false">?</button></label>
       <label class="row"><input type="checkbox" class="switch" id="ap_zone"> Shade zone cards by room temperature<button type="button" class="help" data-help="ap_zone" aria-label="More info" aria-expanded="false">?</button></label>
       <label class="row"><input type="checkbox" class="switch" id="ap_hol"> Holiday themes<button type="button" class="help" data-help="ap_hol" aria-label="More info" aria-expanded="false">?</button></label>
@@ -729,6 +735,7 @@ function act(fn, ok) {
 // [text, anchor on /docs]. tests/test_app.py checks every key used below exists here
 // and that every anchor exists in docs.html.
 const HELP = {
+  cs_pick: ["Recolors the whole page in the style of a popular editor theme: Dark+, Monokai, Dracula, One Dark, Nord, GitHub, Tokyo Night, Gruvbox, Solarized, Night Owl, High Contrast and more. A scheme is either dark or light, so the dark switch in the header is greyed out while one is chosen. Pick Default to go back to the app's own colors and that switch. It works with the temperature shading, holiday and season themes. Saved on this device only.", "color-schemes"],
   ap: ["Optional looks for this page: colors that follow the temperature, and holiday and season themes. Each one is a switch below, they are all off until you turn them on, and they are saved on this device only.", "appearance"],
   ap_bg: ["Tints the whole page from blue when it is cold outside to red when it is hot, fading to almost nothing at comfortable temperatures. It uses the outside temperature shown on the Home tab.", "appearance"],
   ap_zone: ["Tints each zone card by that room's temperature, blue when cool to red when warm. This replaces the card's heating and cooling tint, which moves to the 'Vents open' line at the bottom of the card so you can still see what each zone is doing.", "appearance"],
@@ -932,6 +939,19 @@ $("#darkmode").onchange = e => {
   document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#0d1a20" : "#10252e";
   try { localStorage.setItem("czii-theme", t); } catch (_) {}
 };
+// ---------- color schemes (the colors themselves are in /assets/schemes.css and schemes.js) ----------
+const csAll = window.CZSCHEMES || {};
+const csOpts = mode => Object.keys(csAll).filter(k => csAll[k][1] === mode).map(k => `<option value="${k}">${esc(csAll[k][0])}</option>`).join("");
+$("#cs_pick").innerHTML = `<option value="">Default (dark or light switch)</option><optgroup label="Dark">${csOpts("dark")}</optgroup><optgroup label="Light">${csOpts("light")}</optgroup>`;
+function csSync() {
+  const id = document.documentElement.dataset.scheme || "", s = csAll[id], dm = $("#darkmode");
+  $("#cs_pick").value = id;
+  $("#cs_sw").innerHTML = s ? s[3].map(c => `<i style="background:${c}"></i>`).join("") : "";
+  dm.checked = document.documentElement.dataset.theme !== "light"; dm.disabled = !!s;
+  dm.closest("label").title = s ? `Set by the ${s[0]} color scheme` : "Dark mode";
+}
+$("#cs_pick").onchange = e => { czApplyScheme(e.target.value); csSync(); if (snap) render(); };
+csSync();
 // ---------- appearance settings ----------
 const apRedraw = () => { apSave(); snap ? render() : applyAppearance(); };
 for (const [id, k] of [["ap_bg", "bg"], ["ap_zone", "zone"], ["ap_hol", "hol"], ["ap_season", "season"], ["ap_deco", "deco"]]) {

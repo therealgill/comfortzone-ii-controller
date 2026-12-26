@@ -7,6 +7,7 @@
   (function(){var t=null;try{t=localStorage.getItem("czii-theme")}catch(e){}
   document.documentElement.dataset.theme=t==="light"?"light":"dark"})();
 </script>
+<script src="/assets/schemes.js"></script>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <title>Help · Home comfort</title>
 <style>
@@ -46,6 +47,7 @@ th{color:var(--ink2);font-weight:600}
 td:first-child{white-space:nowrap}
 .tbl{overflow-x:auto}
 </style>
+<link rel="stylesheet" href="/assets/schemes.css">
 </head>
 <body>
 <div class="wrap">
@@ -73,6 +75,7 @@ td:first-child{white-space:nowrap}
   <a href="#runtime">Run time and cost</a>
   <a href="#history-export">Exporting data</a>
   <a href="#outdoor-source">Outdoor temperature source</a>
+  <a href="#color-schemes">Color schemes</a>
   <a href="#appearance">Appearance: temperature shading, holidays, seasons</a>
   <a href="#version">Version and changelog</a>
   <a href="#credits">Credits and licenses</a>
@@ -406,6 +409,22 @@ td:first-child{white-space:nowrap}
 </ul>
 <p>Set it in <code>config.yaml</code>: <code>outdoor: {source: auto}</code>. It needs a forecast location (set on the Weather tab or with <code>WEATHER_LAT</code> and <code>WEATHER_LON</code>). The forecast value is a model estimate for the area, typically within a few degrees of your own yard, and it is ignored if the forecast data is more than 6 hours old. A genuine outdoor reading of exactly -1&deg;F would be mistaken for "no sensor" in <code>auto</code>; use <code>panel</code> if that ever applies.</p>
 <p>History saved before this fallback existed recorded the panel's -1 for the outdoor temperature. Those readings are treated as missing: they are left off the history chart and appear blank in exports.</p>
+</section>
+
+<section id="color-schemes">
+<h2>Color schemes</h2>
+<p>System tab, <b>Appearance &gt; Color scheme</b>. Recolors the whole page, the help page and the changelog page in the style of a popular editor theme. The choice is applied as soon as you pick it and is saved on the device and browser you use, so a phone and a computer can differ.</p>
+<div class="tbl"><table>
+<tr><th>Dark</th><th>Light</th></tr>
+<tr><td>Dark+, Monokai, Dracula, One Dark, Nord, GitHub Dark, Tokyo Night, Gruvbox Dark, Solarized Dark, Night Owl, High Contrast</td><td>Light+, Solarized Light, GitHub Light, Gruvbox Light, Quiet Light</td></tr>
+</table></div>
+<ul>
+<li><b>Default</b> keeps the app's own colors and the dark/light switch in the header.</li>
+<li>A scheme is either dark or light, so while one is chosen the <b>dark switch is greyed out</b> and shows the scheme's mode. Choose Default to use it again.</li>
+<li>It works together with <a href="#appearance">temperature shading, holiday and season themes</a>. With shading on, the page uses slightly lighter tints and brighter text so everything stays readable on every scheme.</li>
+<li>The swatches beside the menu show the scheme's background, card, text, heat, cooling and OK colors.</li>
+<li>The palettes are inspired by the popular themes and were adjusted so text is easy to read: they are not copies of any editor's theme files.</li>
+</ul>
 </section>
 
 <section id="appearance">

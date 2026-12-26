@@ -45,6 +45,10 @@ SOFTWARE.
 | **Pushover** | Phone alerts (optional) | A paid third-party service, used under its own terms. |
 | **MQTT broker, Home Assistant** | Optional integration | Your own installation. |
 
+## Color schemes
+
+The 16 color schemes (`app/static/schemes.css`) are palettes in the style of popular editor themes: Dark+ and Light+ (Visual Studio Code), Monokai, Dracula, One Dark, Nord, GitHub Dark and Light, Tokyo Night, Gruvbox, Solarized, Night Owl, High Contrast and Quiet Light. They are not copies of those themes' files. The colors were chosen for this app, and adjusted for readable text, and the names only say which look they follow. Each of those themes belongs to its authors and is not endorsed by or connected with this project.
+
 ## Fonts
 
 **Barlow** and **Barlow Semi Condensed**, Copyright 2017 The Barlow Project Authors (<https://github.com/jpt/barlow>), under the **SIL Open Font License 1.1**. The font files and the license text are in `hvac-cz2/app/static/fonts/` (`OFL-Barlow.txt`).

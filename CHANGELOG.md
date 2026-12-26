@@ -15,6 +15,16 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.8] - 2026-12-26
+
+### Added
+- **Color schemes** (System > Appearance > Color scheme): 16 palettes in the style of popular editor themes. Dark: Dark+, Monokai, Dracula, One Dark, Nord, GitHub Dark, Tokyo Night, Gruvbox Dark, Solarized Dark, Night Owl, High Contrast. Light: Light+, Solarized Light, GitHub Light, Gruvbox Light, Quiet Light.
+  - Applies to the app, the help page and the changelog page, and is saved on the device. Default keeps the app's own colors and the header's dark switch (which is greyed out while a scheme is chosen, because each scheme is either dark or light).
+  - Works with temperature shading and holiday and season themes. With shading on, a schemed page uses lighter tints and brighter text. Every scheme is tested for readable text, also on the strongest tints.
+  - The palettes live in `/assets/schemes.css` and `/assets/schemes.js`, which every page loads before drawing, so there is no flash of the wrong colors.
+
+---
+
 ## [3.7] - 2026-12-26
 
 ### Fixed

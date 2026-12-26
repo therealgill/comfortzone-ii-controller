@@ -174,6 +174,23 @@ Enter your electricity price, an optional peak-rate window, and each piece of eq
 - **What the controller did:** the activity log (who changed what, rule firings, rejected commands).
 - **Diagnostics:** raw table reads and, if enabled, raw writes.
 
+### Color schemes
+
+System tab, **Appearance > Color scheme** recolors the whole app, the help page and the changelog page in the style of a popular editor theme. Pick one and it applies at once, and is remembered on that device.
+
+![The Color scheme menu on the System tab](docs/screenshots/scheme-picker.png)
+
+- **Dark:** Dark+, Monokai, Dracula, One Dark, Nord, GitHub Dark, Tokyo Night, Gruvbox Dark, Solarized Dark, Night Owl, High Contrast.
+- **Light:** Light+, Solarized Light, GitHub Light, Gruvbox Light, Quiet Light.
+- **Default** keeps the app's own colors and the header's dark switch. While a scheme is chosen that switch is greyed out, because each scheme is either dark or light.
+- Schemes work with the temperature shading and the holiday and season themes below. The palettes are inspired by the popular themes and tuned for readable text, which is tested for every scheme, also on the strongest shading. They are not copies of any editor's theme files.
+
+![All 16 color schemes](docs/screenshots/schemes-gallery.png)
+
+| Dracula, with temperature shading | Solarized Light |
+|---|---|
+| ![Home tab in Dracula](docs/screenshots/home-dracula.png) | ![Home tab in Solarized Light](docs/screenshots/home-solarized-light.png) |
+
 ### Appearance and themes
 
 System tab, **Appearance**. Four optional switches, all off by default and saved on the device you use (a phone and a computer can differ). Nothing here changes the panel.
