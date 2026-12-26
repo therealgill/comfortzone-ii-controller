@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.13] - 2026-12-26
+
+### Security
+- **Updated the web server and libraries to fixed versions.** GitHub's dependency scan reported open advisories for the pinned versions: Waitress 3.0.0 (a critical request-processing race with HTTP pipelining, and a high-severity denial of service, both fixed in 3.0.1) and Flask 3.0.3 (low severity, fixed in 3.1.3). Now pinned: Waitress 3.0.2, Flask 3.1.3, PyYAML 6.0.5 and paho-mqtt 2.2.0. All tests pass on them. Waitress is the server inside the container, so rebuild and recreate the container to get the fix.
+
+---
+
 ## [3.12] - 2026-12-26
 
 ### Changed
