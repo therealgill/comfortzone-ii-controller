@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Fake cz2 for tests: same CLI surface, state in $MOCK_STATE (JSON)."""
+import json, os, sys
+
+path = os.environ["MOCK_STATE"]
+st = json.load(open(path)) if os.path.exists(path) else {
+    "system_mode": "Auto", "effective_mode": "Auto", "system_time": "Sat 11:00am",
+    "outside_temp": 41, "air_handler_temp": 90, "reverse": 0, "fan": 1,
+    "compressor": 1, "aux_heat": 0, "zone1_humidity": 40, "all_mode": 0, "fan_mode": "Auto",
+    "zones": [{"damper_position": 50, "cool_setpoint": 76, "heat_setpoint": 68, "temperature": 70,
+               "temporary": 0, "hold": 0, "out": 0} for _ in range(4)],
+    "sched": {}, "log": []}
+if not st["sched"]:
+    for z in range(1, 5):
+        for d in "sun mon tue wed thu fri sat".split():
+            st["sched"][f"{z}.{d}"] = {p: [h, 0, 76, 68] for p, h in
+                                       zip(["wake", "day", "eve", "sleep"], [6, 9, 17, 22])}
+a = sys.argv[1:]
+cmd = a[0] if a else ""
+def done(msg="Ok"):
+    st["log"].append(a); json.dump(st, open(path, "w")); print(msg)
+def fail(m):
+    print(m, file=sys.stderr); sys.exit(1)
+def expand(s, n):
+    if s == "all": return list(range(1, n + 1))
+    return [int(x) for x in s.split(",")]
+kv = lambda xs: dict(x.split("=", 1) if "=" in x else (x, "") for x in xs)
+
+if cmd == "status_data":
+    if os.environ.get("MOCK_FAIL"): fail("serial timeout")
+    out = {k: v for k, v in st.items() if k not in ("sched", "log")}
+    out["raw"] = "AAAA"; out["time"] = 0
+    print(json.dumps(out))
+elif cmd == "set_zone":
+    for z in expand(a[1], 4):
+        zz = st["zones"][z - 1]
+        for k, v in kv(a[2:]).items():
+            if k == "heat":
+                if not 55 <= int(v) <= 74: fail("Invalid heat setpoint")
+                zz["heat_setpoint"] = int(v)
+            elif k == "cool":
+                if not 64 <= int(v) <= 99: fail("Invalid cool setpoint")
+                zz["cool_setpoint"] = int(v)
+            elif k in ("temp", "hold", "out"):
+                zz["temporary" if k == "temp" else k] = 1 if v == "on" else 0
+            else: fail(f"Invalid parameter '{k}'")
+    done()
+elif cmd == "set_system":
+    for k, v in kv(a[1:]).items():
+        if k == "mode": st["system_mode"] = {"heat": "Heat", "cool": "Cool", "auto": "Auto", "eheat": "E Heat", "off": "Off"}[v]
+        elif k == "fan": st["fan_mode"] = "Always On" if v == "always_on" else "Auto"
+        elif k == "all": st["all_mode"] = 1 if v == "on" else 0
+    done()
+elif cmd in ("set_time", "sync_time"):
+    done()
+elif cmd == "show_schedules":
+    print("         | WAKE            | DAY             | EVE             | SLEEP")
+    print("Zone Day | Start Cool Heat | Start Cool Heat | Start Cool Heat | Start Cool Heat")
+    print("---------+-----------------+-----------------+-----------------+----------------")
+    for z in range(1, 5):
+        for d in "sun mon tue wed thu fri sat".split():
+            segs = []
+            for p in ["wake", "day", "eve", "sleep"]:
+                h, m, c, hh = st["sched"][f"{z}.{d}"][p]
+                segs.append(f"{h:2d}:{m:02d}  OUT  OUT" if c is None else f"{h:2d}:{m:02d}  {c:3d}° {hh:3d}°")
+            print(f"   {z} {d.capitalize()} | " + " | ".join(segs))
+elif cmd == "set_schedule":
+    zs, ds, ps = expand(a[1], 4), a[2].split(","), a[3].split(",")
+    opts = kv(a[4:])
+    for z in zs:
+        for d in (["sun","mon","tue","wed","thu","fri","sat"] if ds == ["all"] else ds):
+            for p in ps:
+                e = st["sched"][f"{z}.{d}"][p]
+                if "start" in opts: e[0], e[1] = map(int, opts["start"].split(":"))
+                if "heat" in opts: e[3] = int(opts["heat"])
+                if "cool" in opts: e[2] = int(opts["cool"])
+                if "out" in opts: e[2] = None; e[3] = None
+    done()
+elif cmd in ("read", "read_all", "write"):
+    done("1.2.3" if cmd == "read" else "frame dump")
+else:
+    fail(f"Invalid action: {cmd}")

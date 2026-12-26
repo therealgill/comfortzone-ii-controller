@@ -1,0 +1,66 @@
+blueprint:
+  name: ComfortZone II - react to controller events
+  description: >
+    Runs your own actions when the ComfortZone II controller reports an event:
+    a weather rule starting or ending, the panel going offline, someone arriving,
+    Away changing, a health problem such as a zone that will not reach its setpoint,
+    a timed hold ending and so on. In your actions you can use the variables
+    event_type, title and message, for example to send a notification to your phone.
+    Needs Home Assistant 2024.10 or newer.
+  domain: automation
+  input:
+    event_entity:
+      name: Controller events entity
+      description: The "Controller events" entity of the ComfortZone II device.
+      selector:
+        entity:
+          domain: event
+          integration: mqtt
+    event_types:
+      name: Events to react to
+      default:
+        - panel_lost
+        - health_issue
+        - weather_active
+      selector:
+        select:
+          multiple: true
+          options:
+            - weather_active
+            - weather_cleared
+            - panel_lost
+            - panel_recovered
+            - presence_changed
+            - away_on
+            - away_off
+            - autonomy_changed
+            - hold_released
+            - timer_ended
+            - scene_applied
+            - health_issue
+            - health_cleared
+    run_actions:
+      name: Actions
+      description: Available variables are event_type, title and message.
+      selector:
+        action:
+variables:
+  wanted: !input event_types
+triggers:
+  - trigger: state
+    entity_id: !input event_entity
+    not_from:
+      - unavailable
+      - unknown
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.event_type in wanted }}"
+actions:
+  - variables:
+      event_type: "{{ trigger.to_state.attributes.event_type }}"
+      title: "{{ trigger.to_state.attributes.title | default('') }}"
+      message: "{{ trigger.to_state.attributes.message | default('') }}"
+  - choose: []
+    default: !input run_actions
+mode: queued
+max: 10

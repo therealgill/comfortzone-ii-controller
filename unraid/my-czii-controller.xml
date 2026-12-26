@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>czii-controller</Name>
+  <Repository>czii-controller:latest</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support/>
+  <Project/>
+  <Overview>Carrier ComfortZone II controller: web UI, API, automation (away, presence, weather rules), Pushover alerts and optional MQTT/Home Assistant. Talks RS-485 through a USB adapter. USB adapter: plug it in before applying; the Serial adapter device row passes /dev/ttyUSB0 into the container (clear that row if no adapter is attached, or Docker fails to start). Starts READ_ONLY; nothing is written to the panel until you set READ_ONLY to false (which also requires WEB_USER+WEB_PASS or API_TOKEN). Also records history and run time (in /data), supports scenes, timed holds, health alerts, room sensors and many Home Assistant entities, blueprints and a generated dashboard. Help is built in: every control in the web UI has a (?) tip, and the book icon in the header (or http://[IP]:[PORT]/docs) opens the full documentation, including every setting below.</Overview>
+  <Category>HomeAutomation: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL/>
+  <Icon>https://raw.githubusercontent.com/walkxcode/dashboard-icons/main/png/home-assistant.png</Icon>
+  <ExtraParams>--health-start-period=120s</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Build the image once on this server: cd /mnt/user/appdata/czii-controller &amp;&amp; docker build -t czii-controller:latest .</Requires>
+
+  <Config Name="Web UI port" Target="8080" Default="8095" Mode="tcp" Description="Host port that opens the web UI and API. Inside the container it is always 8080. More: /docs#settings" Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/czii-controller/config" Mode="rw" Description="Folder holding config.yaml (optional): temperature limits, time rules, Away setpoints, hold timeout, alert choices. More: /docs#settings" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/czii-controller/config</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/czii-controller/data" Mode="rw" Description="Holds state.json (away, rules, presence). Must be writable." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/czii-controller/data</Config>
+  <Config Name="Serial adapter" Target="/dev/ttyUSB0" Default="/dev/ttyUSB0" Mode="" Description="USB-RS485 adapter passed through to the container. Must match CZ2_CONNECT. Clear it (and CZ2_CONNECT) if you use a serial-to-WiFi gateway instead. More: /docs#settings" Type="Device" Display="always" Required="false" Mask="false">/dev/ttyUSB0</Config>
+
+
+  <Config Name="CZ2_CONNECT" Target="CZ2_CONNECT" Default="/dev/ttyUSB0" Mode="" Description="How to reach the panel: a serial device such as /dev/ttyUSB0 (the Serial adapter device below passes it into the container), or host:port for a serial-to-WiFi gateway. More: /docs#settings" Type="Variable" Display="always" Required="true" Mask="false">/dev/ttyUSB0</Config>
+  <Config Name="CZ2_ZONES" Target="CZ2_ZONES" Default="Living Room,Bedrooms,Office,Guest" Mode="" Description="Zone count (e.g. 4) or comma-separated zone names in panel order." Type="Variable" Display="always" Required="true" Mask="false">Living Room,Bedrooms,Office,Guest</Config>
+  <Config Name="CZ2_ID" Target="CZ2_ID" Default="99" Mode="" Description="This controller's id on the RS-485 bus. Must not match another device. Leave at 99 unless you know why." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="CZ2_TIMEOUT" Target="CZ2_TIMEOUT" Default="90" Mode="" Description="Seconds the controller waits for the panel before giving up on a read. Leave at 90 unless you know why. More: /docs#settings" Type="Variable" Display="advanced" Required="false" Mask="false">90</Config>
+  <Config Name="READ_ONLY" Target="READ_ONLY" Default="true" Mode="" Description="true = never write to the panel. Set false only after the status matches the wall thermostat. Needs a login (below) when false." Type="Variable" Display="always" Required="true" Mask="false">true</Config>
+  <Config Name="POLL_SECONDS" Target="POLL_SECONDS" Default="30" Mode="" Description="How often, in seconds, to read the panel. Lower is not better: the bus is shared with the wall thermostat." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+  <Config Name="TZ" Target="TZ" Default="America/Chicago" Mode="" Description="Time zone (used for the clock sync and time rules)." Type="Variable" Display="always" Required="true" Mask="false">America/Chicago</Config>
+
+  <Config Name="WEB_USER" Target="WEB_USER" Default="" Mode="" Description="Login name for the web UI (HTTP Basic). Needed, with the password, before READ_ONLY can be false. Use HTTPS if exposed beyond your LAN." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="WEB_PASS" Target="WEB_PASS" Default="" Mode="" Description="Basic-auth password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="API_TOKEN" Target="API_TOKEN" Default="" Mode="" Description="Secret for phone widgets and automations, sent as Authorization: Bearer. Alternative to a web login for READ_ONLY=false." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="ALLOW_NO_AUTH" Target="ALLOW_NO_AUTH" Default="false" Mode="" Description="Allow writes with no login (trusted network only)." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="ALLOW_RAW_WRITE" Target="ALLOW_RAW_WRITE" Default="false" Mode="" Description="Show the raw table write control under System &gt; Diagnostics. Skips every safety check; leave false unless you are debugging. More: /docs#raw-write" Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+
+  <Config Name="WEATHER_LAT" Target="WEATHER_LAT" Default="" Mode="" Description="Latitude for the forecast (city-level is plenty)." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="WEATHER_LON" Target="WEATHER_LON" Default="" Mode="" Description="Longitude for the forecast." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+
+  <Config Name="PUSHOVER_TOKEN" Target="PUSHOVER_TOKEN" Default="" Mode="" Description="Pushover application token." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="PUSHOVER_USER" Target="PUSHOVER_USER" Default="" Mode="" Description="Pushover user key." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="PUSHOVER_DEVICE" Target="PUSHOVER_DEVICE" Default="" Mode="" Description="Optional: only alert this Pushover device." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+
+  <Config Name="MQTT_HOST" Target="MQTT_HOST" Default="" Mode="" Description="MQTT broker address. Blank turns MQTT off. Home Assistant then discovers zones, a System mode select, Away and Auto switches and an outdoor sensor." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="MQTT_PORT" Target="MQTT_PORT" Default="1883" Mode="" Description="MQTT broker port." Type="Variable" Display="advanced" Required="false" Mask="false">1883</Config>
+  <Config Name="MQTT_USER" Target="MQTT_USER" Default="" Mode="" Description="MQTT user." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="MQTT_PASS" Target="MQTT_PASS" Default="" Mode="" Description="MQTT password." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="LOG_LEVEL" Target="LOG_LEVEL" Default="INFO" Mode="" Description="DEBUG, INFO or WARNING." Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
+</Container>

@@ -1,0 +1,95 @@
+# Copy to config/config.yaml. Everything here is optional.
+
+limits:            # enforced on every write (web, MQTT and automation)
+  heat_min: 60     # the panel's own hard range is 55-74 heat, 64-99 cool
+  heat_max: 74
+  cool_min: 68
+  cool_max: 82
+  min_gap: 3       # cool setpoint must be at least this far above heat
+
+automation:
+  enabled: true
+  hold_max_hours: 8        # release a zone's HOLD after this long (0 = off)
+  away:                    # applied to all zones when Away is switched on
+    heat: 62
+    cool: 80
+  rules:
+    # Edge-triggered: applied when the condition becomes true, and the zones
+    # are handed back to the panel schedule when it becomes false (if
+    # resume_on_exit). Not applied just because the container restarted.
+    - name: Overnight setback
+      when:
+        between: ["22:30", "05:30"]
+      then:
+        zones: all          # all, a number, or a list like [2, 3]
+        heat: 66
+        cool: 78
+        mode: temp          # temp = until next panel schedule change; hold = until released
+      resume_on_exit: true
+
+    # Room-sensor conditions (see /docs#room-sensors):
+    - name: Sunroom empty
+      when: {vacant_for: {sensor: office, minutes: 30}}   # also: occupied, room_below, room_above
+      then: {zones: [4], heat: 64, cool: 80, mode: hold}
+      resume_on_exit: true
+
+    - name: Mild outdoors, relax cooling
+      when:
+        outdoor_below: 70
+        days: [sat, sun]
+      then:
+        zones: [1]
+        cool: 80
+
+weather:
+  # Location can also be set in the web UI or with WEATHER_LAT / WEATHER_LON.
+  latitude: 30.45
+  longitude: -91.15
+  refresh_minutes: 30
+  max_age_hours: 6         # forecast older than this => no weather changes
+  # Rules are normally edited in the web UI. Starting examples:
+  rules:
+    - name: Freeze protection
+      enabled: true
+      zones: [1, 2]
+      when: {forecast_low_below: 32, lookahead_hours: 12, margin: 3}
+      then: {heat_floor: 70}
+    - name: Heat wave
+      enabled: true
+      zones: [3]
+      when: {forecast_high_above: 98, lookahead_hours: 12, margin: 3}
+      then: {cool_cap: 74}
+
+presence:
+  enabled: false           # can also be switched in the UI; phones report via /api/presence
+
+notifications:             # Pushover alerts (set PUSHOVER_TOKEN and PUSHOVER_USER)
+  events: [weather, panel, presence, away, autonomy, hold, health]   # remove any you don't want
+
+history:                   # charts and run time (SQLite in /data/history.db)
+  days: 90                 # how long to keep samples
+  sample_seconds: 300
+
+# Sensors that Home Assistant sends over MQTT (see /docs#room-sensors). Linking one to a
+# zone shows it on that zone's card and charts it with the zone; rules can use it either way.
+room_sensors:
+  - {id: office, name: "Office (ThermoPro)", zone: 4}
+#  - {id: master, name: "Master bedroom", zone: 3}
+
+# Defaults for the cost estimate; the Cost settings box on the History tab overrides these.
+# energy: {price_kwh: 0.12, kw_cool: 3.8, kw_fan: 0.5, aux_fuel: gas, therms_aux: 0.8, price_therm: 1.40}
+
+health:                    # what counts as "needs attention" (all optional)
+  off_range_f: 3           # degrees outside the setpoints ...
+  off_range_minutes: 120   # ... for this long
+  closed_damper_minutes: 45
+  short_cycle_count: 5     # compressor starts per hour
+  long_run_hours: 10
+  clock_drift_minutes: 5
+  clock_autosync: false    # true = fix the panel clock by itself (needs Auto on, not read-only)
+  filter_hours: 800        # blower hours between filter changes (800 matches the panel's own clean-filter interval)
+
+# Saved multi-zone settings, also editable on the Home tab (a change made there is kept in
+# /data/state.json and wins over this file).
+# scenes:
+#   - {name: Guests, mode: hold, for_minutes: 240, zones: {1: {heat: 70, cool: 75}, 2: {heat: 70, cool: 75}}}

@@ -1,0 +1,39 @@
+blueprint:
+  name: ComfortZone II - apply a scene
+  description: >
+    Applies one of the controller's scenes (set up on the Home tab) when something
+    happens: a button press, a calendar event, a guest arriving, a time of day.
+    Pick any trigger. Scenes do nothing while Away is on or the controller is read-only.
+    Needs Home Assistant 2024.10 or newer.
+  domain: automation
+  input:
+    when:
+      name: When
+      selector:
+        trigger:
+    only_if:
+      name: Only if (optional)
+      default: []
+      selector:
+        condition:
+    scene:
+      name: Scene name
+      description: Exactly as it appears on the controller's Home tab.
+      selector:
+        text:
+    topic_prefix:
+      name: MQTT topic prefix
+      default: czii
+      selector:
+        text:
+variables:
+  scene_name: !input scene
+  prefix: !input topic_prefix
+triggers: !input when
+conditions: !input only_if
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ prefix }}/scene/set"
+      payload: "{{ scene_name }}"
+mode: single

@@ -1,0 +1,73 @@
+blueprint:
+  name: ComfortZone II - send a room sensor to the controller
+  description: >
+    Forwards a temperature (and optional humidity) sensor, such as a ThermoPro
+    Bluetooth sensor, to the ComfortZone II controller over MQTT. The controller
+    shows it on the zone's card, plots it in History, and rules can use it
+    (room_below / room_above). Readings are re-sent every 10 minutes, because
+    the controller ignores a reading older than 30 minutes.
+    Needs Home Assistant 2024.10 or newer.
+  domain: automation
+  input:
+    temperature:
+      name: Temperature sensor
+      selector:
+        entity:
+          domain: sensor
+          device_class: temperature
+    humidity:
+      name: Humidity sensor (optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+          device_class: humidity
+    sensor_id:
+      name: Sensor id
+      description: A short name using letters, digits and underscores, for example office or master_bedroom. Use the same id in the controller's config.yaml (room_sensors) to attach it to a zone.
+      selector:
+        text:
+    celsius:
+      name: The sensor reports degrees Celsius
+      description: Turn on only if the sensor's state is in °C. Home Assistant normally converts to your unit system already.
+      default: false
+      selector:
+        boolean:
+    topic_prefix:
+      name: MQTT topic prefix
+      default: czii
+      selector:
+        text:
+variables:
+  t_entity: !input temperature
+  h_entity: !input humidity
+  sid: !input sensor_id
+  prefix: !input topic_prefix
+  celsius: !input celsius
+triggers:
+  - trigger: state
+    entity_id: !input temperature
+  - trigger: time_pattern
+    minutes: "/10"
+  - trigger: homeassistant
+    event: start
+conditions:
+  - condition: template
+    value_template: "{{ states(t_entity) | is_number }}"
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ prefix }}/sensor/{{ sid }}/temp"
+      payload: "{{ ((states(t_entity) | float * 9 / 5 + 32) if celsius else states(t_entity) | float) | round(1) }}"
+      retain: true
+  - if:
+      - condition: template
+        value_template: "{{ h_entity != '' and states(h_entity) | is_number }}"
+    then:
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/sensor/{{ sid }}/humidity"
+          payload: "{{ states(h_entity) | float | round(0) }}"
+          retain: true
+mode: queued
+max: 5

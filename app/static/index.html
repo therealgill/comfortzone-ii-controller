@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1a20">
+<script>
+  /* Dark is the default; the header switch stores the choice on this device. */
+  (function(){var t=null;try{t=localStorage.getItem("czii-theme")}catch(e){}
+  document.documentElement.dataset.theme=t==="light"?"light":"dark";
+  if(t==="light")document.querySelector('meta[name=theme-color]').content="#10252e"})();
+</script>
+<link rel="manifest" href="/assets/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Home comfort</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/assets/fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(/assets/fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:300;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+
+:root{
+  --bg:#0a1318; --sheet:#101e25; --ink:#e7f1f4; --ink2:#8ea6af; --rule:#223641; --press:#1a2d37; --head:#0d1a20;
+  --flame:#f2a413; --flame-ink:#f4b84f; --cool:#38b6d8; --cool-ink:#6cc9e4; --alert:#ff8a7a; --ok:#6fd49a;
+  --f:"Barlow",system-ui,sans-serif; --fc:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
+  --r:5px; --rail:84px; color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#e4ebee; --sheet:#f7fafb; --ink:#10252e; --ink2:#4d636c; --rule:#cbd8dd; --press:#dbe6ea; --head:#10252e;
+  --flame:#f2a413; --flame-ink:#925400; --cool:#2aa7c9; --cool-ink:#0b6f89; --alert:#b42318; --ok:#1d7a46;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f)}
+button,input,select,dialog{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.num{font-family:var(--fc);font-variant-numeric:tabular-nums}
+
+/* ---- frame ---- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:60px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:var(--head);color:#e7f1f4;border-bottom:1px solid var(--rule)}
+.top h1{font:600 18px/1 var(--fc);letter-spacing:.01em;flex:1}
+.status{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid #3a5561;color:#b6c8cf;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+a.status{text-decoration:none}
+.status.live{border-color:#4c9a73;color:#8fe0b4}.status.warn{border-color:#d9a13a;color:#f6c76a}.status.bad{border-color:#e0705f;color:#ffab9d}
+.top .theme{gap:6px;margin-left:8px}
+.auto{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+.switch{appearance:none;width:42px;height:24px;margin:0;border-radius:12px;background:#3a5561;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;inset:3px auto 3px 3px;width:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch:checked{background:var(--cool)}.switch:checked::after{transform:translateX(18px)}
+.sheetbg .switch{background:var(--rule)}.sheetbg .switch:checked{background:var(--cool-ink)}
+
+.rail{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--sheet);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:8px 4px 6px;border:0;background:none;color:var(--ink2);font-size:13px;cursor:pointer;border-top:3px solid transparent}
+.rail button[aria-current=page]{color:var(--ink);border-top-color:var(--flame);font-weight:600}
+.rail svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{padding:14px 16px calc(84px + env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
+section.pane{display:none}section.pane.on{display:block}
+.sheetbg{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r)}
+.pad{padding:14px 16px}
+.sep>*+*{border-top:1px solid var(--rule)}
+.h2{font:600 20px/1.2 var(--fc);margin:20px 0 8px}
+.h2:first-child{margin-top:4px}
+.mut{color:var(--ink2);font-size:14px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.grow{flex:1}
+
+/* ---- buttons ---- */
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--ink2);border-radius:var(--r);background:transparent;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--press)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:var(--ink);filter:brightness(1.2)}
+.btn.quiet{border-color:transparent;color:var(--cool-ink);padding:0 8px}
+.btn.danger{color:var(--alert);border-color:var(--alert)}
+.pill{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:99px;background:transparent;cursor:pointer;font-size:15px}
+.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pill[disabled]{opacity:.4;cursor:not-allowed}
+.pend{animation:pend 1s ease-in-out infinite}
+.stepper output.nudged{animation:nudge .9s ease-out}
+@keyframes nudge{0%{background:color-mix(in srgb,var(--flame) 45%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.stepper output.nudged{animation:none}}
+@keyframes pend{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.pend{animation:none;opacity:.6}}
+input[type=number],input[type=text],input[type=time],select{min-height:44px;padding:0 10px;border:1px solid var(--ink2);border-radius:var(--r);background:var(--sheet)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)}
+
+/* ---- zones: the comfort ribbon ---- */
+.zones{display:grid;gap:0;grid-template-columns:1fr}
+.zone{padding:16px;border-bottom:1px solid var(--rule)}
+.zone:last-child{border-bottom:0}
+.zone.act-cool{background:color-mix(in srgb,var(--cool) 9%,transparent)}
+.zone.act-heat{background:color-mix(in srgb,var(--flame) 9%,transparent)}
+.zone{transition:background-color .6s}
+.zhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.zhead h3{font:600 20px/1.1 var(--fc)}
+.znow{font:300 44px/1 var(--fc);letter-spacing:-.01em}
+.znow small{font:500 14px var(--f);color:var(--ink2);margin-left:6px}
+.ribbon{position:relative;height:58px;margin:10px 6px 0}
+.track{position:absolute;left:0;right:0;top:20px;height:12px;border-radius:6px;background:var(--press)}
+.band{position:absolute;top:20px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--flame),var(--cool));transition:left .35s,width .35s}
+.tick{position:absolute;top:36px;transform:translateX(-50%);font:500 12px var(--fc);color:var(--ink2)}
+.tick::before{content:"";position:absolute;left:50%;top:-6px;height:4px;border-left:1px solid var(--ink2)}
+.needle{position:absolute;top:8px;height:27px;border-left:3px solid var(--ink);transform:translateX(-1.5px);transition:left .35s}
+.needle b{position:absolute;top:-4px;left:50%;transform:translate(-50%,-100%);font:600 13px var(--fc);background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.needle.low{border-color:var(--flame-ink)}.needle.low b{background:var(--flame-ink);color:var(--sheet)}
+.needle.high{border-color:var(--cool-ink)}.needle.high b{background:var(--cool-ink);color:var(--sheet)}
+.setpts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.sp{display:flex;flex-direction:column;gap:2px}
+.sp>span{font-size:14px;color:var(--ink2)}
+.sp.heat>span{color:var(--flame-ink)}.sp.cool>span{color:var(--cool-ink)}
+.stepper{display:flex;align-items:center;gap:2px}
+.stepper button{width:44px;height:44px;border:1px solid var(--rule);border-radius:var(--r);background:transparent;font-size:22px;cursor:pointer;line-height:1}
+.stepper button:hover{background:var(--press)}.stepper button[disabled]{opacity:.35;cursor:not-allowed}
+.stepper output{min-width:54px;text-align:center;font:500 28px/1 var(--fc)}
+.zflags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.znote{margin-top:8px;font-size:14px;color:var(--ink2)}
+.znote.wx{color:var(--cool-ink)}
+
+.sysline{padding:14px 16px;display:grid;gap:4px}
+.sysline .big{font:500 22px/1.2 var(--fc)}
+
+/* ---- weather ---- */
+.chartwrap{padding:12px 8px 6px}
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid line{stroke:var(--rule);stroke-width:1}
+.chart text{fill:var(--ink2);font:500 12px var(--fc)}
+.chart .line{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.chart .area{fill:var(--ink);opacity:.07}
+.chart .now{stroke:var(--ink2);stroke-dasharray:3 3}
+.chart .thr-low{stroke:var(--cool-ink);stroke-dasharray:6 4;stroke-width:1.5}
+.chart .thr-high{stroke:var(--flame-ink);stroke-dasharray:6 4;stroke-width:1.5}
+.chart text.thr-low,.chart text.thr-high{paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}.chart text.thr-low{fill:var(--cool-ink)}.chart text.thr-high{fill:var(--flame-ink)}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;padding:12px 16px 8px}
+.fact b{display:block;font:300 36px/1 var(--fc)}
+.fact span{font-size:13px;color:var(--ink2);display:block;max-width:9em}
+.rule{padding:14px 16px;display:grid;gap:6px}
+.rule .rt{display:flex;align-items:center;gap:10px}
+.rule h3{font:600 17px/1.2 var(--fc);flex:1}
+.badge{font-size:13px;padding:1px 9px;border-radius:99px;border:1px solid var(--rule);color:var(--ink2)}
+.badge.on{border-color:var(--cool-ink);color:var(--cool-ink);font-weight:600}
+.empty{padding:22px 16px;color:var(--ink2)}
+.empty p+.row{margin-top:10px}
+
+/* ---- schedule ---- */
+.sgrid{width:100%;border-collapse:collapse;font-size:14px}
+.sgrid th{font-weight:500;color:var(--ink2);padding:6px 4px;text-align:left}
+.sgrid td{padding:0;border-top:1px solid var(--rule)}
+.sgrid td button{width:100%;min-height:52px;border:0;background:none;text-align:left;padding:6px 8px;cursor:pointer}
+.sgrid td button:hover,.sgrid td button.sel{background:var(--press)}
+.sgrid .t{font:600 15px var(--fc);display:block}.sgrid .v{font-size:13px;color:var(--ink2)}
+.sgrid th.d{font:600 15px var(--fc);color:var(--ink);padding:0 8px;width:48px}
+.scroll{overflow-x:auto}
+
+/* ---- sheet dialog ---- */
+dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(560px,100vw);max-height:92vh;border-radius:12px 12px 0 0;margin:auto auto 0;overflow:auto}
+@media (min-width:700px){dialog{margin:auto;border-radius:var(--r)}}
+dialog::backdrop{background:rgba(5,12,16,.55)}
+dialog form{display:grid;gap:14px;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+dialog h2{font:600 22px/1.2 var(--fc)}
+fieldset{border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;margin:0;display:grid;gap:10px}
+legend{padding:0 6px;color:var(--ink2);font-size:14px}
+.cond{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.cond .in{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.cond input[type=number]{width:84px}
+
+pre{background:var(--bg);border:1px solid var(--rule);border-radius:var(--r);padding:10px;overflow:auto;font-size:13px;max-height:320px}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{padding:8px 16px;border-top:1px solid var(--rule);font-size:14px}
+ul.log time{color:var(--ink2);margin-right:8px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 16px;font-weight:500}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);opacity:0;pointer-events:none;max-width:92vw;transition:opacity .2s}
+#toast.show{opacity:1}#toast.err{background:var(--alert);color:#fff}
+
+/* ---- wide screens: left rail, two columns ---- */
+@media (min-width:900px){
+  .rail{top:60px;bottom:0;right:auto;width:var(--rail);grid-template-columns:1fr;grid-auto-rows:72px;align-content:start;border-top:0;border-right:1px solid var(--rail-line,var(--rule))}
+  .rail button{border-top:0;border-left:3px solid transparent;min-height:72px;justify-content:center}
+  .rail button[aria-current=page]{border-left-color:var(--flame)}
+  main{margin-left:var(--rail);max-width:none;padding:18px 28px 40px}
+  main>.pane{max-width:1100px}
+  .zones{grid-template-columns:1fr 1fr}
+  .zone:nth-child(odd){border-right:1px solid var(--rule)}
+  .zone:nth-last-child(-n+2){border-bottom:0}
+  .twocol{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+  #toast{bottom:24px}
+}
+/* ---- scenes, history, health ---- */
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.health{border-left:4px solid var(--alert);margin-bottom:6px}.health ul{margin:6px 0 0;padding-left:20px}.health li{margin:4px 0}
+.health .h2{margin:0}
+.holdfor{min-height:36px;padding:0 6px;border:1px solid var(--rule);border-radius:99px;background:transparent;font-size:15px;cursor:pointer}
+.scz{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:end}
+.scz .row{min-height:44px}
+.chart .band-s{fill:var(--cool-ink);opacity:.14}.chart .tline{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.chart .rline{fill:none;stroke-width:1.8;stroke-dasharray:5 3}.chart .r0{stroke:var(--flame-ink)}.chart .r1{stroke:var(--cool-ink)}.chart .r2{stroke:var(--ok)}
+.chart .oline{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:2 4}
+.chart .run-cool{fill:var(--cool)}.chart .run-heat{fill:var(--flame)}.chart .run-aux{fill:var(--alert)}
+.chart .cur{stroke:var(--ink2);stroke-width:1}
+table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{padding:8px 12px;text-align:right;border-top:1px solid var(--rule)}.rt th:first-child,.rt td:first-child{text-align:left}.rt th{color:var(--ink2);font-weight:500;border-top:0}.rt tfoot td{font-weight:600}
+.sens{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 16px;border-top:1px solid var(--rule)}.sens:first-child{border-top:0}
+/* ---- (?) help ---- */
+.help{position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:20px;height:20px;margin:0 0 0 6px;padding:0;border:1px solid var(--ink2);border-radius:50%;background:transparent;color:var(--ink2);font:600 12px/1 var(--f);cursor:help;flex:none}
+.help::after{content:"";position:absolute;inset:-12px}
+.help:hover,.help[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.top .help{border-color:#8ea6af;color:#b6c8cf}.top .help:hover,.top .help[aria-expanded=true]{background:#e7f1f4;color:#0d1a20}
+.h2 .help{margin-left:8px;font-size:13px}
+.pw{display:inline-flex;align-items:center}
+.docs{display:inline-flex;color:#b6c8cf;padding:4px;border-radius:var(--r)}.docs:hover{color:#fff}.docs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top{flex-wrap:wrap;row-gap:4px}.top h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.top{gap:6px}.top>*{order:2}.top h1{order:0;flex:1 1 calc(100% - 48px)}.top .docs{order:1}}
+#tip{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:10px 12px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#tip[hidden]{display:none}
+#tip p{margin:0 0 6px}#tip a{color:inherit;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Home comfort</h1>
+  <span class="status" id="status" role="status">Connecting</span><button type="button" class="help" data-help="status" aria-label="More info" aria-expanded="false">?</button>
+  <span id="filterwrap" hidden><a class="status warn" id="filterbadge" href="#filter">Change filter</a><button type="button" class="help" data-help="filter_badge" aria-label="More info" aria-expanded="false">?</button></span>
+  <label class="auto" title="Turns every automatic action on or off"><input type="checkbox" class="switch" id="autonomy" aria-label="Automatic control"> Auto</label><button type="button" class="help" data-help="auto" aria-label="More info" aria-expanded="false">?</button>
+  <label class="auto theme" title="Dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><input type="checkbox" class="switch" id="darkmode" aria-label="Dark mode"></label><button type="button" class="help" data-help="theme" aria-label="More info" aria-expanded="false">?</button>
+  <a class="docs" href="/docs" target="_blank" rel="noopener" aria-label="Documentation" title="Documentation (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/></svg></a>
+</header>
+
+<nav class="rail" id="tabs" aria-label="Sections">
+  <button data-t="home" aria-current="page" title="Home: every zone, with quick setpoint changes"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>Home</button>
+  <button data-t="weather" title="Weather: the forecast and rules that protect zones in freezes and heat waves"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1A3.5 3.5 0 0117 18z"/></svg>Weather</button>
+  <button data-t="sched" title="Schedules: the panel's weekly programs"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedules</button>
+  <button data-t="history" title="History: temperature charts, run time and estimated cost"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>History</button>
+  <button data-t="system" title="System: mode, fan, Away, who is home, clock, activity log and diagnostics"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>System</button>
+</nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="pane on" id="home">
+  <div id="health"></div>
+  <h2 class="h2">Right now<button type="button" class="help" data-help="sysline" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg sysline" id="sysline">Reading the panel</div>
+  <h2 class="h2">Zones<button type="button" class="help" data-help="zones" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg zones" id="zones"></div>
+  <h2 class="h2">Scenes<button type="button" class="help" data-help="scenes" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg pad">
+    <div class="row" id="scenes"></div>
+  </div>
+  <h2 class="h2">Change several zones<button type="button" class="help" data-help="bulk" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg pad">
+    <div class="row" id="bulk"></div>
+  </div>
+</section>
+
+<!-- ================= WEATHER ================= -->
+<section class="pane" id="weather">
+  <div class="twocol">
+  <div>
+    <h2 class="h2">Forecast and overrides<button type="button" class="help" data-help="forecast" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg" id="wxbox"></div>
+  </div>
+  <div>
+    <h2 class="h2">Weather rules<button type="button" class="help" data-help="rules" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg sep" id="wxrules"></div>
+    <div class="row" style="margin-top:10px"><button class="btn solid" id="addrule">Add a rule</button><button type="button" class="help" data-help="rule_add" aria-label="More info" aria-expanded="false">?</button><span class="mut">Rules only ever raise the heating floor or lower the cooling cap.</span></div>
+  </div>
+  </div>
+</section>
+
+<!-- ================= SCHEDULES ================= -->
+<section class="pane" id="sched">
+  <h2 class="h2">Panel schedules<button type="button" class="help" data-help="sc" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg pad">
+    <div class="row"><label class="f"><span>Zone<button type="button" class="help" data-help="sc_zone" aria-label="More info" aria-expanded="false">?</button></span><select id="sc_zone"></select></label><button class="btn" id="sc_reload" style="align-self:flex-end">Reload from panel</button><button type="button" class="help" data-help="sc_reload" aria-label="More info" aria-expanded="false" style="align-self:flex-end;margin-bottom:11px">?</button></div>
+    <p class="mut" style="margin-top:8px">Tap a period to edit it.<button type="button" class="help" data-help="sc_grid" aria-label="More info" aria-expanded="false">?</button></p>
+    <div class="scroll"><table class="sgrid" id="sc_table"></table></div>
+  </div>
+  <dialog id="sc_dlg"><form method="dialog" id="sc_form">
+    <h2 id="sc_title"></h2>
+    <div class="row">
+      <label class="f"><span>Starts<button type="button" class="help" data-help="sc_start" aria-label="More info" aria-expanded="false">?</button></span><input type="time" id="sc_start"></label>
+      <label class="f"><span>Heat to<button type="button" class="help" data-help="sc_heat" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="sc_heat" style="width:90px"></label>
+      <label class="f"><span>Cool to<button type="button" class="help" data-help="sc_cool" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="sc_cool" style="width:90px"></label>
+    </div>
+    <label class="row"><input type="checkbox" class="switch" id="sc_out"> Nobody home (OUT)<button type="button" class="help" data-help="sc_out" aria-label="More info" aria-expanded="false">?</button></label>
+    <fieldset><legend>Apply to these days<button type="button" class="help" data-help="sc_days" aria-label="More info" aria-expanded="false">?</button></legend><div class="row" id="sc_days"></div></fieldset>
+    <label class="row"><input type="checkbox" class="switch" id="sc_allz"> Apply to every zone<button type="button" class="help" data-help="sc_allz" aria-label="More info" aria-expanded="false">?</button></label>
+    <div class="row"><button class="btn solid" id="sc_save" value="save">Save to panel</button><button type="button" class="help" data-help="sc_save" aria-label="More info" aria-expanded="false">?</button><button class="btn" value="cancel">Cancel</button></div>
+  </form></dialog>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="pane" id="history">
+  <h2 class="h2">Temperature history<button type="button" class="help" data-help="hist" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg">
+    <div class="row pad">
+      <span class="pw"><button class="pill" data-hr="6" aria-pressed="false">6 hours</button></span>
+      <span class="pw"><button class="pill" data-hr="24" aria-pressed="true">24 hours</button></span>
+      <span class="pw"><button class="pill" data-hr="168" aria-pressed="false">7 days</button></span><button type="button" class="help" data-help="h_range" aria-label="More info" aria-expanded="false">?</button>
+      <label class="f"><span>Zone<button type="button" class="help" data-help="h_zone" aria-label="More info" aria-expanded="false">?</button></span><select id="h_zone"></select></label>
+      <label class="row" style="align-self:flex-end;min-height:44px"><input type="checkbox" class="switch" id="h_out"> Show outdoor<button type="button" class="help" data-help="h_out" aria-label="More info" aria-expanded="false">?</button></label>
+    </div>
+    <div class="chartwrap" id="hchart"></div>
+    <p class="mut pad" id="hread" aria-live="off">Move over the chart for exact values.</p>
+    <p class="mut pad" style="padding-top:0">Solid line: room temperature. Shaded band: heat to cool setpoints. Dashed lines: room sensors and outdoor. Bars along the bottom: equipment running (blue cooling, orange heating, red backup heat).<button type="button" class="help" data-help="h_chart" aria-label="More info" aria-expanded="false">?</button></p>
+  </div>
+  <h2 class="h2">Run time and cost<button type="button" class="help" data-help="runtime" aria-label="More info" aria-expanded="false">?</button></h2>
+  <div class="sheetbg">
+    <div class="row pad">
+      <label class="f"><span>Show<button type="button" class="help" data-help="h_days" aria-label="More info" aria-expanded="false">?</button></span><select id="h_days"><option value="7">last 7 days</option><option value="14">last 14 days</option><option value="30">last 30 days</option></select></label>
+      <button class="btn" id="e_open" style="align-self:flex-end">Cost settings</button><button type="button" class="help" data-help="e_open" aria-label="More info" aria-expanded="false" style="align-self:flex-end;margin-bottom:11px">?</button>
+    </div>
+    <div class="scroll" id="hruntime"></div>
+  </div>
+</section>
+
+<!-- ================= SYSTEM ================= -->
+<section class="pane" id="system">
+  <div class="twocol">
+  <div>
+    <h2 class="h2">Heating and cooling<button type="button" class="help" data-help="system" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:14px">
+      <div class="row">
+        <label class="f"><span>Mode<button type="button" class="help" data-help="s_mode" aria-label="More info" aria-expanded="false">?</button></span><select id="s_mode"><option value="heat">Heat</option><option value="cool">Cool</option><option value="auto">Auto</option><option value="eheat">Emergency heat</option><option value="off">Off</option></select></label>
+        <label class="f"><span>Fan<button type="button" class="help" data-help="s_fan" aria-label="More info" aria-expanded="false">?</button></span><select id="s_fan"><option value="auto">Auto</option><option value="always_on">Always on</option></select></label>
+      </div>
+      <label class="row"><input type="checkbox" class="switch" id="s_all"> Use zone 1 settings for every zone<button type="button" class="help" data-help="s_all" aria-label="More info" aria-expanded="false">?</button></label>
+      <div><button class="btn solid" id="s_apply" data-w>Apply</button><button type="button" class="help" data-help="s_apply" aria-label="More info" aria-expanded="false">?</button></div>
+    </div>
+
+    <h2 class="h2">Away<button type="button" class="help" data-help="away" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:10px">
+      <label class="row"><input type="checkbox" class="switch" id="away"> <span id="awaylabel">Away mode</span></label>
+      <p class="mut" id="awaynote"></p>
+    </div>
+
+    <h2 class="h2">Leaving and arriving<button type="button" class="help" data-help="pres" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:10px">
+      <label class="row"><input type="checkbox" class="switch" id="pres_auto"> <span>Turn on Away when everyone leaves</span><button type="button" class="help" data-help="pres_auto" aria-label="More info" aria-expanded="false">?</button></label>
+      <p class="mut">Phones report when they leave or arrive. Away ends when the first person gets home, but only if this switched it on. Needs the Auto switch on.<button type="button" class="help" data-help="pres_people" aria-label="More info" aria-expanded="false">?</button></p>
+      <div id="people" style="display:grid;gap:8px"></div>
+      <p class="mut" id="pushnote"></p>
+      <div><button class="btn quiet" id="push_test">Send a test alert</button><button type="button" class="help" data-help="push_test" aria-label="More info" aria-expanded="false">?</button></div>
+    </div>
+
+    <h2 class="h2">Panel clock<button type="button" class="help" data-help="clock" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:12px">
+      <p id="clock"></p>
+      <div><button class="btn" id="t_sync" data-w>Match this server's time</button><button type="button" class="help" data-help="t_sync" aria-label="More info" aria-expanded="false">?</button></div>
+      <div class="row">
+        <label class="f">Day<select id="t_day"><option>sun</option><option>mon</option><option>tue</option><option>wed</option><option>thu</option><option>fri</option><option>sat</option></select></label>
+        <label class="f">Time<input type="time" id="t_time"></label>
+        <button class="btn" id="t_set" data-w style="align-self:flex-end">Set clock</button><button type="button" class="help" data-help="t_set" aria-label="More info" aria-expanded="false" style="align-self:flex-end;margin-bottom:11px">?</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h2 class="h2">Room sensors<button type="button" class="help" data-help="rsens" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg" id="rsens"></div>
+
+    <h2 class="h2">Maintenance<button type="button" class="help" data-help="maint" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:10px">
+      <p id="filter"></p>
+      <div class="row"><button class="btn" id="f_reset">Filter changed</button><button type="button" class="help" data-help="f_reset" aria-label="More info" aria-expanded="false">?</button></div>
+    </div>
+
+    <h2 class="h2">Home Assistant<button type="button" class="help" data-help="ha" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg pad" style="display:grid;gap:10px">
+      <p class="mut">Zones, scenes, run time and events appear in Home Assistant automatically when MQTT is set up. Download a ready-made dashboard, or read how to use the blueprints.</p>
+      <div class="row"><a class="btn" href="/ha/dashboard.yaml" target="_blank" rel="noopener">Dashboard file</a><a class="btn" href="/docs#home-assistant" target="_blank" rel="noopener">Blueprints and topics</a></div>
+    </div>
+
+    <h2 class="h2">What the controller did<button type="button" class="help" data-help="events" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg"><ul class="log" id="events"></ul></div>
+
+    <h2 class="h2">Diagnostics<button type="button" class="help" data-help="diag" aria-label="More info" aria-expanded="false">?</button></h2>
+    <div class="sheetbg">
+      <details><summary>Read panel tables</summary>
+        <div class="pad" style="display:grid;gap:10px">
+          <p class="mut">Device 9 is the panel, 1 is the master controller. Tables: 9 for panel data, 1 for master settings, 10 for schedules.</p>
+          <div class="row">
+            <label class="f"><span>Device<button type="button" class="help" data-help="r_dest" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="r_dest" value="1" style="width:80px"></label>
+            <label class="f"><span>Table<button type="button" class="help" data-help="r_table" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="r_table" value="1" style="width:80px"></label>
+            <label class="f"><span>Row (optional)<button type="button" class="help" data-help="r_row" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="r_row" style="width:100px"></label>
+          </div>
+          <div class="row"><button class="btn" id="r_read">Read</button><button type="button" class="help" data-help="r_read" aria-label="More info" aria-expanded="false">?</button><button class="btn" id="r_all">Read everything</button><button type="button" class="help" data-help="r_all" aria-label="More info" aria-expanded="false">?</button></div>
+          <div id="r_write" style="display:none;gap:10px">
+            <label class="f"><span>Bytes to write, separated by dots<button type="button" class="help" data-help="r_data" aria-label="More info" aria-expanded="false">?</button></span><input type="text" id="r_data" placeholder="4.12.30.0"></label>
+            <p class="mut" style="color:var(--alert)">A raw write skips every safety check. A wrong byte can misconfigure the panel.</p>
+            <div><button class="btn danger" id="r_do">Write row</button><button type="button" class="help" data-help="r_do" aria-label="More info" aria-expanded="false">?</button></div>
+          </div>
+          <pre id="r_out">Output appears here.</pre>
+        </div>
+      </details>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+
+<dialog id="scn_dlg"><form method="dialog" id="scn_form">
+  <h2 id="scn_title">Scene</h2>
+  <label class="f"><span>Name<button type="button" class="help" data-help="scn_name" aria-label="More info" aria-expanded="false">?</button></span><input type="text" id="scn_name" maxlength="40" required placeholder="Guests"></label>
+  <div class="row">
+    <label class="f"><span>Keep it<button type="button" class="help" data-help="scn_mode" aria-label="More info" aria-expanded="false">?</button></span><select id="scn_mode"><option value="hold">On hold</option><option value="temp">Until the next schedule change</option></select></label>
+    <label class="f"><span>Hold for<button type="button" class="help" data-help="scn_for" aria-label="More info" aria-expanded="false">?</button></span><select id="scn_for"><option value="">Until released</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="1440">24 hours</option></select></label>
+  </div>
+  <fieldset><legend>Zones in this scene<button type="button" class="help" data-help="scn_zones" aria-label="More info" aria-expanded="false">?</button></legend><p class="mut">Tick a zone to include it. Leave heat or cool empty to keep that one as it is.</p><div id="scn_zonerows" style="display:grid;gap:8px"></div></fieldset>
+  <div class="row"><button class="btn solid" value="save" id="scn_save">Save scene</button><button class="btn" value="cancel">Cancel</button><button type="button" class="help" data-help="scn_save" aria-label="More info" aria-expanded="false">?</button><span class="grow"></span><button class="btn danger" value="delete" id="scn_del" type="button">Delete</button></div>
+</form></dialog>
+
+<dialog id="e_dlg"><form method="dialog" id="e_form">
+  <h2>Cost estimate settings</h2>
+  <p class="mut">Leave anything you don't know empty. Costs are estimates from the hours the equipment reports running, not meter readings.</p>
+  <fieldset><legend>Electricity</legend>
+    <label class="f"><span>Price per kWh ($)<button type="button" class="help" data-help="e_price" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_price" step="any" min="0"></label>
+    <div class="row">
+      <label class="f"><span>Peak starts<button type="button" class="help" data-help="e_peak_s" aria-label="More info" aria-expanded="false">?</button></span><input type="time" id="e_peak_s"></label>
+      <label class="f"><span>Peak ends<button type="button" class="help" data-help="e_peak_e" aria-label="More info" aria-expanded="false">?</button></span><input type="time" id="e_peak_e"></label>
+      <label class="f"><span>Peak price ($/kWh)<button type="button" class="help" data-help="e_peak_p" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_peak_p" step="any" min="0" style="width:110px"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Equipment power</legend>
+    <div class="row">
+      <label class="f"><span>Cooling compressor (kW)<button type="button" class="help" data-help="e_kw_cool" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_kw_cool" step="any" min="0" style="width:110px"></label>
+      <label class="f"><span>Heat pump heating (kW)<button type="button" class="help" data-help="e_kw_heat" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_kw_heat" step="any" min="0" style="width:110px"></label>
+      <label class="f"><span>Blower (kW)<button type="button" class="help" data-help="e_kw_fan" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_kw_fan" step="any" min="0" style="width:110px"></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>Backup heat</legend>
+    <div class="row">
+      <label class="f"><span>Fuel<button type="button" class="help" data-help="e_aux_fuel" aria-label="More info" aria-expanded="false">?</button></span><select id="e_aux_fuel"><option value="gas">Gas furnace</option><option value="electric">Electric strips</option></select></label>
+      <label class="f"><span>Electric (kW)<button type="button" class="help" data-help="e_kw_aux" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_kw_aux" step="any" min="0" style="width:110px"></label>
+      <label class="f"><span>Gas (therms per hour)<button type="button" class="help" data-help="e_therms" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_therms" step="any" min="0" style="width:110px"></label>
+      <label class="f"><span>Gas price ($/therm)<button type="button" class="help" data-help="e_price_therm" aria-label="More info" aria-expanded="false">?</button></span><input type="number" id="e_price_therm" step="any" min="0" style="width:110px"></label>
+    </div>
+  </fieldset>
+  <div class="row"><button class="btn solid" value="save" id="e_save">Save settings</button><button class="btn" value="cancel">Cancel</button><button type="button" class="help" data-help="e_save" aria-label="More info" aria-expanded="false">?</button></div>
+</form></dialog>
+
+<dialog id="rule_dlg"><form method="dialog" id="rule_form">
+  <h2 id="rule_title">Weather rule</h2>
+  <label class="f"><span>Name<button type="button" class="help" data-help="rl_name" aria-label="More info" aria-expanded="false">?</button></span><input type="text" id="rl_name" maxlength="60" required placeholder="Freeze protection"></label>
+  <fieldset><legend>Zones to protect<button type="button" class="help" data-help="rl_zones" aria-label="More info" aria-expanded="false">?</button></legend><div class="row" id="rl_zones"></div></fieldset>
+  <fieldset><legend>Start when<button type="button" class="help" data-help="rl_when" aria-label="More info" aria-expanded="false">?</button></legend>
+    <p class="mut">Every line you fill in must be true. Leave a line empty to ignore it.</p>
+    <label class="cond"><span>The forecast low is below<button type="button" class="help" data-help="rl_lo" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_lo">°</span></label>
+    <label class="cond"><span>The forecast high is above<button type="button" class="help" data-help="rl_hi" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_hi">°</span></label>
+    <label class="cond"><span>It is below this outside right now<button type="button" class="help" data-help="rl_ob" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_ob">°</span></label>
+    <label class="cond"><span>It is above this outside right now<button type="button" class="help" data-help="rl_oa" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_oa">°</span></label>
+    <label class="cond"><span>Look ahead this many hours<button type="button" class="help" data-help="rl_look" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_look" min="1" max="48"></span></label>
+    <label class="cond"><span>Stop only after it clears by<button type="button" class="help" data-help="rl_margin" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_margin" min="0" max="15">°</span></label>
+  </fieldset>
+  <fieldset><legend>Then keep the zones so that<button type="button" class="help" data-help="rl_then" aria-label="More info" aria-expanded="false">?</button></legend>
+    <label class="cond"><span>Heat never drops below<button type="button" class="help" data-help="rl_floor" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_floor">°</span></label>
+    <label class="cond"><span>Cooling never rises above<button type="button" class="help" data-help="rl_cap" aria-label="More info" aria-expanded="false">?</button></span><span class="in"><input type="number" id="rl_cap">°</span></label>
+  </fieldset>
+  <div class="row"><button class="btn solid" value="save" id="rl_save">Save rule</button><button type="button" class="help" data-help="rl_save" aria-label="More info" aria-expanded="false">?</button><button class="btn" value="cancel">Cancel</button><span class="grow"></span><button class="btn danger" value="delete" id="rl_del" type="button">Delete</button></div>
+</form></dialog>
+
+<div id="toast"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DAYS = ["sun","mon","tue","wed","thu","fri","sat"], PROGS = ["wake","day","eve","sleep"];
+const SCALE = [55, 85];
+let snap = null, sched = null, sel = null, busy = false, editing = null;
+
+function toast(msg, err, sticky) { const t = $("#toast"); t.textContent = msg; t.className = "show" + (err ? " err" : ""); clearTimeout(toast.t); if (!sticky) toast.t = setTimeout(() => t.className = "", err ? 5000 : 1800); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+// Writes to the panel take a few seconds. They run one after another (a click during a write waits
+// its turn instead of being lost), and a message shows at once so you know the click registered.
+let chain = Promise.resolve(), queued = 0;
+function act(fn, ok) {
+  queued++; busy = true;
+  toast("Sending to the panel…", false, true);
+  const run = chain.then(async () => {
+    try { const j = await fn(); if (j && j.status !== undefined) { snap = j; render(); } if (ok) toast(ok); else if (queued === 1) $("#toast").className = ""; return j; }
+    catch (e) { toast(e.message, true); render(); }
+  });
+  chain = run.finally(() => { queued--; busy = queued > 0; });
+  return run;
+}
+
+// ---------- (?) help: short text here, long text on /docs ----------
+// [text, anchor on /docs]. tests/test_app.py checks every key used below exists here
+// and that every anchor exists in docs.html.
+const HELP = {
+  status: ["Shows whether the controller can reach the panel. Live: working. Read-only: it can read but is set not to write. Red: the panel is not answering; hover the badge for the error.", "status"],
+  auto: ["Master switch for everything the controller does by itself: time rules, weather rules, the hold timeout and Away-by-presence. Off means it only does what you click.", "auto"],
+  theme: ["Switches between the dark and light look. Remembered on this device only.", "theme"],
+  sysline: ["A one-line summary of the whole system from the last panel reading: mode, what the equipment is doing, outside temperature, humidity and fan.", "system-summary"],
+  zones: ["One card per zone. The big number is the current temperature. The controls below change what the zone aims for.", "zones"],
+  ribbon: ["The comfort range for this zone: the heat setpoint is the orange end, the cool setpoint is the blue end. The marker is the current temperature and turns orange or blue when it is outside the range.", "ribbon"],
+  heat: ["The zone heats when it falls below this temperature. Tap − or + for one degree; quick taps are sent together after a short pause. If you raise Heat to within 3° of Cool, Cool moves up with it. The limits in config.yaml apply.", "setpoints"],
+  cool: ["The zone cools when it rises above this temperature. It must stay at least 3° above the heat setpoint: if you lower Cool too close to Heat, Heat moves down with it. The limits in config.yaml apply.", "setpoints"],
+  f_temp: ["Until next change: your setpoints last until this zone's next scheduled period starts, then the schedule takes over again. The usual choice.", "flags"],
+  f_hold: ["Hold: your setpoints stay until you release them, whatever the schedule says. If a hold timeout is configured, the controller releases it after that many hours.", "flags"],
+  f_out: ["Out: marks the zone as unoccupied, the same as an Out period in its schedule.", "flags"],
+  resume: ["Clears Until next change, Hold and Out so the zone goes back to its weekly program. Your setpoint edits are discarded.", "resume"],
+  vents: ["How far this zone's damper is open. The panel sets it by itself. Read-only. The card is tinted blue or orange while the equipment is running and these vents are open.", "vents"],
+  zone_note: ["Shown when automation is involved: a weather rule is holding this zone, or it is leaving the zone alone because you changed it by hand.", "zone-notes"],
+  bulk: ["Sets heat and cool for several zones with one Apply. Leave a temperature empty to keep it as it is.", "bulk"],
+  b_z: ["Type all, or zone numbers separated by commas, for example 1,3.", "bulk-zones"],
+  b_h: ["New heat setpoint for the chosen zones. Leave empty to keep each zone's current heat setpoint.", "bulk"],
+  b_c: ["New cool setpoint for the chosen zones. Leave empty to keep each zone's current cool setpoint.", "bulk"],
+  b_m: ["Until the next schedule change sets Until next change. On hold sets Hold, which lasts until released.", "bulk-keep"],
+  forecast: ["The forecast from Open-Meteo: temperature now, the 24-hour low and high, and a 48-hour chart. Weather rules use it and pause if it is out of date.", "forecast"],
+  w_loc: ["Latitude and longitude for the forecast; west longitudes are negative. Only these two numbers are sent to Open-Meteo. Use this device fills them in from your browser.", "location"],
+  facts: ["The forecast's temperature right now, and the lowest and highest predicted over the next 24 hours.", "facts"],
+  chart: ["The next 48 hours. The dashed vertical line is now. Dashed horizontal lines are the triggers of your enabled rules.", "chart"],
+  w_refresh: ["Fetches the forecast now. It also refreshes by itself, every 30 minutes by default.", "refresh"],
+  rules: ["Rules keep chosen zones warmer or cooler when the forecast calls for it, whatever the schedule says. They only raise the heat floor or lower the cool cap, and they stop when Auto is off.", "rules"],
+  rule_add: ["Opens the rule editor with an empty rule.", "rule-add"],
+  rule_state: ["Off: switched off. Waiting: on, not triggered. Active: triggered and holding zones. The switch turns the rule on or off without deleting it; Edit changes it.", "rule-state"],
+  rl_name: ["A label for the rule. It shows in the list, on the chart and in the activity log.", "re-name"],
+  rl_zones: ["The zones this rule may hold. Highlighted zones are included; pick at least one.", "re-zones"],
+  rl_when: ["Every line you fill in must be true for the rule to start. Leave a line empty to ignore it. At least one is needed.", "rule-editor"],
+  rl_lo: ["True when the lowest forecast temperature in the look-ahead window is under this number.", "re-low"],
+  rl_hi: ["True when the highest forecast temperature in the look-ahead window is over this number.", "re-high"],
+  rl_ob: ["True when the current outdoor temperature is under this number. Uses the panel's outdoor sensor, or the forecast's current temperature if none is attached.", "re-ob"],
+  rl_oa: ["True when the current outdoor temperature is over this number.", "re-oa"],
+  rl_look: ["How many hours ahead the forecast lines look, from 1 to 48.", "re-look"],
+  rl_margin: ["A buffer so the rule does not flip on and off around the threshold. With a low trigger of 32° and a margin of 3°, the rule stays active until the forecast low is above 35°. From 0 to 15.", "re-margin"],
+  rl_then: ["What the rule does while active. Fill in one or both. Rules only raise the heat floor or lower the cool cap, and values must be within your limits.", "rule-editor"],
+  rl_floor: ["While active, any heat setpoint below this is raised to it. Leave empty to leave heating alone.", "re-floor"],
+  rl_cap: ["While active, any cool setpoint above this is lowered to it. Leave empty to leave cooling alone.", "re-cap"],
+  rl_save: ["Save rule stores it and applies it at the next check. Cancel closes without saving. Delete (shown when editing) removes the rule.", "rule-editor"],
+  sc: ["The panel's own weekly program: four periods a day for each zone. Edits are written to the panel, which keeps following them without this app.", "schedules"],
+  sc_zone: ["Which zone's weekly program to show.", "sc-zone"],
+  sc_reload: ["Reads the programs from the panel again. They are cached for 5 minutes, so use this after editing at the wall thermostat.", "sc-reload"],
+  sc_grid: ["Rows are days, columns are periods (Wake, Day, Eve, Sleep). Each cell shows the start time and the heat and cool setpoints, or Out.", "sc-grid"],
+  sc_start: ["When this period begins. Periods run in order through the day.", "sc-start"],
+  sc_heat: ["The heat setpoint during this period.", "sc-heat"],
+  sc_cool: ["The cool setpoint during this period.", "sc-cool"],
+  sc_out: ["Marks the period as unoccupied (Out), so it has no setpoints of its own. Turn it off and enter setpoints to make it a normal period again.", "sc-out"],
+  sc_days: ["The days that receive this change. The day you tapped is chosen to start with; pick at least one.", "sc-days"],
+  sc_allz: ["Copies the change to the same period in every zone.", "sc-allz"],
+  sc_save: ["Writes the change to the panel. Unavailable while read-only. Only the fields you changed are sent. Cancel closes without saving.", "sc-save"],
+  system: ["Mode and fan apply to the whole system, not to one zone. Nothing changes until you press Apply.", "system"],
+  s_mode: ["Heat or Cool only; Auto switches between them as needed; Emergency heat uses backup heat only (costly, for when the outdoor unit has failed); Off turns heating and cooling off.", "mode"],
+  s_fan: ["Auto runs the blower only while heating or cooling. Always on runs it continuously, which evens out rooms but uses more power.", "fan"],
+  s_all: ["The panel's ALL mode: zone 1's setpoints and schedule govern every zone. Weather rules pause while it is on.", "all-mode"],
+  s_apply: ["Sends the mode, fan and ALL choices to the panel.", "s-apply"],
+  away: ["Holds every zone at the Away setpoints and pauses time rules until you turn it off. Weather rules still run, so a freeze rule can still raise the heat. Turning it off returns zones to their schedules.", "away"],
+  pres: ["Lets phones turn Away on and off for you as people leave and arrive.", "presence"],
+  pres_auto: ["When nobody is home Away turns on; when the first person arrives it turns off, but only if presence turned it on. Needs Auto on and the controller not read-only.", "pres-auto"],
+  pres_people: ["Phones that have reported appear above. Mark away or Mark home overrides what a phone reported; Remove forgets the person so they no longer count.", "pres-people"],
+  push_test: ["Sends one Pushover message to confirm your keys work. Disabled when Pushover is not set up.", "alerts"],
+  clock: ["The panel follows its own clock, which can drift or reset after a power cut. Keep it right so schedules start on time.", "clock"],
+  t_sync: ["Sets the panel to this server's day and time. The server uses the container's TZ setting.", "t-sync"],
+  t_set: ["Pick a day and time, then press Set clock to set the panel to exactly that.", "t-set"],
+  events: ["The last 100 things the controller did, newest first, with what caused each. Cleared when the container restarts.", "activity"],
+  diag: ["Raw access to the panel's data tables, for troubleshooting. You will not need this day to day.", "diagnostics"],
+  r_dest: ["Which unit on the bus to ask. 9 is the panel, 1 is the master controller.", "dg-dest"],
+  r_table: ["Which data table to read. 9 is panel data, 1 is master settings, 10 is schedules.", "dg-table"],
+  r_row: ["One row of the table. Leave empty to read the whole table.", "dg-row"],
+  r_read: ["Reads the device, table and row chosen above and shows the result below.", "dg-read"],
+  r_all: ["Dumps all tables from the panel and the master controller. Takes a while. Handy once on first setup.", "dg-all"],
+  r_data: ["Decimal byte values separated by dots, for example 4.12.30.0. Written to the device, table and row above. Only shown when raw writes are enabled.", "raw-write"],
+  health: ["Things the controller has noticed that deserve a look, such as a zone that is not reaching its setpoint, a compressor that is short-cycling, or a filter due for changing. They clear by themselves when the problem goes away.", "health"],
+  room_sensor: ["A room sensor linked to this zone (for example a ThermoPro sensor reported through Home Assistant). It is shown for comparison and can be used by rules; the panel still controls the zone from its own thermostat.", "room-sensors"],
+  hold_timer: ["This zone is on a timed hold. When the time is up it goes back to its schedule by itself. Changing the zone by hand cancels the timer.", "hold-for"],
+  hold_for: ["Holds this zone at its current setpoints for the time you pick, then returns it to its schedule automatically. Pick a time to start the hold.", "hold-for"],
+  scenes: ["Saved sets of zone settings you can apply in one tap, such as Guests or Sleeping in. Applying a scene writes each zone's setpoints and holds them, optionally for a set time.", "scenes"],
+  scn_edit: ["Edit changes a scene's zones, name or hold time. Add a scene creates a new one starting from your zones' current settings.", "scene-editor"],
+  scn_name: ["A short name for the scene. It is also the name Home Assistant shows.", "scene-editor"],
+  scn_mode: ["On hold keeps the settings until released (or until the Hold for time ends). Until the next schedule change lets the schedule take over again at its next period.", "scene-editor"],
+  scn_for: ["For a scene that is on hold: how long to keep it before returning the zones to their schedules. Until released means no timer.", "scene-editor"],
+  scn_zones: ["Tick the zones the scene changes and set their heat and cool. Zones you leave unticked are not touched. Values must be inside your limits.", "scene-editor"],
+  scn_save: ["Save scene stores it. Cancel closes without saving. Delete (shown when editing) removes the scene.", "scene-editor"],
+  hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Samples are kept for 90 days by default.", "history"],
+  h_range: ["How far back the chart goes: 6 hours, 24 hours or 7 days.", "history"],
+  h_zone: ["Which zone to chart. Room sensors linked to the zone are drawn with it.", "history"],
+  h_out: ["Adds the outdoor temperature as a faint dashed line. It can stretch the scale, so it is off by default.", "history"],
+  h_chart: ["Reading the chart: the solid line is the room temperature, the shaded band is the heat-to-cool range the zone is aiming for, and the bars along the bottom show equipment running.", "history"],
+  runtime: ["Hours each kind of equipment ran per day, as reported by the panel, and an estimated cost if you have entered your rates. These are estimates, not a meter reading.", "runtime"],
+  h_days: ["How many days to list.", "runtime"],
+  e_open: ["Enter your electricity and gas prices and the power the equipment uses so the table can estimate cost. Without them it shows hours only.", "cost-settings"],
+  e_price: ["Your electricity price per kilowatt-hour, from your bill.", "cost-settings"],
+  e_peak_s: ["Optional. When your higher-priced peak period starts each day.", "cost-settings"],
+  e_peak_e: ["Optional. When the peak period ends.", "cost-settings"],
+  e_peak_p: ["The price per kWh during the peak window. Needed when a peak window is set.", "cost-settings"],
+  e_kw_cool: ["Electric power the outdoor compressor draws while cooling, in kilowatts. Look at the unit's data plate or ask your installer; a 4-ton unit is often around 3.5 to 4.5 kW.", "cost-settings"],
+  e_kw_heat: ["Power the compressor draws while heating (heat pump only). Leave empty if you have no heat pump.", "cost-settings"],
+  e_kw_fan: ["Power the indoor blower draws, in kilowatts (often 0.3 to 0.8 kW).", "cost-settings"],
+  e_aux_fuel: ["What your backup or main heat uses: a gas furnace or electric resistance strips.", "cost-settings"],
+  e_kw_aux: ["For electric backup heat: its power in kilowatts (for example 10 kW for a 10 kW strip kit).", "cost-settings"],
+  e_therms: ["For a gas furnace: gas used per hour of running, in therms. Input rating in BTU/h divided by 100,000 (a 80,000 BTU/h furnace uses 0.8).", "cost-settings"],
+  e_price_therm: ["Your gas price per therm, from your bill.", "cost-settings"],
+  e_save: ["Save settings stores them and refreshes the table. Cancel closes without saving.", "cost-settings"],
+  rsens: ["Temperature, humidity and occupancy sensors that Home Assistant has sent to the controller, with how old each reading is. Readings older than 30 minutes are ignored by rules.", "room-sensors"],
+  maint: ["Reminders that keep the system healthy.", "maintenance"],
+  filter_badge: ["The controller's blower-hours count says the air filter is due. Click to open Maintenance, where you reset the count after changing it. The panel shows its own CLEAN FILTER message separately.", "maintenance"],
+  f_reset: ["Press after changing the air filter. It sets the blower-hour counter back to zero.", "maintenance"],
+  ha: ["Everything Home Assistant needs: a generated dashboard and the blueprint files. The devices themselves appear automatically through MQTT.", "home-assistant"],
+  r_do: ["Writes straight to the panel with no safety checks. A wrong byte can misconfigure it. You are asked to confirm.", "raw-write"],
+};
+const hp = (k, style) => `<button type="button" class="help" data-help="${k}" aria-label="More info" aria-expanded="false"${style ? ` style="${style}"` : ""}>?</button>`;
+
+const tip = document.createElement("div");
+tip.id = "tip"; tip.setAttribute("role", "tooltip"); tip.hidden = true; document.body.append(tip);
+let tipBtn = null, tipKey = "", tipIdx = 0, tipPin = false, tipTimer = 0;
+function tipPlace() {
+  if (!tipBtn) return;
+  const r = tipBtn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let top = r.bottom + 8; if (top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+  tip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8)) + "px"; tip.style.top = top + "px";
+}
+function tipShow(b, pin) {
+  const h = HELP[b.dataset.help]; if (!h) return;
+  clearTimeout(tipTimer);
+  if (tipBtn && tipBtn !== b) tipHide();
+  tipBtn = b; tipKey = b.dataset.help; tipPin = !!pin;
+  tipIdx = [...document.querySelectorAll(`[data-help="${tipKey}"]`)].indexOf(b);
+  tip.innerHTML = `<p>${esc(h[0])}</p><a href="/docs#${h[1]}" target="_blank" rel="noopener">Learn more</a>`;
+  (b.closest("dialog") || document.body).append(tip);   // a modal dialog sits above everything else, so the tip must live inside it
+  tip.hidden = false; b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-describedby", "tip"); tipPlace();
+}
+function tipHide() {
+  clearTimeout(tipTimer);
+  if (tipBtn) { tipBtn.setAttribute("aria-expanded", "false"); tipBtn.removeAttribute("aria-describedby"); }
+  tip.hidden = true; tipBtn = null; tipPin = false;
+}
+// The page redraws every few seconds; if the button the tip points at was replaced, point at its twin.
+function tipRefresh() {
+  if (!tipBtn || tipBtn.isConnected) return tipPlace();
+  const b = document.querySelectorAll(`[data-help="${tipKey}"]`)[tipIdx];
+  if (!b) return tipHide();
+  tipBtn = b; b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-describedby", "tip");
+  (b.closest("dialog") || document.body).append(tip); tipPlace();
+}
+const tipLater = ms => { clearTimeout(tipTimer); tipTimer = setTimeout(() => { if (!tipPin) tipHide(); }, ms); };
+document.addEventListener("click", e => {
+  const b = e.target.closest(".help");
+  if (b) { e.preventDefault(); e.stopPropagation(); tipBtn === b && tipPin ? tipHide() : tipShow(b, true); }
+  else if (!e.target.closest("#tip")) tipHide();
+}, true);
+document.addEventListener("mouseover", e => {
+  const b = e.target.closest(".help");
+  if (b && !tipPin) { clearTimeout(tipTimer); tipTimer = setTimeout(() => tipShow(b, false), 250); }
+  else if (e.target.closest("#tip")) clearTimeout(tipTimer);
+});
+document.addEventListener("mouseout", e => { if ((e.target.closest(".help") || e.target.closest("#tip")) && !tipPin) tipLater(250); });
+document.addEventListener("focusin", e => { const b = e.target.closest && e.target.closest(".help"); if (b && !tipPin) tipShow(b, false); });
+document.addEventListener("focusout", e => { if (e.target.closest && e.target.closest(".help") && !tipPin) tipLater(150); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && tipBtn) { e.preventDefault(); e.stopPropagation(); const b = tipBtn; tipHide(); b.focus({preventScroll: true}); } }, true);
+addEventListener("resize", () => tipPlace()); addEventListener("scroll", () => tipPlace(), true);
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("close", tipHide));
+
+// Skip a redraw when the markup is unchanged, so a typed-in field, an open tip or a focused button survives the 5-second refresh.
+{ const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  ["#people", "#sysline", "#zones", "#bulk", "#events", "#wxbox", "#wxrules", "#health", "#scenes", "#rsens"].forEach(id => {
+    const el = $(id); let last;
+    Object.defineProperty(el, "innerHTML", { get() { return d.get.call(this); }, set(v) { if (v !== last) { last = v; d.set.call(this, v); } } });
+  }); }
+
+// ---------- navigation ----------
+$("#tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "page");
+  document.querySelectorAll("section.pane").forEach(x => x.classList.toggle("on", x.id === b.dataset.t));
+  if (b.dataset.t === "sched" && !sched) loadSched();
+  if (b.dataset.t === "history") loadHistory();
+  window.scrollTo(0, 0);
+};
+$("#autonomy").onchange = e => act(() => api("/api/autonomy", {autonomy: e.target.checked}), e.target.checked ? "Automatic control is on" : "Automatic control is off");
+$("#darkmode").checked = document.documentElement.dataset.theme !== "light";
+$("#darkmode").onchange = e => {
+  const t = e.target.checked ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#0d1a20" : "#10252e";
+  try { localStorage.setItem("czii-theme", t); } catch (_) {}
+};
+$("#pres_auto").onchange = e => act(() => api("/api/presence/auto", {enabled: e.target.checked}), e.target.checked ? "Away follows who is home" : "Presence control is off");
+$("#push_test").onclick = () => act(() => api("/api/notify/test", {}), "Test alert sent");
+$("#people").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pp) act(() => api("/api/presence", {who: b.dataset.pp, home: b.dataset.home === "1"}));
+  else if (b.dataset.pdel) act(async () => { const r = await fetch("/api/presence/" + encodeURIComponent(b.dataset.pdel), {method: "DELETE"}); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
+};
+$("#away").onchange = e => act(() => api("/api/away", {away: e.target.checked}), e.target.checked ? "Away mode is on" : "Back to the schedule");
+
+// ---------- helpers ----------
+const pos = t => Math.max(0, Math.min(100, (t - SCALE[0]) / (SCALE[1] - SCALE[0]) * 100));
+const zname = n => (snap && snap.zone_names[n - 1]) || "Zone " + n;
+const dur = sec => { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""); };
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+function ruleSentence(r) {
+  const w = r.when, bits = [];
+  if (w.forecast_low_below != null) bits.push(`the forecast low in the next ${w.lookahead_hours} hours is below ${w.forecast_low_below}°`);
+  if (w.forecast_high_above != null) bits.push(`the forecast high in the next ${w.lookahead_hours} hours is above ${w.forecast_high_above}°`);
+  if (w.outdoor_below != null) bits.push(`it is below ${w.outdoor_below}° outside`);
+  if (w.outdoor_above != null) bits.push(`it is above ${w.outdoor_above}° outside`);
+  const acts = [];
+  if (r.then.heat_floor != null) acts.push(`heat at ${r.then.heat_floor}° or higher`);
+  if (r.then.cool_cap != null) acts.push(`cooling at ${r.then.cool_cap}° or lower`);
+  return `When ${list(bits)}, keep ${list(r.zones.map(zname))} with ${list(acts)}.`;
+}
+
+// ---------- render ----------
+function render() {
+  if (!snap) return;
+  const s = snap.status, L = snap.limits, wx = snap.weather;
+  const st = $("#status");
+  $("#filterwrap").hidden = !(snap.health && snap.health.issues.some(i => i.kind === "filter"));
+  if (snap.stale) { st.className = "status bad"; st.textContent = snap.last_error ? "Panel not answering" : "Waiting for panel"; st.title = snap.last_error || ""; }
+  else if (snap.read_only) { st.className = "status warn"; st.textContent = "Read-only"; }
+  else { st.className = "status live"; st.textContent = "Live"; }
+  $("#autonomy").checked = snap.autonomy;
+  $("#away").checked = snap.away;
+  $("#awaylabel").textContent = snap.away ? "Away mode is on" : "Away mode";
+  const pr = snap.presence || {people: {}};
+  $("#pres_auto").checked = !!pr.auto;
+  const names = Object.keys(pr.people);
+  $("#people").innerHTML = names.length ? names.map(n => `<div class="row" style="justify-content:space-between"><span>${esc(n)} is ${pr.people[n] ? "home" : "away"}</span><span><button class="pill" data-pp="${esc(n)}" data-home="${pr.people[n] ? 0 : 1}">Mark ${pr.people[n] ? "away" : "home"}</button> <button class="pill" data-pdel="${esc(n)}">Remove</button></span></div>`).join("") : `<p class="mut">No phones have reported yet.</p>`;
+  const nt = snap.notifications || {};
+  $("#pushnote").textContent = nt.configured ? (nt.last_error ? "Pushover failed: " + nt.last_error : "Pushover alerts are on for: " + nt.categories.join(", ") + ".") : "Pushover is not set up. Add PUSHOVER_TOKEN and PUSHOVER_USER to the container.";
+  $("#push_test").disabled = !nt.configured;
+  $("#awaynote").textContent = `Holds every zone at ${snap.away_setpoints.heat}° heat and ${snap.away_setpoints.cool}° cool and pauses time-based rules. Weather rules still protect the zones they cover.`;
+  document.querySelectorAll("[data-w]").forEach(b => b.disabled = snap.read_only);
+  $("#r_write").style.display = snap.allow_raw_write && !snap.read_only ? "grid" : "none";
+
+  if (!s) { $("#sysline").textContent = "Waiting for the first reading from the panel."; }
+  else {
+    const doing = s.compressor ? (s.reverse ? "Defrosting the outdoor unit" : "Compressor running") : (s.aux_heat ? "Backup heat running" : "Equipment idle");
+    const low = wx.low_24h != null ? `, low of ${Math.round(wx.low_24h)}° in the next day` : "";
+    $("#sysline").innerHTML = `<div class="big">${esc(s.system_mode)} mode. ${esc(doing)}.</div>
+      <div class="mut">${esc(s.outside_temp)}° outside${esc(low)}. Indoor humidity ${esc(s.zone1_humidity)}%. Fan ${esc(s.fan_mode.toLowerCase())}${s.fan ? ", running" : ""}.${s.all_mode ? " Zone 1 settings are applied to every zone." : ""}</div>`;
+    $("#clock").textContent = "Panel clock: " + s.system_time;
+    if (!document.activeElement.closest("#system")) {
+      const m = {"Heat":"heat","Cool":"cool","Auto":"auto","E Heat":"eheat","Off":"off"}[s.system_mode];
+      if (m) $("#s_mode").value = m; $("#s_fan").value = s.fan_mode === "Always On" ? "always_on" : "auto"; $("#s_all").checked = !!s.all_mode;
+    }
+    $("#zones").innerHTML = s.zones.map((z, i) => zoneHTML(z, i + 1, wx)).join("");
+    $("#bulk").innerHTML = `<label class="f"><span>Zones${hp("b_z")}</span><input type="text" id="b_z" value="all" style="width:110px" aria-label="Zones, for example all or 1,3"></label>
+      <label class="f"><span>Heat to${hp("b_h")}</span><input type="number" id="b_h" min="${L.heat_min}" max="${L.heat_max}" style="width:84px"></label>
+      <label class="f"><span>Cool to${hp("b_c")}</span><input type="number" id="b_c" min="${L.cool_min}" max="${L.cool_max}" style="width:84px"></label>
+      <label class="f"><span>Keep it${hp("b_m")}</span><select id="b_m"><option value="temp">Until the next schedule change</option><option value="hold">On hold</option></select></label>
+      <button class="btn solid" id="b_go" data-w style="align-self:flex-end">Apply</button>`;
+    $("#b_go").disabled = snap.read_only;
+  }
+  drawWeather(); drawRules();
+  const hs = snap.health.issues;
+  $("#health").innerHTML = hs.length ? `<div class="sheetbg pad health"><h2 class="h2">Needs attention${hp("health")}</h2><ul>${hs.map(i => `<li><b>${esc(i.title)}.</b> ${esc(i.msg)}</li>`).join("")}</ul></div>` : "";
+  $("#scenes").innerHTML = snap.scenes.map((sc, i) => `<span class="pw"><button class="btn" data-scene="${esc(sc.name)}" ${snap.read_only || snap.away ? "disabled" : ""} ${snap.away ? 'title="Turn Away off first"' : ""}>${esc(sc.name)}${snap.last_scene === sc.name ? " ✓" : ""}</button><button class="btn quiet" data-sceneedit="${i}" aria-label="Edit scene ${esc(sc.name)}">Edit</button></span>`).join("")
+    + `<button class="btn quiet" id="scn_new">${snap.scenes.length ? "Add a scene" : "Create your first scene"}</button>${hp("scn_edit")}`;
+  $("#rsens").innerHTML = snap.sensors.length ? snap.sensors.map(x => `<div class="sens"><b>${esc(x.name)}</b><span class="num">${x.temp != null ? x.temp.toFixed(1) + "°" : "–"}${x.humidity != null ? " · " + Math.round(x.humidity) + "%" : ""}</span><span class="mut">${x.zone ? esc(zname(x.zone)) : "No zone"}${x.occupied === true ? " · occupied" : x.occupied === false ? " · empty" + (x.vacant_minutes != null ? " " + dur(x.vacant_minutes * 60) : "") : ""}</span><span class="mut">${x.stale ? (x.age == null ? "No reading" : "Last reading " + dur(x.age) + " ago") : "Updated " + dur(Math.max(x.age, 1)) + " ago"}</span></div>`).join("")
+    : `<div class="empty"><p>No room sensors yet. Send one from Home Assistant with the "send a room sensor" blueprint, for example a ThermoPro sensor.</p></div>`;
+  $("#filter").textContent = `Air filter: the blower has run ${snap.health.filter.hours} of ${snap.health.filter.limit} hours since it was last changed.`;
+  $("#events").innerHTML = snap.events.length
+    ? snap.events.map(e => `<li><time>${new Date(e.ts * 1000).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}</time><b>${esc(e.source)}</b> ${esc(e.msg)}</li>`).join("")
+    : `<li class="mut">Nothing yet. Changes made here, by rules and by weather overrides will be listed.</li>`;
+  tipRefresh();
+}
+
+function zoneHTML(z, n, wx) {
+  const ro = snap.read_only ? "disabled" : "";
+  const t = z.temperature, band = pos(z.heat_setpoint), end = pos(z.cool_setpoint);
+  const cls = t < z.heat_setpoint ? "low" : t > z.cool_setpoint ? "high" : "";
+  const ticks = [55,60,65,70,75,80,85].map(v => `<span class="tick" style="left:${pos(v)}%">${v}</span>`).join("");
+  const owned = wx.owned[n], manual = wx.manual.includes(n);
+  const note = owned ? `<p class="znote wx">Weather rules are holding this zone at ${owned[0]}° heat and ${owned[1]}° cool.${hp("zone_note")}</p>`
+             : manual ? `<p class="znote wx">You changed this zone by hand, so weather rules are leaving it alone for now.${hp("zone_note")}</p>` : "";
+  const left = (snap.timers || {})[n];
+  const timer = left != null ? `<p class="znote wx">Timed hold: back on the schedule in ${dur(left)}.${hp("hold_timer")}</p>` : "";
+  const rooms = (snap.sensors || []).filter(x => x.zone === n).map(x => `<p class="znote">${esc(x.name)}: ${x.temp != null ? x.temp.toFixed(1) + "°" : "no recent reading"}${x.humidity != null ? " · " + Math.round(x.humidity) + "%" : ""}${x.occupied === true ? " · occupied" : x.occupied === false ? " · empty" : ""}${hp("room_sensor")}</p>`).join("");
+  const wait = inflight[n] ? " pend" : "";
+  const pill = (k, label, h) => `<span class="pw"><button class="pill${wait}" aria-pressed="${flagVal(n, k, z)}" data-w data-z="${n}" data-flag="${k}" ${ro}>${label}</button>${hp(h)}</span>`;
+  const act = (snap.zone_actions || [])[n - 1], actCls = act === "cooling" ? " act-cool" : act === "heating" ? " act-heat" : "";
+  const actTxt = act === "cooling" ? " Cooling now." : act === "heating" ? " Heating now." : "";
+  return `<article class="zone${actCls}" data-zone="${n}">
+    <div class="zhead"><h3>${esc(zname(n))}</h3><div class="znow">${t}°<small>now</small>${hp("ribbon")}</div></div>
+    <div class="ribbon" role="img" aria-label="${esc(zname(n))} is ${t} degrees. Heat to ${z.heat_setpoint}, cool to ${z.cool_setpoint}.">
+      <div class="track"></div><div class="band" style="left:${band}%;width:${Math.max(end - band, 1)}%"></div>${ticks}
+      <div class="needle ${cls}" style="left:${pos(t)}%"><b>${t}°</b></div>
+    </div>
+    <div class="setpts">
+      <div class="sp heat"><span>Heat to${hp("heat")}</span><div class="stepper"><button data-w data-z="${n}" data-k="heat" data-d="-1" aria-label="Lower heat setpoint" ${ro}>−</button><output>${sp(n,"heat",z)}</output><button data-w data-z="${n}" data-k="heat" data-d="1" aria-label="Raise heat setpoint" ${ro}>+</button></div></div>
+      <div class="sp cool"><span>Cool to${hp("cool")}</span><div class="stepper"><button data-w data-z="${n}" data-k="cool" data-d="-1" aria-label="Lower cool setpoint" ${ro}>−</button><output>${sp(n,"cool",z)}</output><button data-w data-z="${n}" data-k="cool" data-d="1" aria-label="Raise cool setpoint" ${ro}>+</button></div></div>
+    </div>
+    <div class="zflags">${pill("temporary", "Until next change", "f_temp")}${pill("hold", "Hold", "f_hold")}${pill("out", "Out", "f_out")}<span class="pw"><button class="btn quiet${wait}" data-w data-z="${n}" data-resume="1" ${ro}>Follow schedule</button>${hp("resume")}</span><span class="pw"><select class="holdfor" data-w data-z="${n}" aria-label="Hold ${esc(zname(n))} for a set time" ${ro}><option value="">Hold for…</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="1440">24 hours</option></select>${hp("hold_for")}</span></div>
+    <p class="znote">Vents ${z.damper_position}% open.${actTxt}${hp("vents")}</p>${timer}${rooms}${note}
+  </article>`;
+}
+
+// ---------- weather ----------
+function drawWeather() {
+  const w = snap.weather, box = $("#wxbox");
+  if (!w.configured) {
+    box.innerHTML = `<div class="empty"><p>Add your location to get the forecast. Weather rules need it to know when to act.</p>
+      <div class="row"><label class="f">Latitude<input type="number" step="any" id="w_lat" placeholder="30.45"></label><label class="f">Longitude<input type="number" step="any" id="w_lon" placeholder="-91.15"></label>
+      <button class="btn solid" id="w_set" style="align-self:flex-end">Save location</button><button class="btn" id="w_geo" style="align-self:flex-end">Use this device</button>${hp("w_loc", "align-self:flex-end;margin-bottom:11px")}</div>
+      <p class="mut" style="margin-top:8px">Forecasts come from Open-Meteo. The controller sends only these two numbers.</p></div>`;
+    return;
+  }
+  const age = w.updated ? Math.round((Date.now() / 1000 - w.updated) / 60) : null;
+  const problem = !w.fresh ? `<p class="znote" style="color:var(--alert);padding:0 16px">${w.updated ? "The forecast is out of date" : "No forecast yet"}${w.error ? ": " + esc(w.error) : ""}. Rules leave zones as they are until it returns.</p>` : "";
+  box.innerHTML = `<div class="facts">
+      <div class="fact"><b class="num">${w.current != null ? Math.round(w.current) + "°" : "–"}</b><span>outside now${hp("facts")}</span></div>
+      <div class="fact"><b class="num">${w.low_24h != null ? Math.round(w.low_24h) + "°" : "–"}</b><span>lowest in 24 hours${hp("facts")}</span></div>
+      <div class="fact"><b class="num">${w.high_24h != null ? Math.round(w.high_24h) + "°" : "–"}</b><span>highest in 24 hours${hp("facts")}</span></div></div>
+    ${problem}<div class="chartwrap">${chartSVG(w)}</div>
+    <div class="row pad" style="border-top:1px solid var(--rule)"><span class="mut grow">${age != null ? `Updated ${age < 2 ? "just now" : age + " minutes ago"}.` : ""} Location ${w.latitude.toFixed(2)}, ${w.longitude.toFixed(2)}.${hp("chart")}</span><button class="btn" id="w_refresh">Refresh</button>${hp("w_refresh")}</div>`;
+}
+function chartSVG(w) {
+  const pts = w.hourly; if (!pts.length) return `<p class="mut" style="padding:12px">Waiting for forecast data.</p>`;
+  const W = Math.max(300, ($("#wxbox").clientWidth || 640) - 16), H = 190, pl = 32, pr = 10, pt = 12, pb = 26, t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const thr = []; w.rules.filter(r => r.enabled).forEach(r => {
+    if (r.when.forecast_low_below != null) thr.push({v: r.when.forecast_low_below, n: r.name, k: "low"});
+    if (r.when.forecast_high_above != null) thr.push({v: r.when.forecast_high_above, n: r.name, k: "high"});
+  });
+  const dmin = Math.min(...pts.map(p => p[1])), dmax = Math.max(...pts.map(p => p[1]));
+  for (let i = thr.length - 1; i >= 0; i--) if (thr[i].v < dmin - 12 || thr[i].v > dmax + 12) thr.splice(i, 1);   // far-off triggers would flatten the curve
+  const vals = pts.map(p => p[1]).concat(thr.map(x => x.v));
+  const lo = Math.floor(Math.min(...vals) / 10) * 10 - 5, hi = Math.ceil(Math.max(...vals) / 10) * 10 + 5;
+  const X = t => pl + (t - t0) / (t1 - t0) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+  const area = line + `L${X(t1).toFixed(1)} ${H - pb}L${X(t0).toFixed(1)} ${H - pb}Z`;
+  let grid = ""; for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10) grid += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v}°</text>`;
+  let xl = ""; pts.forEach(p => { const d = new Date(p[0] * 1000); if (d.getHours() % 12 === 0 && X(p[0]) > pl + 24 && X(p[0]) < W - 34) xl += `<text x="${X(p[0])}" y="${H - 6}" text-anchor="middle">${d.toLocaleString([], {weekday: "short", hour: "numeric"})}</text>`; });
+  const nowx = X(Math.min(Math.max(Date.now() / 1000, t0), t1));
+  const th = thr.map(x => `<line class="thr-${x.k}" x1="${pl}" x2="${W - pr}" y1="${Y(x.v)}" y2="${Y(x.v)}"/><text class="thr-${x.k}" x="${W - pr - 4}" y="${Y(x.v) - 5}" text-anchor="end">${esc(x.n)} ${x.v}°</text>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Outdoor temperature forecast for the next 48 hours"><g class="grid">${grid}</g><path class="area" d="${area}"/>${th}<path class="line" d="${line}"/><line class="now" x1="${nowx}" x2="${nowx}" y1="${pt}" y2="${H - pb}"/>${xl}</svg>`;
+}
+function drawRules() {
+  const rules = snap.weather.rules, box = $("#wxrules");
+  if (!rules.length) { box.innerHTML = `<div class="empty"><p>No weather rules yet. A rule can keep chosen zones warmer when a freeze is forecast, or cooler during a heat wave, whatever the schedule says.</p></div>`; return; }
+  box.innerHTML = rules.map((r, i) => `<div class="rule"><div class="rt"><h3>${esc(r.name)}</h3>
+      <span class="badge ${r.active ? "on" : ""}">${!r.enabled ? "Off" : r.active ? "Active" : "Waiting"}</span>${hp("rule_state")}
+      <input type="checkbox" class="switch" data-ruletoggle="${i}" ${r.enabled ? "checked" : ""} aria-label="Enable ${esc(r.name)}"></div>
+      <p>${esc(ruleSentence(r))}</p>${r.reason ? `<p class="mut">${esc(r.reason)}.</p>` : ""}
+      <div><button class="btn quiet" data-ruleedit="${i}">Edit</button></div></div>`).join("");
+}
+$("#wxbox").onclick = e => {
+  if (e.target.id === "w_refresh") act(() => api("/api/weather/refresh", {}), "Forecast refreshed");
+  if (e.target.id === "w_set") act(() => api("/api/weather/location", {latitude: $("#w_lat").value, longitude: $("#w_lon").value}), "Location saved");
+  if (e.target.id === "w_geo") navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { $("#w_lat").value = p.coords.latitude.toFixed(3); $("#w_lon").value = p.coords.longitude.toFixed(3); }, () => toast("This browser would not share a location. Type the numbers in instead.", true)) : toast("Location is not available here. Type the numbers in instead.", true);
+};
+const saveRules = (rules, msg) => act(() => api("/api/weather/rules", {rules}), msg);
+const plain = r => ({name: r.name, enabled: r.enabled, zones: r.zones, when: r.when, then: r.then});
+$("#wxrules").onchange = e => { const i = e.target.dataset.ruletoggle; if (i === undefined) return; const rules = snap.weather.rules.map(plain); rules[i].enabled = e.target.checked; saveRules(rules, e.target.checked ? "Rule turned on" : "Rule turned off"); };
+$("#wxrules").onclick = e => { const i = e.target.dataset.ruleedit; if (i !== undefined) openRule(+i); };
+$("#addrule").onclick = () => openRule(-1);
+
+function openRule(i) {
+  editing = i; const r = i >= 0 ? snap.weather.rules[i] : {name: "", enabled: true, zones: snap.status ? snap.status.zones.map((_, k) => k + 1) : [1], when: {lookahead_hours: 12, margin: 3}, then: {}};
+  $("#rule_title").textContent = i >= 0 ? "Edit weather rule" : "New weather rule";
+  $("#rl_name").value = r.name;
+  $("#rl_zones").innerHTML = (snap.status ? snap.status.zones : []).map((_, k) => `<button type="button" class="pill" aria-pressed="${r.zones.includes(k + 1)}" data-rz="${k + 1}">${esc(zname(k + 1))}</button>`).join("");
+  const v = x => x == null ? "" : x;
+  $("#rl_lo").value = v(r.when.forecast_low_below); $("#rl_hi").value = v(r.when.forecast_high_above);
+  $("#rl_ob").value = v(r.when.outdoor_below); $("#rl_oa").value = v(r.when.outdoor_above);
+  $("#rl_look").value = r.when.lookahead_hours; $("#rl_margin").value = r.when.margin;
+  $("#rl_floor").value = v(r.then.heat_floor); $("#rl_cap").value = v(r.then.cool_cap);
+  $("#rl_del").style.display = i >= 0 ? "" : "none";
+  $("#rule_dlg").showModal();
+}
+$("#rl_zones").onclick = e => { const b = e.target.closest("[data-rz]"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
+$("#rl_del").onclick = () => { const rules = snap.weather.rules.map(plain); rules.splice(editing, 1); $("#rule_dlg").close(); saveRules(rules, "Rule deleted"); };
+$("#rule_form").onsubmit = async e => {
+  if (e.submitter && e.submitter.value !== "save") return;
+  e.preventDefault();
+  const n = id => { const x = $(id).value; return x === "" ? null : +x; };
+  const rule = {name: $("#rl_name").value.trim(), enabled: editing >= 0 ? snap.weather.rules[editing].enabled : true,
+    zones: [...document.querySelectorAll("#rl_zones [aria-pressed=true]")].map(b => +b.dataset.rz),
+    when: {forecast_low_below: n("#rl_lo"), forecast_high_above: n("#rl_hi"), outdoor_below: n("#rl_ob"), outdoor_above: n("#rl_oa"), lookahead_hours: n("#rl_look"), margin: n("#rl_margin")},
+    then: {heat_floor: n("#rl_floor"), cool_cap: n("#rl_cap")}};
+  const rules = snap.weather.rules.map(plain); if (editing >= 0) rules[editing] = rule; else rules.push(rule);
+  if (await saveRules(rules, "Rule saved")) $("#rule_dlg").close();
+};
+
+// ---------- zones ----------
+// The number to show for a setpoint: while a change is waiting or being written, show the value you
+// asked for, so a reply to an earlier write cannot flash an older number.
+function sp(n, k, z) {
+  const key = n + k, w = wanted[key];
+  if (pending[n] && k in pending[n].vals) return pending[n].vals[k];
+  return busy && w && Date.now() - w.t < 45000 ? w.v : z[k + "_setpoint"];
+}
+const pending = {}, wanted = {};   // pending: per zone, changes waiting to be sent; wanted: last value asked for
+// Zone flags (Until next change / Hold / Out) flip the moment you click, and pulse until the panel confirms.
+const flagWant = {}, inflight = {};
+const flagVal = (n, k, z) => flagWant[n] && k in flagWant[n] ? flagWant[n][k] : z[k];
+function flagAct(n, want, fn, ok) {
+  flagWant[n] = Object.assign(flagWant[n] || {}, want); inflight[n] = (inflight[n] || 0) + 1; render();
+  act(fn, ok).finally(() => { if (!--inflight[n]) { delete inflight[n]; delete flagWant[n]; } render(); });
+}   // wanted: the value last asked for, until the panel's own numbers catch up
+$("#zones").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const n = +b.dataset.z, z = snap.status.zones[n - 1];
+  if (b.dataset.k) {
+    const k = b.dataset.k, d = +b.dataset.d, L = snap.limits, gap = L.min_gap;
+    // Build on what you last asked for, not on the screen's older reading: a write may still be in flight.
+    let h = sp(n, "heat", z), c = sp(n, "cool", z), moved = null;
+    if (k === "heat") {
+      h += d;
+      if (h < L.heat_min || h > L.heat_max) return toast(`Heat can only be set between ${L.heat_min}° and ${L.heat_max}°`, true);
+      if (c - h < gap) {                       // too close: push Cool along to keep the required gap
+        c = h + gap; moved = "cool";
+        if (c > L.cool_max) return toast(`Cool can't go above ${L.cool_max}°, so Heat can't go higher than ${L.cool_max - gap}°`, true);
+      }
+    } else {
+      c += d;
+      if (c < L.cool_min || c > L.cool_max) return toast(`Cool can only be set between ${L.cool_min}° and ${L.cool_max}°`, true);
+      if (c - h < gap) {                       // too close: push Heat along
+        h = c - gap; moved = "heat";
+        if (h < L.heat_min) return toast(`Heat can't go below ${L.heat_min}°, so Cool can't go lower than ${L.heat_min + gap}°`, true);
+      }
+    }
+    const p = pending[n] = pending[n] || {vals: {}, touched: {}};
+    p.vals = {heat: h, cool: c}; p.touched[k] = true; if (moved) p.touched[moved] = true;
+    const t = Date.now(); wanted[n + "heat"] = {v: h, t}; wanted[n + "cool"] = {v: c, t};
+    const card = b.closest(".zone");
+    card.querySelector(".sp.heat output").textContent = h; card.querySelector(".sp.cool output").textContent = c;
+    if (moved) { const o = card.querySelector(`.sp.${moved} output`); o.classList.remove("nudged"); void o.offsetWidth; o.classList.add("nudged"); }
+    // Send 0.7 s after the last click. If an earlier write is still running (panel writes can take
+    // several seconds), wait for it instead of dropping this one.
+    const send = () => {
+      if (busy) { p.t = setTimeout(send, 250); return; }
+      delete pending[n];
+      const body = {zone: n, mode: z.hold ? "hold" : "temp"}, said = [];
+      if (p.touched.heat) { body.heat = p.vals.heat; said.push(`heat ${p.vals.heat}°`); }
+      if (p.touched.cool) { body.cool = p.vals.cool; said.push(`cool ${p.vals.cool}°`); }
+      act(() => api("/api/zone", body), `${zname(n)}: ${said.join(", ")}`);
+    };
+    clearTimeout(p.t); p.t = setTimeout(send, 700);
+  } else if (b.dataset.flag) {
+    const k = b.dataset.flag, nv = !flagVal(n, k, z), label = {temporary: "Until next change", hold: "Hold", out: "Out"}[k];
+    flagAct(n, {[k]: nv}, () => api("/api/zone", {zone: n, [k === "temporary" ? "temp" : k]: nv}), `${zname(n)}: ${label} ${nv ? "on" : "off"}`);
+  } else if (b.dataset.resume) {
+    flagAct(n, {temporary: false, hold: false, out: false}, () => api("/api/zone", {zone: n, mode: "resume"}), `${zname(n)} follows its schedule`);
+  }
+};
+$("#bulk").onclick = e => {
+  if (e.target.id !== "b_go") return;
+  const zs = $("#b_z").value.trim(), body = {zone: zs === "all" ? "all" : zs.split(/[ ,]+/).map(Number), mode: $("#b_m").value}, h = $("#b_h").value, c = $("#b_c").value;
+  if (h) body.heat = +h; if (c) body.cool = +c;
+  act(() => api("/api/zone", body), "Applied");
+};
+
+// ---------- system ----------
+$("#s_apply").onclick = () => act(() => api("/api/system", {mode: $("#s_mode").value, fan: $("#s_fan").value, all: $("#s_all").checked}), "System updated");
+$("#t_sync").onclick = () => act(() => api("/api/time", {sync: true}), "Clock matched");
+$("#t_set").onclick = () => act(() => api("/api/time", {day: $("#t_day").value, time: $("#t_time").value}), "Clock set");
+
+// ---------- schedules ----------
+async function loadSched(refresh) {
+  try { sched = (await api("/api/schedules" + (refresh ? "?refresh=1" : ""))).schedules; } catch (e) { return toast(e.message, true); }
+  const cur = $("#sc_zone").value;
+  $("#sc_zone").innerHTML = Object.keys(sched).map(z => `<option value="${z}">${esc(zname(z))}</option>`).join("");
+  if (cur) $("#sc_zone").value = cur; drawSched();
+}
+function drawSched() {
+  const z = $("#sc_zone").value, rows = sched[z];
+  $("#sc_table").innerHTML = "<tr><th></th>" + PROGS.map(p => `<th>${p[0].toUpperCase() + p.slice(1)}</th>`).join("") + "</tr>" +
+    DAYS.map(d => `<tr><th class="d">${d[0].toUpperCase() + d.slice(1)}</th>` + PROGS.map(p => { const c = rows[d][p];
+      return `<td><button data-d="${d}" data-p="${p}"><span class="t">${c.start}</span><span class="v">${c.out ? "Out" : c.heat + "–" + c.cool + "°"}</span></button></td>`; }).join("") + "</tr>").join("");
+}
+$("#sc_zone").onchange = drawSched;
+$("#sc_reload").onclick = () => loadSched(true);
+$("#sc_table").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const z = $("#sc_zone").value; sel = {z, d: b.dataset.d, p: b.dataset.p};
+  const c = sched[z][sel.d][sel.p];
+  $("#sc_title").textContent = `${zname(z)}, ${sel.d} ${sel.p}`;
+  $("#sc_start").value = c.start; $("#sc_heat").value = c.heat ?? ""; $("#sc_cool").value = c.cool ?? ""; $("#sc_out").checked = c.out;
+  $("#sc_days").innerHTML = DAYS.map(d => `<button type="button" class="pill" aria-pressed="${d === sel.d}" data-sd="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join("");
+  $("#sc_save").disabled = snap && snap.read_only; $("#sc_dlg").showModal();
+};
+$("#sc_days").onclick = e => { const b = e.target.closest("[data-sd]"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
+$("#sc_form").onsubmit = async e => {
+  if (!e.submitter || e.submitter.value !== "save" || !sel) return;
+  e.preventDefault();
+  const c = sched[sel.z][sel.d][sel.p], body = {zones: $("#sc_allz").checked ? "all" : [+sel.z], programs: [sel.p],
+    days: [...document.querySelectorAll("#sc_days [aria-pressed=true]")].map(b => b.dataset.sd)};
+  if (!body.days.length) { toast("Pick at least one day", true); return; }
+  const st = $("#sc_start").value, h = $("#sc_heat").value, k = $("#sc_cool").value, out = $("#sc_out").checked;
+  if (st && st !== c.start) body.start = st;
+  if (out) { if (!c.out) body.out = true; }
+  else { if (h !== "" && +h !== c.heat) body.heat = +h; if (k !== "" && +k !== c.cool) body.cool = +k;
+         if (c.out) { body.heat = +h; body.cool = +k; } }
+  if (Object.keys(body).length === 3) { toast("Nothing changed"); return; }
+  if (busy) return; busy = true; queued++; toast("Sending to the panel…", false, true);
+  try { sched = (await api("/api/schedule", body)).schedules; toast("Schedule saved to the panel"); drawSched(); $("#sc_dlg").close(); } catch (er) { toast(er.message, true); } finally { queued--; busy = queued > 0; }
+};
+
+// ---------- diagnostics ----------
+const show = t => $("#r_out").textContent = t;
+$("#r_read").onclick = async () => { try { const row = $("#r_row").value; show((await api("/api/raw/read", {dest: +$("#r_dest").value, table: +$("#r_table").value, row: row === "" ? undefined : +row})).output); } catch (e) { toast(e.message, true); } };
+$("#r_all").onclick = async () => { try { show("Reading"); show((await api("/api/raw/read_all", {})).output); } catch (e) { toast(e.message, true); } };
+$("#r_do").onclick = () => { const d = $("#r_data").value.trim(); if (!/^\d+(\.\d+)*$/.test(d)) return toast("Bytes look like 4.12.30.0", true);
+  if (!confirm("Write these bytes straight to the panel? No safety checks apply.")) return;
+  act(() => api("/api/raw/write", {dest: +$("#r_dest").value, table: +$("#r_table").value, row: +$("#r_row").value, data: d.split(".").map(Number)}), "Written"); };
+
+// ---------- scenes ----------
+let scnEditing = -1;
+$("#scenes").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.scene) act(() => api("/api/scene/apply", {name: b.dataset.scene}), `Scene ${b.dataset.scene} applied`);
+  else if (b.dataset.sceneedit !== undefined) openScene(+b.dataset.sceneedit);
+  else if (b.id === "scn_new") openScene(-1);
+};
+function openScene(i) {
+  if (!snap || !snap.status) return toast("Wait for the first reading from the panel.", true);
+  scnEditing = i;
+  const cur = Object.fromEntries(snap.status.zones.map((z, k) => [String(k + 1), {heat: z.heat_setpoint, cool: z.cool_setpoint}]));
+  const sc = i >= 0 ? snap.scenes[i] : {name: "", mode: "hold", for_minutes: null, zones: cur};
+  $("#scn_title").textContent = i >= 0 ? "Edit scene" : "New scene (starts from the current settings)";
+  $("#scn_name").value = sc.name; $("#scn_mode").value = sc.mode; $("#scn_for").value = sc.for_minutes || "";
+  $("#scn_for").disabled = sc.mode !== "hold";
+  $("#scn_zonerows").innerHTML = snap.status.zones.map((_, k) => { const n = k + 1, v = sc.zones[n];
+    return `<div class="scz"><label class="row"><input type="checkbox" class="switch" data-sz="${n}" ${v ? "checked" : ""} aria-label="Include ${esc(zname(n))}"> <span>${esc(zname(n))}</span></label>
+      <label class="f">Heat<input type="number" data-sh="${n}" value="${v && v.heat != null ? v.heat : ""}"></label>
+      <label class="f">Cool<input type="number" data-sc="${n}" value="${v && v.cool != null ? v.cool : ""}"></label></div>`; }).join("");
+  $("#scn_del").style.display = i >= 0 ? "" : "none";
+  $("#scn_dlg").showModal();
+}
+$("#scn_mode").onchange = e => { $("#scn_for").disabled = e.target.value !== "hold"; if (e.target.value !== "hold") $("#scn_for").value = ""; };
+$("#scn_del").onclick = () => { const list = snap.scenes.slice(); list.splice(scnEditing, 1); $("#scn_dlg").close(); act(() => api("/api/scenes", {scenes: list}), "Scene deleted"); };
+$("#scn_form").onsubmit = async e => {
+  if (e.submitter && e.submitter.value !== "save") return;
+  e.preventDefault();
+  const zones = {};
+  document.querySelectorAll("#scn_zonerows [data-sz]").forEach(c => { if (!c.checked) return; const n = c.dataset.sz, v = {};
+    const h = $(`[data-sh="${n}"]`).value, k = $(`[data-sc="${n}"]`).value; if (h !== "") v.heat = +h; if (k !== "") v.cool = +k; zones[n] = v; });
+  const sc = {name: $("#scn_name").value.trim(), mode: $("#scn_mode").value, for_minutes: $("#scn_for").value ? +$("#scn_for").value : null, zones};
+  const list = snap.scenes.slice(); if (scnEditing >= 0) list[scnEditing] = sc; else list.push(sc);
+  if (await act(() => api("/api/scenes", {scenes: list}), "Scene saved")) $("#scn_dlg").close();
+};
+$("#zones").onchange = e => {
+  const s = e.target.closest(".holdfor"); if (!s || !s.value) return;
+  const n = +s.dataset.z, mins = +s.value; s.value = "";
+  act(() => api("/api/zone", {zone: n, mode: "hold", for_minutes: mins}), `${zname(n)} held for ${dur(mins * 60)}`);
+};
+
+// ---------- maintenance ----------
+$("#f_reset").onclick = () => act(() => api("/api/filter/reset", {}), "Filter counter reset");
+
+// ---------- history ----------
+let hist = {hours: 24}, hdata = null, rdata = null;
+function histZones() { const z = $("#h_zone"); if (snap && z.options.length !== snap.zone_names.length) z.innerHTML = snap.zone_names.map((n, i) => `<option value="${i + 1}">${esc(n)}</option>`).join(""); }
+async function loadHistory() {
+  histZones();
+  try { hdata = await api(`/api/history?hours=${hist.hours}&zone=${$("#h_zone").value || 1}`); rdata = await api(`/api/runtime?days=${$("#h_days").value}`); }
+  catch (e) { return toast(e.message, true); }
+  drawHistory(); drawRuntime();
+}
+document.querySelectorAll("[data-hr]").forEach(b => b.onclick = () => { hist.hours = +b.dataset.hr; document.querySelectorAll("[data-hr]").forEach(x => x.setAttribute("aria-pressed", x === b)); loadHistory(); });
+$("#h_zone").onchange = loadHistory; $("#h_days").onchange = loadHistory; $("#h_out").onchange = drawHistory;
+function drawHistory() {
+  const d = hdata, box = $("#hchart"); if (!d) return;
+  const pts = d.zone.filter(p => p[1] != null);
+  if (pts.length < 2) { box.innerHTML = `<p class="mut" style="padding:12px">Not enough readings yet. A sample is saved every few minutes once the panel is being read.</p>`; return; }
+  const W = Math.max(300, (box.clientWidth || 640) - 16), H = 250, pl = 34, pr = 10, pt = 12, pb = 40, t0 = d.zone[0][0], t1 = Math.max(Date.now() / 1000, d.zone[d.zone.length - 1][0]), tt0 = Math.min(t0, t1 - hist.hours * 3600);
+  const out = $("#h_out").checked ? d.outside : [], rooms = Object.entries(d.rooms).filter(([, v]) => v.length > 1).slice(0, 3);
+  const vals = pts.map(p => p[1]).concat(pts.map(p => p[2]).filter(v => v != null), pts.map(p => p[3]).filter(v => v != null), out.map(p => p[1]), ...rooms.map(([, v]) => v.map(p => p[1])));
+  const lo = Math.floor(Math.min(...vals) / 5) * 5 - 2, hi = Math.ceil(Math.max(...vals) / 5) * 5 + 2;
+  const X = t => pl + (t - tt0) / (t1 - tt0) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const path = a => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+  const hv = pts.filter(p => p[2] != null && p[3] != null);
+  const band = hv.length > 1 ? "M" + hv.map(p => X(p[0]).toFixed(1) + " " + Y(p[3]).toFixed(1)).join("L") + "L" + hv.slice().reverse().map(p => X(p[0]).toFixed(1) + " " + Y(p[2]).toFixed(1)).join("L") + "Z" : "";
+  let grid = ""; const step = hi - lo > 40 ? 10 : 5; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) grid += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v}°</text>`;
+  let xl = ""; const n = 5; for (let i = 0; i <= n; i++) { const t = tt0 + (t1 - tt0) * i / n, dd = new Date(t * 1000);
+    xl += `<text x="${X(t)}" y="${H - 22}" text-anchor="${i === 0 ? "start" : i === n ? "end" : "middle"}">${hist.hours <= 24 ? dd.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) : dd.toLocaleDateString([], {weekday: "short", hour: "numeric"})}</text>`; }
+  const runs = d.runs.map(r => `<rect class="run-${r[2]}" x="${X(Math.max(r[0], tt0))}" y="${H - 12}" width="${Math.max(2, X(r[1]) - X(Math.max(r[0], tt0)) + 3)}" height="6" rx="2"/>`).join("");
+  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperature history for ${esc(zname(d.zone_n))}"><g class="grid">${grid}</g>${xl}<path class="band-s" d="${band}"/>
+    ${out.length > 1 ? `<path class="oline" d="${path(out)}"/>` : ""}${rooms.map(([k, v], i) => `<path class="rline r${i}" d="${path(v)}"/>`).join("")}<path class="tline" d="${path(pts)}"/>${runs}<line class="cur" id="hcur" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/></svg>`;
+  const svg = box.querySelector("svg"), fmt = t => new Date(t * 1000).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"});
+  const move = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width), t = tt0 + (x - pl) / (W - pl - pr) * (t1 - tt0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    $("#hcur").setAttribute("x1", X(best[0])); $("#hcur").setAttribute("x2", X(best[0]));
+    const rr = rooms.map(([k, v]) => { let b = v[0]; for (const p of v) if (Math.abs(p[0] - best[0]) < Math.abs(b[0] - best[0])) b = p; return `${esc(d.sensors[k] || k)} ${b[1].toFixed(1)}°`; });
+    $("#hread").innerHTML = `${esc(fmt(best[0]))}: ${best[1]}°` + (best[2] != null ? `, heat ${best[2]}°, cool ${best[3]}°` : "") + (rr.length ? ", " + rr.join(", ") : ""); };
+  svg.onpointermove = move; svg.onpointerdown = move;
+}
+function drawRuntime() {
+  const r = rdata, box = $("#hruntime"); if (!r) return;
+  const f = h => h >= 0.05 ? h.toFixed(1) + " h" : "–", c = (v, p) => r.configured ? "$" + v.toFixed(2) + (p ? "*" : "") : "–";
+  const day = s => new Date(s + "T00:00").toLocaleDateString([], {weekday: "short", month: "short", day: "numeric"});
+  box.innerHTML = `<table class="rt"><thead><tr><th>Day</th><th>Cooling</th><th>Heating</th><th>Backup heat</th><th>Blower</th><th>Est. cost</th></tr></thead><tbody>
+    ${r.days.slice().reverse().map(d => `<tr><td>${day(d.day)}</td><td class="num">${f(d.cool_h)}</td><td class="num">${f(d.heat_h)}</td><td class="num">${f(d.aux_h)}</td><td class="num">${f(d.fan_h)}</td><td class="num">${c(d.cost, d.partial)}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${f(r.total.cool_h)}</td><td class="num">${f(r.total.heat_h)}</td><td class="num">${f(r.total.aux_h)}</td><td class="num">${f(r.total.fan_h)}</td><td class="num">${c(r.total.cost, r.total.partial)}</td></tr></tfoot></table>
+    <p class="mut pad">${r.configured ? (r.total.partial ? "* Some equipment has no rate or power entered, so its cost is left out. " : "") + `About ${r.total.kwh.toFixed(0)} kWh of electricity in this period.` : "Enter your electricity price and equipment power under Cost settings to see an estimated cost."}</p>`;
+}
+const ENERGY_IDS = {price_kwh: "e_price", peak_start: "e_peak_s", peak_end: "e_peak_e", peak_price: "e_peak_p", kw_cool: "e_kw_cool", kw_heat: "e_kw_heat", kw_fan: "e_kw_fan", aux_fuel: "e_aux_fuel", kw_aux: "e_kw_aux", therms_aux: "e_therms", price_therm: "e_price_therm"};
+$("#e_open").onclick = () => { const s = rdata ? rdata.settings : {}; for (const [k, id] of Object.entries(ENERGY_IDS)) $("#" + id).value = s[k] == null ? (k === "aux_fuel" ? "gas" : "") : s[k]; $("#e_dlg").showModal(); };
+$("#e_form").onsubmit = async e => {
+  if (e.submitter && e.submitter.value !== "save") return;
+  e.preventDefault();
+  const body = {}; for (const [k, id] of Object.entries(ENERGY_IDS)) body[k] = $("#" + id).value;
+  try { rdata = await api("/api/energy", body); toast("Cost settings saved"); drawRuntime(); $("#e_dlg").close(); } catch (er) { toast(er.message, true); }
+};
+setInterval(() => { if ($("#history").classList.contains("on") && document.visibilityState === "visible") loadHistory(); }, 60000);
+let hz; window.addEventListener("resize", () => { clearTimeout(hz); hz = setTimeout(() => $("#history").classList.contains("on") && drawHistory(), 150); });
+
+// ---------- poll ----------
+async function tick() {
+  if (busy || Object.keys(pending).length || document.visibilityState !== "visible") return;
+  try { snap = await api("/api/status"); render(); }
+  catch (e) { const st = $("#status"); st.className = "status bad"; st.textContent = "Controller unreachable"; }
+}
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => snap && drawWeather(), 150); });
+$("#filterbadge").onclick = e => { e.preventDefault(); document.querySelector('#tabs [data-t=system]').click(); setTimeout(() => $("#filter").scrollIntoView({block: "center"}), 50); };
+tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>

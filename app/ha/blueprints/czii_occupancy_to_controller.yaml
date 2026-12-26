@@ -1,0 +1,45 @@
+blueprint:
+  name: ComfortZone II - send room occupancy to the controller
+  description: >
+    Reports whether a room is occupied (any of the chosen motion, occupancy or
+    presence sensors is on) to the ComfortZone II controller over MQTT. A rule
+    in the controller's config.yaml can then use it, for example
+    "vacant_for: {sensor: office, minutes: 30}" to set a zone back while nobody
+    is in the room. The controller does the waiting, so choose the sensors and
+    let it count the minutes.
+    Needs Home Assistant 2024.10 or newer.
+  domain: automation
+  input:
+    sensors:
+      name: Motion / occupancy sensors
+      selector:
+        entity:
+          domain: binary_sensor
+          multiple: true
+    sensor_id:
+      name: Sensor id
+      description: The same id you use for this room's temperature sensor (letters, digits, underscores).
+      selector:
+        text:
+    topic_prefix:
+      name: MQTT topic prefix
+      default: czii
+      selector:
+        text:
+variables:
+  sensor_list: !input sensors
+  sid: !input sensor_id
+  prefix: !input topic_prefix
+triggers:
+  - trigger: state
+    entity_id: !input sensors
+  - trigger: homeassistant
+    event: start
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ prefix }}/occupancy/{{ sid }}/set"
+      payload: "{{ 'ON' if sensor_list | select('is_state', 'on') | list | count > 0 else 'OFF' }}"
+      retain: true
+mode: queued
+max: 10

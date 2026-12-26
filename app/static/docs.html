@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (function(){var t=null;try{t=localStorage.getItem("czii-theme")}catch(e){}
+  document.documentElement.dataset.theme=t==="light"?"light":"dark"})();
+</script>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<title>Help · Home comfort</title>
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/assets/fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#0a1318;--sheet:#101e25;--ink:#e7f1f4;--ink2:#8ea6af;--rule:#223641;--cool-ink:#6cc9e4;--flame-ink:#f4b84f;--alert:#ff8a7a;
+  --f:"Barlow",system-ui,sans-serif;--fc:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;color-scheme:dark}
+:root[data-theme=light]{--bg:#e4ebee;--sheet:#f7fafb;--ink:#10252e;--ink2:#4d636c;--rule:#cbd8dd;--cool-ink:#0b6f89;--flame-ink:#925400;--alert:#b42318;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f)}
+a{color:var(--cool-ink)}
+:focus-visible{outline:2px solid var(--cool-ink);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 60px;display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.wrap{grid-template-columns:220px 1fr;align-items:start}}
+nav.toc{position:sticky;top:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:12px 14px;font-size:15px}
+nav.toc b{display:block;font:600 14px var(--fc);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
+nav.toc b:first-child{margin-top:0}
+nav.toc a{display:block;padding:3px 0;text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+@media(max-width:899px){nav.toc{position:static}}
+main{min-width:0}
+h1{font:600 28px/1.2 var(--fc);margin:0 0 4px}
+h2{font:600 22px/1.2 var(--fc);margin:34px 0 8px;padding-top:10px;border-top:1px solid var(--rule)}
+h3{font:600 17px/1.3 var(--fc);margin:20px 0 4px;scroll-margin-top:12px}
+h2,h3,section{scroll-margin-top:12px}
+p{margin:6px 0}
+ul{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+code,kbd{font:500 14px ui-monospace,Menlo,Consolas,monospace;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--ink2)}
+.note{border-left:3px solid var(--cool-ink);background:var(--sheet);padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
+.warn{border-left-color:var(--alert)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border-top:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600}
+td:first-child{white-space:nowrap}
+.tbl{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <b>Start</b>
+  <a href="#overview">Overview</a>
+  <a href="#safety">Safety and read-only</a>
+  <a href="#header">Header</a>
+  <b>Home tab</b>
+  <a href="#system-summary">Right now</a>
+  <a href="#zones">Zones</a>
+  <a href="#bulk">Change several zones</a>
+  <a href="#hold-for">Timed holds</a>
+  <a href="#scenes">Scenes</a>
+  <a href="#health">Needs attention</a>
+  <a href="#room-sensors">Room sensors</a>
+  <b>Weather tab</b>
+  <a href="#forecast">Forecast</a>
+  <a href="#rules">Weather rules</a>
+  <a href="#rule-editor">Rule editor</a>
+  <b>Schedules tab</b>
+  <a href="#schedules">Panel schedules</a>
+  <b>History tab</b>
+  <a href="#history">Temperature history</a>
+  <a href="#runtime">Run time and cost</a>
+  <b>System tab</b>
+  <a href="#system">Heating and cooling</a>
+  <a href="#away">Away</a>
+  <a href="#presence">Leaving and arriving</a>
+  <a href="#maintenance">Maintenance</a>
+  <a href="#clock">Panel clock</a>
+  <a href="#activity">Activity log</a>
+  <a href="#diagnostics">Diagnostics</a>
+  <b>Home Assistant</b>
+  <a href="#home-assistant">Setup and entities</a>
+  <a href="#ha-events">Events</a>
+  <a href="#ha-presence">Presence from Home Assistant</a>
+  <a href="#ha-blueprints">Blueprints and dashboard</a>
+  <a href="#ha-topics">MQTT topics</a>
+  <a href="#rules-config">Time rules (config.yaml)</a>
+  <b>Reference</b>
+  <a href="#settings">Container settings</a>
+  <a href="#limits">Temperature limits</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+
+<main>
+<div class="top"><a href="/">&larr; Back to the controller</a></div>
+<h1>Home comfort help</h1>
+<p>Every control in the app has a small <b>?</b> next to it. Hover over it, tap it, or focus it with the keyboard for a short explanation, then follow <b>Learn more</b> to the matching section below.</p>
+
+<section id="overview">
+<h2>Overview</h2>
+<p>This app is a second device on the RS-485 bus of your Carrier ComfortZone II panel. It reads the panel every <code>POLL_SECONDS</code> seconds (30 by default) and shows what the wall thermostat knows: zone temperatures, setpoints, equipment state and schedules. When it is allowed to write, it can also change them. Your wall thermostat keeps working as before.</p>
+<p>The app has five tabs:</p>
+<ul>
+<li><b>Home</b>: live state of every zone, with quick setpoint changes.</li>
+<li><b>Weather</b>: the forecast, and rules that protect zones on freezing or very hot days.</li>
+<li><b>Schedules</b>: the panel's own weekly programs, editable.</li>
+<li><b>History</b>: temperature charts, equipment run time and an estimated cost.</li>
+<li><b>System</b>: mode and fan, Away, who is home, the panel clock, the activity log and diagnostics.</li>
+</ul>
+</section>
+
+<section id="safety">
+<h2>Safety and read-only</h2>
+<p>The controller starts <b>read-only</b>. In that state every button that would change something is greyed out and the header shows <i>Read-only</i>. Nothing is written to the panel until the container's <code>READ_ONLY</code> setting is <code>false</code> (see <a href="#settings">Container settings</a>). Do that only after the numbers on the Home tab match your wall thermostat.</p>
+<ul>
+<li>Every write is checked against the <a href="#limits">temperature limits</a> and the panel's own ranges, and writes are paced to about one per second.</li>
+<li>If the panel does not answer, the app says so in the header and refuses to guess.</li>
+<li>With <code>READ_ONLY=false</code>, the container will not start unless a login (<code>WEB_USER</code> and <code>WEB_PASS</code>) or an <code>API_TOKEN</code> is set.</li>
+</ul>
+</section>
+
+<section id="header">
+<h2>Header</h2>
+<h3 id="status">Status badge</h3>
+<p>Shows whether the controller can talk to the panel.</p>
+<ul>
+<li><b>Live</b> (green): the panel answered recently and writes are allowed.</li>
+<li><b>Read-only</b> (amber): the panel answers, but the container is set not to write.</li>
+<li><b>Waiting for panel / Panel not answering</b> (red): no recent answer. Hover the badge for the last error. Check the USB adapter, the wiring and <code>CZ2_CONNECT</code>.</li>
+<li><b>Controller unreachable</b>: this page cannot reach the container at all.</li>
+</ul>
+<h3 id="auto">Auto switch</h3>
+<p>The master switch for everything the controller does by itself: time rules from <code>config.yaml</code>, the hold timeout, weather rules and Away-by-presence. Off means the controller only does what you click. Zones already held by a rule stay held until you release them. The setting is remembered across restarts.</p>
+<h3 id="theme">Dark mode</h3>
+<p>Switches between the dark and light look. The choice is stored in this browser only.</p>
+<h3 id="docs-link">Documentation link</h3>
+<p>The book icon in the header opens this page in a new tab.</p>
+</section>
+
+<section id="system-summary">
+<h2>Home tab: right now</h2>
+<p>One sentence about the whole system, built from the last panel reading:</p>
+<ul>
+<li><b>Mode</b>: Heat, Cool, Auto, Emergency heat or Off. This is system-wide, not per zone.</li>
+<li><b>Equipment</b>: <i>Compressor running</i>, <i>Defrosting the outdoor unit</i> (the heat pump is in reverse for a few minutes), <i>Backup heat running</i> or <i>Equipment idle</i>.</li>
+<li><b>Outside temperature</b>: from the panel's outdoor sensor. If no sensor is attached it reads as empty. The Weather tab shows the forecast's current temperature separately.</li>
+<li><b>Indoor humidity</b> as reported by zone 1, and the <b>fan</b> state.</li>
+</ul>
+</section>
+
+<section id="zones">
+<h2>Home tab: zones</h2>
+<p>One card per zone, named from <code>CZ2_ZONES</code>. The large number is the current temperature.</p>
+
+<h3 id="ribbon">Comfort ribbon</h3>
+<p>The bar shows the range the zone is trying to stay in. The orange end is the <b>heat</b> setpoint and the blue end is the <b>cool</b> setpoint. The marker is the current temperature. It turns orange when the room is below the heat setpoint and blue when it is above the cool setpoint, which means the system is working to bring it back.</p>
+
+<h3 id="setpoints">Heat to and Cool to</h3>
+<p>The zone heats when it falls below the <b>heat</b> setpoint and cools when it rises above the <b>cool</b> setpoint. Between them, the system does nothing. Tap <b>&minus;</b> or <b>+</b> to change a value by one degree. Several taps in a row are sent as one change after a short pause (about 0.7 seconds). The new values are checked against the <a href="#limits">limits</a>. The cool setpoint must stay at least <code>min_gap</code> degrees (3 by default) above heat.</p>
+<p><b>The other value follows automatically.</b> If a tap would leave less than that gap, the other setpoint is moved just enough to keep it: lowering Cool from 70 to 68 with Heat at 67 also lowers Heat to 65, and raising Heat to 68 with Cool at 70 raises Cool to 71. The value that moved flashes briefly, and both are sent to the panel together. With a bigger gap (Cool 75, Heat 70) nothing else moves. If the other value would leave its allowed range (see <a href="#limits">limits</a>), the tap is refused with a message instead. The same rule applies when a value is set from Home Assistant, the API or scenes, but those are refused with an error, not adjusted.</p>
+<p>How long the change lasts depends on the zone's Hold and Until next change flags below.</p>
+
+<h3 id="flags">Until next change, Hold, Out</h3>
+<p>These are the panel's three override flags. They decide how long your setpoints last. Tap one to turn it on or off.</p>
+<div class="tbl"><table>
+<tr><th>Flag</th><th>Meaning</th></tr>
+<tr><td>Until next change</td><td>The setpoints you set last until the zone's next scheduled period begins, then the schedule takes over again. This is the panel's TEMP flag and the usual choice.</td></tr>
+<tr><td>Hold</td><td>The setpoints stay until someone releases them, whatever the schedule says. If <code>hold_max_hours</code> is set in <code>config.yaml</code>, the controller releases the hold after that many hours (off by default).</td></tr>
+<tr><td>Out</td><td>Marks the zone as unoccupied, the same as an Out period on its schedule. The panel decides what setpoints apply while it is set.</td></tr>
+</table></div>
+<h3 id="resume">Follow schedule</h3>
+<p>Clears Until next change, Hold and Out for the zone so it goes back to its weekly program on the panel. Your setpoint edits are discarded. Weather rules that currently hold the zone will take it again if their condition is still true.</p>
+
+<h3 id="vents">Vents percent</h3>
+<p>How far the zone's damper is open, from 0 to 100. The panel opens and closes dampers to send air where it is needed, so this changes by itself. It is read-only.</p>
+<p><b>Shaded zone cards:</b> a card is tinted light blue while that zone is being cooled and light orange while it is being heated (backup heat counts as heating). That needs two things at once: the equipment is running, <i>and</i> this zone's vents are open. Vents often stay open while the system is idle, so open vents alone do not tint a card. The note under the card also says "Cooling now" or "Heating now", so the state does not depend on colour. A zone with its vents closed, or any zone while the fan runs alone, is not tinted. The same logic sets each zone's <i>action</i> in Home Assistant.</p>
+
+<h3 id="zone-notes">Zone notes</h3>
+<p>A blue note under a zone appears when automation is involved: <i>Weather rules are holding this zone...</i> means a weather rule is currently keeping the zone at the stated setpoints. <i>You changed this zone by hand...</i> means a weather rule wanted this zone but is leaving it alone because you changed it yourself.</p>
+</section>
+
+<section id="bulk">
+<h2>Home tab: change several zones</h2>
+<p>Sets heat and cool for more than one zone with a single Apply.</p>
+<ul>
+<li id="bulk-zones"><b>Zones</b>: <code>all</code>, or zone numbers separated by commas, such as <code>1,3</code>.</li>
+<li><b>Heat to / Cool to</b>: leave a box empty to keep that setpoint as it is.</li>
+<li id="bulk-keep"><b>Keep it</b>: <i>Until the next schedule change</i> sets the Until next change flag. <i>On hold</i> sets Hold. See <a href="#flags">the flags</a>.</li>
+</ul>
+</section>
+
+<section id="hold-for">
+<h2>Home tab: timed holds</h2>
+<p>The <b>Hold for…</b> menu on a zone card holds the zone at its <i>current</i> setpoints for 30 minutes up to 24 hours, then puts it back on its schedule by itself. Change the setpoints first, then pick a time, or use the Heat and Cool steppers and choose Hold for afterwards.</p>
+<ul>
+<li>While a timer runs, the card says <i>Timed hold: back on the schedule in 1 h 20 min</i>.</li>
+<li>Any other change to that zone (a setpoint, Follow schedule, Hold off, a scene without a timer, Away) cancels its timer.</li>
+<li>If a weather rule has taken over the zone, or the zone was already released at the wall panel, the timer simply ends without touching the panel.</li>
+<li>Timers survive a restart of the container, and they are honoured even when the Auto switch is off, because you asked for them.</li>
+<li>From Home Assistant, publish the minutes to <code>czii/zone/&lt;n&gt;/hold_for/set</code>; <code>0</code> releases the hold.</li>
+</ul>
+</section>
+
+<section id="scenes">
+<h2>Home tab: scenes</h2>
+<p>A scene is a saved set of zone settings that you apply with one tap, for example <i>Guests</i> (warm the guest rooms, relax the rest) or <i>Sleeping in</i>. Applying a scene writes each included zone's setpoints and holds them, optionally for a set time. Up to 12 scenes are kept. They also appear in Home Assistant as a <b>Scene</b> selector.</p>
+<ul>
+<li>A tick (&#10003;) marks the last scene applied.</li>
+<li>Scenes are disabled while the controller is read-only or Away is on (turn Away off first).</li>
+<li>Zones with the same settings are sent to the panel together, so a scene is quick.</li>
+</ul>
+<h3 id="scene-editor">Scene editor</h3>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it does</th></tr>
+<tr><td>Name</td><td>1&ndash;40 characters, unique. Home Assistant uses the same name.</td></tr>
+<tr><td>Keep it</td><td><i>On hold</i> keeps the settings until released. <i>Until the next schedule change</i> lets the schedule take over again at the zone's next period.</td></tr>
+<tr><td>Hold for</td><td>Only for scenes on hold. After this time the zones return to their schedules. <i>Until released</i> means no timer.</td></tr>
+<tr><td>Zones in this scene</td><td>Tick a zone to include it and enter heat and/or cool. An empty value keeps that setpoint as it is. Values must be inside your <a href="#limits">limits</a>.</td></tr>
+</table></div>
+<p><b>Add a scene</b> starts from your zones' current settings, so the quickest way to make one is to set the house the way you like, then save it. <b>Edit</b> changes an existing scene; <b>Delete</b> removes it.</p>
+</section>
+
+<section id="health">
+<h2>Home tab: needs attention</h2>
+<p>When the controller notices something that deserves a look, a red box appears at the top of the Home tab, you get a Pushover alert (category <code>health</code>), and Home Assistant gets a <i>health_issue</i> event and a "Needs attention" sensor. Each one clears by itself when the problem goes away. Nothing is changed on the panel automatically (except the optional clock fix below).</p>
+<div class="tbl"><table>
+<tr><th>Check</th><th>When it fires</th></tr>
+<tr><td>A zone is not reaching its setpoint</td><td>The temperature is more than 3&deg; outside the zone's range, in a mode that should fix it, for 2 hours. The clock restarts when you change the setpoints. It clears when the zone is back within 1&deg;.</td></tr>
+<tr><td>A zone is calling but its vents are closed</td><td>More than 2&deg; from setpoint while the damper has been 5% open or less for 45 minutes. Often a stuck damper or a wiring fault.</td></tr>
+<tr><td>The compressor is short-cycling</td><td>5 or more starts in one hour. Short cycles wear the compressor.</td></tr>
+<tr><td>The compressor has run non-stop</td><td>Continuously for 10 hours. Normal on the hottest days in a big house; unusual otherwise.</td></tr>
+<tr><td>The panel clock is wrong</td><td>It differs from this server's clock by 5 minutes or more for 15 minutes. Fix it under <a href="#clock">Panel clock</a>, or turn on <code>health.clock_autosync</code> to have the controller do it (at most every 6 hours, only while Auto is on).</td></tr>
+<tr><td>Time to change the air filter</td><td>The blower has run 800 hours since you last pressed <a href="#maintenance">Filter changed</a>.</td></tr>
+</table></div>
+<p>Thresholds are set under <code>health:</code> in <code>config.yaml</code> (<code>off_range_f</code>, <code>off_range_minutes</code>, <code>closed_damper_minutes</code>, <code>short_cycle_count</code>, <code>long_run_hours</code>, <code>clock_drift_minutes</code>, <code>clock_autosync</code>, <code>filter_hours</code>). These checks read what the panel reports every 30 seconds, so a cycle shorter than that can be missed.</p>
+</section>
+
+<section id="room-sensors">
+<h2>Room sensors</h2>
+<p>The panel controls each zone from its own thermostat. A <b>room sensor</b> is an extra reading that Home Assistant sends to the controller, for example a ThermoPro Bluetooth thermometer in a room the wall thermostat does not represent, with an optional occupancy (motion) signal. The controller shows it, charts it, and lets rules use it. It does <b>not</b> replace the panel's own sensor.</p>
+<ul>
+<li><b>On a zone card:</b> a sensor linked to a zone is listed under it, with temperature, humidity and occupied/empty.</li>
+<li><b>On the System tab:</b> every sensor, how old its last reading is, which zone it is linked to, and how long the room has been empty. A reading older than 30 minutes is shown as stale and ignored by rules.</li>
+<li><b>History:</b> sensors linked to the chart's zone are drawn as dashed lines.</li>
+</ul>
+<h3>Getting sensors in</h3>
+<ol>
+<li>Create the sensor in Home Assistant (ThermoPro sensors appear automatically with the Bluetooth integration).</li>
+<li>Use the blueprint <b>send a room sensor to the controller</b> (see <a href="#ha-blueprints">Blueprints</a>) with a short id such as <code>office</code>. It re-sends every 10 minutes, so quiet Bluetooth sensors never look stale. For motion, use <b>send room occupancy</b> with the same id.</li>
+<li>Optional: link it to a zone in <code>config.yaml</code>:
+<pre>room_sensors:
+  - {id: office, name: "Office (ThermoPro)", zone: 4}
+  - {id: master, name: "Master bedroom", zone: 3}</pre></li>
+</ol>
+<p>Other apps can post readings to <code>POST /api/sensor</code> with <code>{"id":"office","temp":71.5,"humidity":44,"occupied":true}</code>.</p>
+<h3>Using sensors in rules</h3>
+<p>Rules in <code>config.yaml</code> understand four sensor conditions. See <a href="#rules-config">Time rules</a> for examples. A rule whose sensor is missing or stale never fires.</p>
+<div class="tbl"><table>
+<tr><td><code>occupied: office</code></td><td>True while the sensor reports the room occupied.</td></tr>
+<tr><td><code>vacant_for: {sensor: office, minutes: 30}</code></td><td>True once the room has been empty for 30 minutes. The controller counts the minutes (from when it last heard a change).</td></tr>
+<tr><td><code>room_below: {sensor: den, temp: 66}</code></td><td>True while the sensor reads under 66&deg;.</td></tr>
+<tr><td><code>room_above: {sensor: den, temp: 78}</code></td><td>True while the sensor reads over 78&deg;.</td></tr>
+</table></div>
+</section>
+
+<section id="forecast">
+<h2>Weather tab: forecast</h2>
+<p>Forecasts come from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, which needs no account. The controller sends only your latitude and longitude, never your address or anything else.</p>
+<h3 id="location">Location</h3>
+<p>Shown until a location is set. Enter latitude and longitude as decimal numbers (west longitudes are negative), or press <b>Use this device</b> to fill them in from the browser, which needs a secure (HTTPS) page and your permission. You can also set <code>WEATHER_LAT</code> and <code>WEATHER_LON</code> on the container. A location saved here overrides the container settings until you clear it.</p>
+<h3 id="facts">Outside now, lowest, highest</h3>
+<p>The forecast's current temperature and the lowest and highest values predicted over the next 24 hours.</p>
+<h3 id="chart">Forecast chart</h3>
+<p>The next 48 hours. The vertical dashed line is now. Dashed horizontal lines are the triggers of your enabled rules: blue for a <i>forecast low below</i> rule, orange for a <i>forecast high above</i> rule. Triggers far from the forecast are left off so the curve stays readable.</p>
+<h3 id="refresh">Refresh</h3>
+<p>Fetches the forecast now. It is also refreshed automatically (every 30 minutes by default). If the forecast is older than <code>max_age_hours</code> (6 by default) rules leave zones as they are rather than act on stale data.</p>
+</section>
+
+<section id="rules">
+<h2>Weather tab: weather rules</h2>
+<p>A weather rule keeps chosen zones warmer or cooler when the weather calls for it, whatever the schedule says. For example: <i>when the forecast low in the next 12 hours is below 32&deg;, keep the Living Room with heat at 70&deg; or higher.</i></p>
+<ul>
+<li>Rules only <b>raise</b> the heating floor or <b>lower</b> the cooling cap. They never reduce comfort.</li>
+<li>While a rule is active the zone is held. When the condition clears (by more than the margin), the zone returns to its panel schedule.</li>
+<li>If you change a held zone by hand, the rule leaves it alone until it clears.</li>
+<li>Rules still apply while Away is on, so a freeze rule keeps protecting the house.</li>
+<li>Everything here stops when the <a href="#auto">Auto switch</a> is off.</li>
+</ul>
+<h3 id="rule-state">Rule badge and switch</h3>
+<p>The badge reads <b>Off</b> (switched off), <b>Waiting</b> (on, condition not met) or <b>Active</b> (condition met, zones are being held). The switch turns the rule on or off without deleting it. <b>Edit</b> opens the <a href="#rule-editor">rule editor</a>.</p>
+<h3 id="rule-add">Add a rule</h3>
+<p>Opens the rule editor with an empty rule. Rules are saved in the container's <code>/data/state.json</code>, and you can also start from the examples in <code>config.yaml</code>.</p>
+</section>
+
+<section id="rule-editor">
+<h2>Rule editor</h2>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it does</th></tr>
+<tr id="re-name"><td>Name</td><td>A label for the rule. It appears in the list, on the chart and in the activity log.</td></tr>
+<tr id="re-zones"><td>Zones to protect</td><td>The zones the rule may hold. Highlighted zones are included. At least one is required.</td></tr>
+<tr id="re-low"><td>Forecast low is below</td><td>True when the lowest forecast temperature within the look-ahead window is under this number.</td></tr>
+<tr id="re-high"><td>Forecast high is above</td><td>True when the highest forecast temperature within the look-ahead window is over this number.</td></tr>
+<tr id="re-ob"><td>Below this outside right now</td><td>True when the current outdoor temperature is under this number. It uses the panel's outdoor sensor, or the forecast's current temperature when there is no sensor.</td></tr>
+<tr id="re-oa"><td>Above this outside right now</td><td>True when the current outdoor temperature is over this number.</td></tr>
+<tr id="re-look"><td>Look ahead hours</td><td>How far ahead the two forecast lines look, from 1 to 48 hours.</td></tr>
+<tr id="re-margin"><td>Stop only after it clears by</td><td>A buffer so the rule does not switch on and off around the threshold. With a low trigger of 32&deg; and a margin of 3&deg;, the rule stays active until the forecast low is above 35&deg;. From 0 to 15.</td></tr>
+<tr id="re-floor"><td>Heat never drops below</td><td>While active, any heat setpoint below this is raised to it. Leave empty to leave heat alone.</td></tr>
+<tr id="re-cap"><td>Cooling never rises above</td><td>While active, any cool setpoint above this is lowered to it. Leave empty to leave cooling alone.</td></tr>
+</table></div>
+<p><b>Every line you fill in under <i>Start when</i> must be true</b> for the rule to start. Lines left empty are ignored. A rule needs at least one trigger and at least one action. Values must stay inside the <a href="#limits">temperature limits</a>.</p>
+</section>
+
+<section id="schedules">
+<h2>Schedules tab: panel schedules</h2>
+<p>The ComfortZone II has a weekly program for each zone: four periods a day (<b>Wake, Day, Eve, Sleep</b>) for each day of the week. Each period has a start time and heat and cool setpoints, or <b>Out</b> if nobody is home. These are stored in the panel itself and keep working if this controller is switched off.</p>
+<ul>
+<li id="sc-zone"><b>Zone</b>: which zone's program is shown.</li>
+<li id="sc-reload"><b>Reload from panel</b>: reads the programs from the panel again. They are cached for 5 minutes, so use this after editing at the wall thermostat.</li>
+<li id="sc-grid"><b>The grid</b>: tap any cell to edit that period.</li>
+</ul>
+<h3 id="sc-edit">Editing a period</h3>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it does</th></tr>
+<tr id="sc-start"><td>Starts</td><td>When the period begins. Periods run in order through the day.</td></tr>
+<tr id="sc-heat"><td>Heat to</td><td>The heat setpoint during the period.</td></tr>
+<tr id="sc-cool"><td>Cool to</td><td>The cool setpoint during the period.</td></tr>
+<tr id="sc-out"><td>Nobody home (OUT)</td><td>Marks the period as unoccupied (Out), so it has no heat and cool setpoints of its own. Turn it off and enter setpoints to make it a normal period again.</td></tr>
+<tr id="sc-days"><td>Apply to these days</td><td>The days that receive the change. The day you tapped is chosen to start with. At least one day is required.</td></tr>
+<tr id="sc-allz"><td>Apply to every zone</td><td>Copies the change to the same period in all zones.</td></tr>
+<tr id="sc-save"><td>Save to panel</td><td>Writes the change to the panel. Unavailable while the controller is read-only. Only the fields you changed are sent.</td></tr>
+</table></div>
+</section>
+
+<section id="history">
+<h2>History tab: temperature history</h2>
+<p>The controller saves a reading of every zone, the outdoor temperature, the equipment state and your room sensors every 5 minutes (<code>history.sample_seconds</code>) and keeps 90 days (<code>history.days</code>) in <code>/data/history.db</code>. Nothing leaves the container.</p>
+<ul>
+<li><b>6 hours, 24 hours, 7 days:</b> how far back the chart goes.</li>
+<li><b>Zone:</b> which zone to chart. Sensors linked to that zone are drawn with it.</li>
+<li><b>Show outdoor:</b> adds the outdoor temperature as a faint dashed line. It can stretch the scale, so it starts off.</li>
+<li><b>Reading the chart:</b> the solid line is the room temperature, the shaded band is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running: blue for cooling, orange for heating, red for backup heat.</li>
+<li><b>Exact values:</b> hover (or touch) the chart to see the reading at that time under it.</li>
+</ul>
+<p>This answers questions like "how fast does the Sunroom recover after a hold ends?" and "did the system keep up on Tuesday afternoon?".</p>
+</section>
+
+<section id="runtime">
+<h2>History tab: run time and cost</h2>
+<p>A table of how many hours each kind of equipment ran each day, as the panel reports it, with a total for the period. Run time is added up on every reading, so it stays accurate even though charts use 5-minute samples. The panel being unreachable is not counted as running.</p>
+<div class="tbl"><table>
+<tr><td>Cooling</td><td>Compressor running while cooling. In Auto mode the controller decides cooling or heating by whichever zone is further out of its range.</td></tr>
+<tr><td>Heating</td><td>Compressor running while heating (heat pump systems).</td></tr>
+<tr><td>Backup heat</td><td>The panel's auxiliary heat output: electric strips or, on dual-fuel and furnace systems, the furnace stage. Check that this lights up on a cold morning so you know how your equipment is wired.</td></tr>
+<tr><td>Blower</td><td>The indoor fan running, which includes every cooling and heating cycle. It also feeds the filter counter.</td></tr>
+</table></div>
+<h3 id="cost-settings">Cost settings</h3>
+<p>Cost is an <b>estimate</b>: hours run &times; the power you enter &times; your price. It is not a meter reading. Without settings the table shows hours only. A cost marked <b>*</b> leaves out equipment you have not entered power or a rate for.</p>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Price per kWh</td><td>Your electricity price from the bill.</td></tr>
+<tr><td>Peak starts / ends / price</td><td>Optional time-of-use rate. Hours inside the window (every day) are charged at the peak price. Set all three or none.</td></tr>
+<tr><td>Cooling compressor (kW)</td><td>Power draw of the outdoor unit while cooling. Check the data plate (volts &times; running amps &divide; 1000) or ask your installer; a 4-ton unit is typically 3.5&ndash;4.5 kW.</td></tr>
+<tr><td>Heat pump heating (kW)</td><td>Same, while heating. Leave empty if you have no heat pump.</td></tr>
+<tr><td>Blower (kW)</td><td>Indoor fan motor, often 0.3&ndash;0.8 kW.</td></tr>
+<tr><td>Fuel for backup heat</td><td>Gas furnace or electric strips.</td></tr>
+<tr><td>Electric (kW)</td><td>Backup strips' power, for example 10 for a 10 kW kit.</td></tr>
+<tr><td>Gas (therms per hour)</td><td>Furnace input rating in BTU/h divided by 100,000 (80,000 BTU/h is 0.8).</td></tr>
+<tr><td>Gas price ($/therm)</td><td>From the gas bill.</td></tr>
+</table></div>
+<div class="note"><b>Pre-cooling before peak prices</b> needs no special feature: add a time rule that lowers the cooling setpoint before your peak window and raises it during it (see <a href="#rules-config">Time rules</a>), then watch the cost table.</div>
+</section>
+
+<section id="system">
+<h2>System tab: heating and cooling</h2>
+<h3 id="mode">Mode</h3>
+<div class="tbl"><table>
+<tr><td>Heat</td><td>Heating only.</td></tr>
+<tr><td>Cool</td><td>Cooling only.</td></tr>
+<tr><td>Auto</td><td>The panel switches between heating and cooling as needed to hold each zone between its setpoints.</td></tr>
+<tr><td>Emergency heat</td><td>Uses backup heat only, not the heat pump. Use it if the outdoor unit has failed. It is costly to run.</td></tr>
+<tr><td>Off</td><td>Heating and cooling are off.</td></tr>
+</table></div>
+<p>The mode applies to the whole system, not per zone.</p>
+<h3 id="fan">Fan</h3>
+<p><b>Auto</b> runs the blower only while heating or cooling. <b>Always on</b> runs it continuously, which evens out temperatures between rooms but uses more power.</p>
+<h3 id="all-mode">Use zone 1 settings for every zone</h3>
+<p>The panel's ALL mode: zone 1's setpoints and schedule govern every zone. While it is on, weather rules pause because per-zone changes have no effect. The Home tab says so.</p>
+<h3 id="s-apply">Apply</h3>
+<p>Sends the mode, fan and ALL choices to the panel. Nothing changes until you press it.</p>
+</section>
+
+<section id="away">
+<h2>System tab: Away</h2>
+<p>Holds every zone at the Away setpoints (62&deg; heat and 80&deg; cool by default, set with <code>automation.away</code> in <code>config.yaml</code>) and pauses time rules until you turn it off. Weather rules keep running, so a freeze rule can still raise the heat above the Away setpoint. Turning Away off hands the zones back to their schedules.</p>
+</section>
+
+<section id="presence">
+<h2>System tab: leaving and arriving</h2>
+<h3 id="pres-auto">Turn on Away when everyone leaves</h3>
+<p>Lets phones switch Away on and off for you. A phone reports itself as home or away; when nobody is home, Away turns on, and when the first person arrives it turns off, but only if presence turned it on. It needs the <a href="#auto">Auto switch</a> on and the controller not in read-only.</p>
+<h3 id="pres-people">People list</h3>
+<p>Each phone that has reported appears here. <b>Mark away / Mark home</b> overrides what it reported, for example when a phone's location is wrong. <b>Remove</b> forgets the person so they no longer count when deciding whether the house is empty.</p>
+<p>The Android companion app, or any automation app, reports presence with <code>POST /api/presence</code> and a body like <code>{"who":"Alex","home":false}</code>.</p>
+<h3 id="alerts">Pushover alerts and test</h3>
+<p>If <code>PUSHOVER_TOKEN</code> and <code>PUSHOVER_USER</code> are set, the controller sends phone alerts for weather rules starting or ending, the panel becoming unreachable or recovering, presence changes, Away and Auto changes not made from this page, and hold timeouts. Choose which with <code>notifications.events</code> in <code>config.yaml</code>. <b>Send a test alert</b> sends one message to confirm the keys work. It is greyed out when Pushover is not set up.</p>
+</section>
+
+<section id="maintenance">
+<h2>System tab: maintenance</h2>
+<p>Shows how many blower hours the system has run since the filter was last changed, against the limit (800 hours by default, which matches the clean-filter interval programmed into the panel, <code>health.filter_hours</code>). When it is reached, a "Time to change the air filter" notice appears. Press <b>Filter changed</b> after fitting a new filter to start the count again. (There is also a button for it in Home Assistant.) Your own filter may need changing sooner if you have pets or a dusty house.</p>
+<p><b>Header badge and alerts:</b> while the reminder is due, an orange <b>Change filter</b> badge appears in the page header on every tab (click it to jump here). You also get a Pushover alert in the <code>health</code> category, and Home Assistant gets the <i>Needs attention</i> sensor and a <i>health_issue</i> event.</p>
+<p><b>This is the controller's own count, not the panel's CLEAN FILTER message.</b> The panel's reminder flag is not something the cz2 interface reads, and Carrier's protocol is undocumented. The panel's setting for the interval is in table 1 row 17 (on this panel 2 &times; 400 = 800 hours), and the controller uses the same figure, but the two counters run independently: when you change the filter, clear the message on the panel <i>and</i> press Filter changed here. If your panel is set to a different interval, change <code>health.filter_hours</code>.</p>
+</section>
+
+<section id="clock">
+<h2>System tab: panel clock</h2>
+<p>The panel's schedules follow its own clock, which can drift or lose the day after a power cut.</p>
+<ul>
+<li id="t-sync"><b>Match this server's time</b>: sets the panel to the server's current day and time. The server uses the container's <code>TZ</code> setting, so make sure that is correct.</li>
+<li id="t-set"><b>Day, Time, Set clock</b>: sets the panel to a specific day and time. Use it if you cannot trust the server's clock.</li>
+</ul>
+</section>
+
+<section id="activity">
+<h2>System tab: what the controller did</h2>
+<p>The last 100 actions, newest first, with the time and what caused each one: <i>api</i> (this page, the Android app and widgets), <i>mqtt</i> (Home Assistant), <i>rule:</i> followed by a time rule's name, <i>auto:hold-timeout</i>, <i>weather</i>, <i>presence</i> or <i>panel</i> (connection problems and recovery). The list is kept in memory and starts empty when the container restarts.</p>
+</section>
+
+<section id="diagnostics">
+<h2>System tab: diagnostics</h2>
+<p>Raw access to the panel's data tables, for troubleshooting. You will not need this day to day.</p>
+<div class="tbl"><table>
+<tr id="dg-dest"><td>Device</td><td>Which unit on the bus to ask. 9 is the panel and 1 is the master controller.</td></tr>
+<tr id="dg-table"><td>Table</td><td>Which data table to read. Common ones: 9 for panel data, 1 for master settings and 10 for schedules.</td></tr>
+<tr id="dg-row"><td>Row (optional)</td><td>One row of the table. Leave it empty to read the whole table.</td></tr>
+<tr id="dg-read"><td>Read</td><td>Reads the chosen device, table and row and shows the result below.</td></tr>
+<tr id="dg-all"><td>Read everything</td><td>Dumps all tables from the panel and the master controller. It takes a while. Use it once on first setup to confirm the wiring.</td></tr>
+</table></div>
+<h3 id="raw-write">Raw write</h3>
+<div class="note warn"><b>Danger.</b> A raw write skips every safety check. A wrong byte can misconfigure the panel. These controls appear only when <code>ALLOW_RAW_WRITE=true</code> and the controller is not read-only.</div>
+<p><b>Bytes to write</b> are decimal values separated by dots, for example <code>4.12.30.0</code>, written to the device, table and row above. You are asked to confirm before it is sent.</p>
+</section>
+
+<section id="home-assistant">
+<h2>Home Assistant</h2>
+<p>With <code>MQTT_HOST</code> set (and Home Assistant's MQTT integration pointing at the same broker), everything below appears automatically as one <b>ComfortZone II</b> device. Entity ids look like <code>sensor.comfortzone_ii_indoor_humidity</code>.</p>
+<div class="tbl"><table>
+<tr><th>Entity</th><th>What it is</th></tr>
+<tr><td>Climate, one per zone</td><td>Temperature, heat and cool setpoints (read and write), <b>action</b> (heating/cooling/idle) and <b>presets</b> (temporary, hold, out; "none" follows the schedule). The mode is system-wide, so it is a separate select.</td></tr>
+<tr><td>System mode, Scene</td><td>Selects. Scene applies one of the scenes from the Home tab.</td></tr>
+<tr><td>Away mode, Autonomous control</td><td>Switches, the same as the Away and Auto controls in the app.</td></tr>
+<tr><td>Outdoor temperature, Indoor humidity, Equipment</td><td>Sensors. Equipment says idle, cooling, heating, backup heat or fan only. Outdoor temperature stays empty if you have no outdoor sensor.</td></tr>
+<tr><td>&lt;Zone&gt; vents</td><td>Damper position, per zone.</td></tr>
+<tr><td>Compressor, Backup heat, Reversing valve, Blower fan</td><td>Binary sensors for what the equipment is doing.</td></tr>
+<tr><td>Panel reachable, Needs attention</td><td>Connectivity and problem sensors. Needs attention lists the issues in its attributes.</td></tr>
+<tr><td>Forecast low / high (24 h)</td><td>From the same forecast the weather rules use.</td></tr>
+<tr><td>Cooling / Heating / Backup heat / Blower run time today</td><td>Hours, resetting at midnight (statistics-friendly).</td></tr>
+<tr><td>Estimated energy today, Estimated cost today</td><td>Only once the <a href="#cost-settings">cost settings</a> are filled in. Estimates, not meter readings.</td></tr>
+<tr><td>Filter blower hours, Filter changed</td><td>The counter and a button that resets it.</td></tr>
+<tr><td>Weather rule: &lt;name&gt;</td><td>One binary sensor per weather rule, on while the rule is active.</td></tr>
+<tr><td>&lt;Person&gt; home</td><td>One presence sensor per person the controller knows about.</td></tr>
+<tr><td>Controller events</td><td>An event entity, see below.</td></tr>
+</table></div>
+<p>Entity ids come from the names, with each apostrophe turned into an underscore: the zone <i>Children's Rooms</i> becomes <code>climate.comfortzone_ii_children_s_rooms</code>. If you renamed an entity in Home Assistant, edit the dashboard file to match.</p>
+</section>
+
+<section id="ha-events">
+<h2>Home Assistant: events</h2>
+<p>The <b>Controller events</b> entity fires when something noteworthy happens, so your own automations can react without polling. Its <code>event_type</code> attribute is one of:</p>
+<p><code>weather_active</code>, <code>weather_cleared</code>, <code>panel_lost</code>, <code>panel_recovered</code>, <code>presence_changed</code>, <code>away_on</code>, <code>away_off</code>, <code>autonomy_changed</code>, <code>hold_released</code>, <code>timer_ended</code>, <code>scene_applied</code>, <code>health_issue</code>, <code>health_cleared</code></p>
+<p>Each event also carries <code>title</code>, <code>message</code> and <code>category</code> attributes. Events are sent whether or not Pushover is set up, and whoever caused the change (including you, in the app). Use the blueprint <b>react to controller events</b>, or trigger an automation on the entity's state change and test <code>trigger.to_state.attributes.event_type</code>.</p>
+</section>
+
+<section id="ha-presence">
+<h2>Home Assistant: presence</h2>
+<p>Home Assistant's <code>person</code> entities (phones, routers, car trackers) are usually a better "is anyone home?" signal than one phone's geofence. Use the blueprint <b>tell the controller who is home</b> once per person. It publishes <code>home</code> or <code>not_home</code> to <code>czii/presence/&lt;name&gt;/set</code> whenever the person changes and when Home Assistant starts. The controller treats it exactly like a phone report: with <i>Turn on Away when everyone leaves</i> and Auto on, Away follows whether anyone is home. You can use Home Assistant and the Android app together, as long as each person appears under one name.</p>
+</section>
+
+<section id="ha-blueprints">
+<h2>Home Assistant: blueprints and dashboard</h2>
+<p>Requires Home Assistant 2024.10 or newer. Download each file and put it in Home Assistant's <code>config/blueprints/automation/czii/</code> folder (use the File editor or Samba add-on), then reload automations or restart. After that, <i>Settings &gt; Automations &gt; Create automation &gt; Use a blueprint</i> lists them.</p>
+<div class="tbl"><table>
+<tr><th>Blueprint</th><th>Does</th></tr>
+<tr><td><a href="/ha/blueprints/czii_presence_from_person.yaml">tell the controller who is home</a></td><td>Person &rarr; presence. One per person.</td></tr>
+<tr><td><a href="/ha/blueprints/czii_room_sensor_to_controller.yaml">send a room sensor</a></td><td>Temperature (and humidity) sensor &rarr; room sensor, re-sent every 10 minutes. Use it for your ThermoPro sensors.</td></tr>
+<tr><td><a href="/ha/blueprints/czii_occupancy_to_controller.yaml">send room occupancy</a></td><td>Motion/occupancy sensors &rarr; occupied or empty for a room sensor id.</td></tr>
+<tr><td><a href="/ha/blueprints/czii_notify_on_event.yaml">react to controller events</a></td><td>Runs your actions (for example a phone notification) for the events you choose.</td></tr>
+<tr><td><a href="/ha/blueprints/czii_apply_scene.yaml">apply a scene</a></td><td>Applies a scene from any trigger: a button, a calendar event, a guest arriving.</td></tr>
+</table></div>
+<h3>Dashboard</h3>
+<p><a href="/ha/dashboard.yaml">The dashboard file</a> is generated from your zone names. In Home Assistant, open <i>Settings &gt; Dashboards &gt; Add dashboard</i>, create an empty one, open it, choose <i>Edit &gt; &#8942; &gt; Raw configuration editor</i> and paste the file. It has a thermostat per zone, the system controls, a 24-hour temperature graph, vents, today's run time and cost, maintenance and a log of controller events.</p>
+<div class="note">The blueprints and dashboard were written against Home Assistant's documented formats but need trying on your Home Assistant. If a card says an entity is not available, check its id under <i>Developer tools &gt; States</i> and edit the file.</div>
+</section>
+
+<section id="ha-topics">
+<h2>Home Assistant: MQTT topics</h2>
+<p>Topics are under <code>czii/</code> (change with <code>MQTT_PREFIX</code>). Commands are ignored if retained, so a broker restart cannot replay them; sensor readings may be retained.</p>
+<div class="tbl"><table>
+<tr><th>Topic</th><th>Payload</th></tr>
+<tr><td><code>zone/&lt;n&gt;/heat/set</code>, <code>cool/set</code></td><td>Setpoint, whole degrees. A heat and a cool sent together are applied as one write.</td></tr>
+<tr><td><code>zone/&lt;n&gt;/hold_for/set</code></td><td>Minutes to hold at the current setpoints (1&ndash;1440), or <code>0</code> to release.</td></tr>
+<tr><td><code>zone/&lt;n&gt;/preset/set</code></td><td><code>temporary</code>, <code>hold</code>, <code>out</code> or <code>none</code> (follow the schedule).</td></tr>
+<tr><td><code>system/mode/set</code></td><td><code>heat</code>, <code>cool</code>, <code>auto</code>, <code>eheat</code>, <code>off</code> (or <code>heat_cool</code>).</td></tr>
+<tr><td><code>away/set</code>, <code>autonomy/set</code></td><td><code>ON</code> or <code>OFF</code>.</td></tr>
+<tr><td><code>scene/set</code></td><td>A scene name.</td></tr>
+<tr><td><code>filter/reset</code></td><td>Anything, resets the filter counter.</td></tr>
+<tr><td><code>presence/&lt;name&gt;/set</code></td><td><code>home</code> / <code>not_home</code> (also ON/OFF).</td></tr>
+<tr><td><code>sensor/&lt;id&gt;/temp</code>, <code>humidity</code></td><td>A number (&deg;F, %). Not retained by the controller; send it as often as the sensor changes, and at least every 30 minutes.</td></tr>
+<tr><td><code>occupancy/&lt;id&gt;/set</code></td><td><code>ON</code> (occupied) or <code>OFF</code>.</td></tr>
+<tr><td><code>event</code> (published)</td><td>JSON <code>{"event_type":..., "title":..., "message":...}</code>, not retained.</td></tr>
+</table></div>
+<p>A rejected command (out of range, read-only, unknown scene) is recorded in the <a href="#activity">activity log</a> with the reason.</p>
+</section>
+
+<section id="rules-config">
+<h2>Time rules (config.yaml)</h2>
+<p>Time rules are written in <code>config.yaml</code> and run only while the Auto switch is on, and never while Away is on. Each fires when its conditions <i>become</i> true, and (with <code>resume_on_exit: true</code>) hands the zone back to its schedule when they stop being true. Nothing fires just because the container restarted. All conditions in a rule must be true.</p>
+<div class="tbl"><table>
+<tr><th>Condition</th><th>Meaning</th></tr>
+<tr><td><code>days</code>, <code>between</code></td><td>Days of the week and a time window, such as <code>between: ["15:00", "20:00"]</code>. Quote times.</td></tr>
+<tr><td><code>outdoor_below</code>, <code>outdoor_above</code></td><td>Panel outdoor sensor. Needs the sensor.</td></tr>
+<tr><td><code>away</code></td><td><code>true</code> or <code>false</code>.</td></tr>
+<tr><td><code>occupied</code>, <code>vacant_for</code>, <code>room_below</code>, <code>room_above</code></td><td>Room sensor conditions, see <a href="#room-sensors">Room sensors</a>.</td></tr>
+</table></div>
+<pre>automation:
+  rules:
+    # Office is a sunroom: stop conditioning it when nobody has been there for 30 minutes
+    - name: Sunroom empty
+      when: {vacant_for: {sensor: office, minutes: 30}}
+      then: {zones: [4], heat: 64, cool: 80, mode: hold}
+      resume_on_exit: true
+
+    # Pre-cool before an expensive 3-8 pm window, then ease off during it
+    - name: Pre-cool
+      when: {between: ["13:00", "15:00"], days: [mon, tue, wed, thu, fri]}
+      then: {zones: all, cool: 72, mode: temp}
+    - name: Peak, ease off
+      when: {between: ["15:00", "20:00"], days: [mon, tue, wed, thu, fri]}
+      then: {zones: all, cool: 77, mode: temp}
+      resume_on_exit: true
+
+    # Keep the master bedroom comfortable by its own thermometer
+    - name: Master too warm
+      when: {room_above: {sensor: master, temp: 78}}
+      then: {zones: [3], cool: 74, mode: temp}</pre>
+<p>Rules are loaded when the container starts. A rule with a typo is skipped, and the reason is written to the container log.</p>
+</section>
+
+<section id="settings">
+<h2>Container settings</h2>
+<p>These are set in the Unraid template (or <code>docker-compose.yml</code>). Changes take effect when the container restarts.</p>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Web UI port</td><td>The host port that opens this app. Inside the container it is always 8080.</td></tr>
+<tr><td>CZ2_CONNECT</td><td>How to reach the panel: a serial device such as <code>/dev/ttyUSB0</code>, or <code>host:port</code> for a serial-to-WiFi gateway. For a serial device, pass it to the container with <code>--device=/dev/ttyUSB0</code> in Extra Parameters.</td></tr>
+<tr><td>CZ2_ZONES</td><td>A zone count (<code>4</code>) or comma-separated zone names in panel order.</td></tr>
+<tr><td>CZ2_ID</td><td>This controller's id on the RS-485 bus (99 by default). It must not match another device.</td></tr>
+<tr><td>READ_ONLY</td><td><code>true</code> means nothing is ever written to the panel. Set <code>false</code> only after the readings match the wall thermostat.</td></tr>
+<tr><td>POLL_SECONDS</td><td>How often the panel is read (30 by default).</td></tr>
+<tr><td>TZ</td><td>Time zone, used for clock sync and time rules, for example <code>America/Chicago</code>.</td></tr>
+<tr><td>WEB_USER, WEB_PASS</td><td>Login for the web page (HTTP Basic). Use a long password, and HTTPS if the app is reachable beyond your home network.</td></tr>
+<tr><td>API_TOKEN</td><td>A secret for phones and widgets, sent as <code>Authorization: Bearer ...</code>.</td></tr>
+<tr><td>ALLOW_NO_AUTH</td><td>Lets the container start with writes enabled but no login. Only for a fully trusted network.</td></tr>
+<tr><td>ALLOW_RAW_WRITE</td><td>Shows the raw-write control under Diagnostics.</td></tr>
+<tr><td>WEATHER_LAT, WEATHER_LON</td><td>The forecast location. A location saved in the web page overrides these.</td></tr>
+<tr><td>PUSHOVER_TOKEN, PUSHOVER_USER, PUSHOVER_DEVICE</td><td>Pushover application token, your user key, and (optionally) one device name to alert.</td></tr>
+<tr><td>MQTT_HOST, MQTT_PORT, MQTT_USER, MQTT_PASS</td><td>Connects to an MQTT broker so Home Assistant discovers the zones. Blank host means MQTT is off.</td></tr>
+<tr><td>HISTORY_PATH</td><td>Optional. Where the history database is kept (default: next to the state file in <code>/data</code>).</td></tr>
+<tr><td>LOG_LEVEL</td><td><code>DEBUG</code>, <code>INFO</code> or <code>WARNING</code>.</td></tr>
+</table></div>
+<p>The optional file <code>config.yaml</code> in the config folder holds the limits, time rules, Away setpoints, the hold timeout and notification choices. Autonomy, weather rules and the weather location in that file are only defaults: once you change one on this page, the saved value in <code>/data/state.json</code> wins.</p>
+</section>
+
+<section id="limits">
+<h2>Temperature limits</h2>
+<p>Whatever the source (this page, a rule, MQTT or the widget), setpoints are checked before they are sent. The defaults are:</p>
+<ul>
+<li>Heat from 60&deg; to 74&deg;, cool from 68&deg; to 82&deg;.</li>
+<li>Cool at least 3&deg; above heat.</li>
+<li>The panel's own hard range (55&ndash;74 heat, 64&ndash;99 cool) is always enforced.</li>
+</ul>
+<p>Change them under <code>limits:</code> in <code>config.yaml</code>. A rejected change shows the allowed range in a red message at the bottom of the page.</p>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>What to try</th></tr>
+<tr><td>"Waiting for panel" or "Panel not answering"</td><td>Is the USB adapter plugged in and passed to the container? Check <code>CZ2_CONNECT</code>. If the readings never arrive, swap the adapter's A+ and B&minus; wires. Look at the container log.</td></tr>
+<tr><td>Everything is greyed out</td><td>The controller is read-only (<code>READ_ONLY=true</code>), or the panel is not answering.</td></tr>
+<tr><td>"panel busy"</td><td>Another command held the serial bus for over 25 seconds. Try again in a moment.</td></tr>
+<tr><td>A change is rejected</td><td>It is outside the temperature limits, or the cool setpoint is too close to heat. The message gives the allowed range.</td></tr>
+<tr><td>Schedules look out of date</td><td>Press Reload from panel; schedules are cached for 5 minutes.</td></tr>
+<tr><td>Forecast is out of date</td><td>The server cannot reach Open-Meteo. Check the container's internet access and DNS. Rules do nothing until the forecast returns.</td></tr>
+<tr><td>Outside temperature is empty</td><td>No outdoor sensor is attached to the panel. Weather rules fall back to the forecast, but <i>outside right now</i> conditions in time rules need the sensor.</td></tr>
+<tr><td>A room sensor shows "No reading" or "Last reading ... ago"</td><td>Home Assistant is not sending it. Check the blueprint automation ran (and that its sensor id is spelled the same), and that MQTT is connected. Readings older than 30 minutes are ignored.</td></tr>
+<tr><td>History chart says "Not enough readings"</td><td>The panel has to be read successfully for a few samples first, 5 minutes apart. If it stays empty, the panel is not answering.</td></tr>
+<tr><td>Cost shows a dash</td><td>Enter your prices and equipment power under Cost settings.</td></tr>
+<tr><td>A scene button is greyed out</td><td>The controller is read-only, or Away is on (hover it to see).</td></tr>
+<tr><td>Container shows unhealthy</td><td>The panel has not answered for several minutes. The page can still load.</td></tr>
+</table></div>
+</section>
+</main>
+</div>
+</body>
+</html>

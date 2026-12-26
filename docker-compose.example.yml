@@ -1,0 +1,38 @@
+# Copy to docker-compose.yml and fill in your own values. docker-compose.yml is git-ignored
+# because it holds passwords and keys.
+services:
+  hvac:
+    build: .
+    container_name: czii-controller
+    restart: unless-stopped
+    # Optional: run unprivileged. Needs the serial device's group; check with
+    # `ls -ln /dev/ttyUSB0` and use that numeric gid. /data must be writable by 99:100.
+    # user: "99:100"
+    # group_add: ["20"]
+    ports:
+      - "8095:8080"
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+    volumes:
+      - ./config:/config
+      - ./data:/data
+    environment:
+      CZ2_CONNECT: /dev/ttyUSB0      # or host:port for a serial-to-WiFi gateway
+      CZ2_ZONES: "Living Room,Bedrooms,Office,Guest"   # zone count (4) or names in panel order
+      CZ2_ID: "99"                   # unique device id on the RS-485 bus
+      READ_ONLY: "true"              # leave true until status looks right
+      POLL_SECONDS: "30"
+      TZ: America/Chicago            # your time zone
+      # WEATHER_LAT: "00.000"        # forecast location (city-level is plenty), or set it in the UI
+      # WEATHER_LON: "-00.000"
+      # CZ2_TIMEOUT: "90"            # seconds to wait for the panel before giving up a command
+      # ALLOW_RAW_WRITE: "false"
+      # PUSHOVER_TOKEN: ""           # phone alerts (both are needed)
+      # PUSHOVER_USER: ""
+      # API_TOKEN: ""                # Bearer token for the phone app / widgets / automations
+      # WEB_USER: ""                 # required (or API_TOKEN) once READ_ONLY=false
+      # WEB_PASS: ""
+      # ALLOW_NO_AUTH: "false"       # set true only to allow writes with no login
+      # MQTT_HOST: 192.168.1.10      # Home Assistant / Mosquitto
+      # MQTT_USER: ""
+      # MQTT_PASS: ""

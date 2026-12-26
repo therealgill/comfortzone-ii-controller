@@ -1,0 +1,47 @@
+blueprint:
+  name: ComfortZone II - tell the controller who is home
+  description: >
+    Sends a Home Assistant person's home/away state to the ComfortZone II
+    controller over MQTT, so Away mode can follow whether anyone is home.
+    Turn on "Turn on Away when everyone leaves" on the controller's System tab
+    (and keep its Auto switch on). Create one automation per person.
+    Needs Home Assistant 2024.10 or newer.
+  domain: automation
+  input:
+    person:
+      name: Person
+      selector:
+        entity:
+          domain: person
+    who:
+      name: Name shown in the controller
+      description: Leave empty to use the person's name in Home Assistant. Letters, digits, spaces, dots, dashes only.
+      default: ""
+      selector:
+        text:
+    topic_prefix:
+      name: MQTT topic prefix
+      description: The controller's MQTT prefix (czii unless you changed MQTT_PREFIX).
+      default: czii
+      selector:
+        text:
+variables:
+  person_entity: !input person
+  who_in: !input who
+  prefix: !input topic_prefix
+  who_name: "{{ who_in if who_in else state_attr(person_entity, 'friendly_name') }}"
+triggers:
+  - trigger: state
+    entity_id: !input person
+  - trigger: homeassistant
+    event: start
+conditions:
+  - condition: template
+    value_template: "{{ states(person_entity) not in ['unknown', 'unavailable'] }}"
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ prefix }}/presence/{{ who_name }}/set"
+      payload: "{{ 'home' if is_state(person_entity, 'home') else 'not_home' }}"
+mode: queued
+max: 5
