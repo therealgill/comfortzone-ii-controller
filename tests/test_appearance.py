@@ -48,3 +48,33 @@ def test_version_matches_the_changelog_and_is_served(env):
     cl = m.create_app(c).test_client()
     r = cl.get("/changelog.md")
     assert r.status_code == 200 and r.mimetype == "text/markdown" and "# Changelog" in r.get_data(as_text=True)
+
+
+def test_changelog_renderer_escapes_and_structures():
+    from app import changelogview as cv
+    md = ("# Changelog\n\nIntro with `code` and **bold**.\n\n---\n\n## [2.1] - 2026-01-02\n\n### Added\n"
+          "- First <script>alert(1)</script> item\n  - Nested `x < y`\n- **Second** [link](https://example.com) and [bad](javascript:alert(1))\n\n"
+          "## [2.0] - Unreleased\n\nPlain paragraph.\n")
+    intro, rest = cv._split_intro(md)
+    body, versions = cv.render_body(rest)
+    assert versions == [("2.1", "2026-01-02"), ("2.0", "Unreleased")]
+    assert "<script>" not in body and "&lt;script&gt;" in body                    # page text is escaped
+    assert "<code>x &lt; y</code>" in body and "<b>Second</b>" in body
+    assert 'href="https://example.com"' in body and "javascript:" not in body.replace("[bad](javascript:alert(1))", "")
+    assert body.count("<ul>") == 2 and body.count("</ul>") == 2 and body.count('<section class="card"') == 2
+    assert 'id="v2-1"' in body and 'class="vdate unrel"' in body
+    assert "<b>bold</b>" in cv.render_body(intro)[0]
+
+
+def test_changelog_page_has_the_apps_sidebar(env):
+    from test_app import make
+    c = make(env); cl = m.create_app(c).test_client()
+    r = cl.get("/changelog")
+    assert r.status_code == 200 and r.mimetype == "text/html"
+    page = r.get_data(as_text=True)
+    for tab in ("home", "weather", "sched", "history", "system"):
+        assert f'href="/#{tab}"' in page, tab                                   # sidebar links back into the app
+    assert f">v{m.APP_VERSION}<" in page and 'class="card"' in page and 'class="jump"' in page
+    assert "<button" not in page.split("<main>")[0].split('class="rail"')[1]    # links, not buttons
+    # the version link in the app opens it in the same tab
+    assert 'class="ver" href="/changelog"' in open(INDEX, encoding="utf-8").read()

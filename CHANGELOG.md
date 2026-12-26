@@ -15,6 +15,16 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.1] - 2026-12-26
+
+Small change: the changelog opens as a proper page.
+
+### Changed
+- **Clicking the version number opens the changelog as a styled page** (`/changelog`) that matches the app: the same header and left sidebar (each item links back to that tab), dark or light theme, and the version at the bottom of the sidebar. Each version is a card, with chips at the top to jump to one. The plain Markdown is still at `/changelog.md`.
+- Links such as `/#system` now open the matching tab in the app.
+
+---
+
 ## [3.0] - 2026-12-26
 
 Optional looks for the web page, plus the version number and this changelog.

@@ -24,6 +24,7 @@ from collections import deque
 import yaml
 from flask import Flask, Response, jsonify, request, send_from_directory
 
+from . import changelogview
 from . import exporters
 from . import features as fx
 from . import store
@@ -1885,6 +1886,19 @@ def create_app(ctl):
     def assets(name):
         return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), name,
                                    max_age=3600)
+
+    @app.get("/changelog")
+    def changelog_page():
+        base = os.path.dirname(__file__)
+        try:
+            with open(os.path.join(os.path.dirname(base), "CHANGELOG.md"), encoding="utf-8") as f:
+                md = f.read()
+            with open(os.path.join(base, "static", "index.html"), encoding="utf-8") as f:
+                index_html = f.read()
+        except OSError:
+            return jsonify({"error": "no changelog in this build"}), 404
+        return Response(changelogview.render_page(md, APP_VERSION, index_html), mimetype="text/html",
+                        headers={"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"})
 
     @app.get("/changelog.md")
     def changelog():

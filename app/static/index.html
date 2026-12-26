@@ -268,7 +268,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   <button data-t="sched" title="Schedules: the panel's weekly programs"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Schedules</button>
   <button data-t="history" title="History: temperature charts, run time and estimated cost"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>History</button>
   <button data-t="system" title="System: mode, fan, Away, who is home, clock, activity log and diagnostics"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>System</button>
-  <a class="ver" href="/changelog.md" target="_blank" rel="noopener" title="Version. Opens the list of changes."></a>
+  <a class="ver" href="/changelog" title="Version. Opens the list of changes."></a>
 </nav>
 
 <main>
@@ -451,7 +451,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   </div>
   </div>
 </section>
-  <a class="ver verfoot" href="/changelog.md" target="_blank" rel="noopener" title="Version. Opens the list of changes."></a>
+  <a class="ver verfoot" href="/changelog" title="Version. Opens the list of changes."></a>
 </main>
 
 <dialog id="scn_dlg"><form method="dialog" id="scn_form">
@@ -913,6 +913,9 @@ document.querySelectorAll("dialog").forEach(d => d.addEventListener("close", tip
   }); }
 
 // ---------- navigation ----------
+function showTab(name) { const b = document.querySelector(`#tabs button[data-t="${name}"]`); if (b) b.click(); }
+const tabFromHash = () => { const n = location.hash.slice(1); if (document.querySelector(`#tabs button[data-t="${n}"]`)) showTab(n); };
+window.addEventListener("hashchange", tabFromHash);
 $("#tabs").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "page");
@@ -1476,6 +1479,7 @@ async function tick() {
   try { snap = await api("/api/status"); render(); }
   catch (e) { const st = $("#status"); st.className = "status bad"; st.textContent = "Controller unreachable"; }
 }
+tabFromHash();
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => snap && drawWeather(), 150); });
 $("#filterbadge").onclick = e => { e.preventDefault(); document.querySelector('#tabs [data-t=system]').click(); setTimeout(() => $("#filter").scrollIntoView({block: "center"}), 50); };
 tick(); setInterval(tick, 5000);
