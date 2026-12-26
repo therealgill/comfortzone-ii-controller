@@ -349,6 +349,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | `CZ2_TIMEOUT` | `90` | Seconds to wait for the panel before giving up a command |
 | `READ_ONLY` | `true` | Block all writes |
 | `POLL_SECONDS` | `30` | Time between panel reads |
+| `APP_TITLE` | `Home comfort` | The name in the header, browser tab, help and changelog pages and the installed app (up to 40 characters) |
 | `WEB_USER`, `WEB_PASS`, `API_TOKEN` | | Logins; required once `READ_ONLY=false` |
 | `ALLOW_RAW_WRITE`, `ALLOW_NO_AUTH` | `false` | Safety overrides |
 | `WEATHER_LAT`, `WEATHER_LON` | | Forecast location |

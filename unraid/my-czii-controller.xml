@@ -37,6 +37,7 @@
   <Config Name="POLL_SECONDS" Target="POLL_SECONDS" Default="30" Mode="" Description="How often, in seconds, to read the panel. Lower is not better: the bus is shared with the wall thermostat." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
   <Config Name="TZ" Target="TZ" Default="America/Chicago" Mode="" Description="Time zone (used for the clock sync and time rules)." Type="Variable" Display="always" Required="true" Mask="false">America/Chicago</Config>
 
+  <Config Name="APP_TITLE" Target="APP_TITLE" Default="Home comfort" Mode="" Description="Name shown at the top of the web UI, in the browser tab, on the help and changelog pages and when the page is installed as an app. Up to 40 characters. More: /docs#settings" Type="Variable" Display="always" Required="false" Mask="false">Home comfort</Config>
   <Config Name="WEB_USER" Target="WEB_USER" Default="" Mode="" Description="Login name for the web UI (HTTP Basic). Needed, with the password, before READ_ONLY can be false. Use HTTPS if exposed beyond your LAN." Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="WEB_PASS" Target="WEB_PASS" Default="" Mode="" Description="Basic-auth password." Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="API_TOKEN" Target="API_TOKEN" Default="" Mode="" Description="Secret for phone widgets and automations, sent as Authorization: Bearer. Alternative to a web login for READ_ONLY=false." Type="Variable" Display="always" Required="false" Mask="true"></Config>

@@ -10,6 +10,7 @@ all the talking to the panel over a serial or TCP link to its RS-485 bus, with:
 """
 import datetime as dt
 import hmac
+import html
 import json
 import logging
 import os
@@ -194,6 +195,20 @@ def _read_version():
 
 
 APP_VERSION = _read_version()
+DEFAULT_TITLE = "Home comfort"
+
+
+def app_title():
+    """The name shown in the header, tab title, help page and install name. Set APP_TITLE to change
+    it. Control characters are dropped and it is cut to 40 characters, so a stray value cannot break a page."""
+    t = " ".join("".join(ch for ch in (os.environ.get("APP_TITLE") or "") if ch.isprintable()).split())[:40].strip()
+    return t or DEFAULT_TITLE
+
+
+def _titled(text, escape):
+    """Put the configured title in place of the default one in a page that ships with it."""
+    t = app_title()
+    return text if t == DEFAULT_TITLE else text.replace(DEFAULT_TITLE, escape(t))
 
 
 class WeatherService:
@@ -1883,8 +1898,18 @@ def create_app(ctl):
         stale = ctl.last_ok is None or time.time() - ctl.last_ok > max(300, ctl.poll_seconds * 6)
         return jsonify(ok=not stale, panel_ok=not stale, last_error=ctl.last_error), (503 if stale else 200)
 
+    def _page(name):
+        with open(os.path.join(os.path.dirname(__file__), "static", name), encoding="utf-8") as f:
+            body = _titled(f.read(), html.escape)
+        return Response(body, mimetype="text/html", headers={"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"})
+
     @app.get("/assets/<path:name>")
     def assets(name):
+        if name == "manifest.webmanifest":
+            with open(os.path.join(os.path.dirname(__file__), "static", name), encoding="utf-8") as f:
+                m = json.load(f)
+            m["name"] = app_title(); m["short_name"] = app_title()[:12].strip()
+            return Response(json.dumps(m), mimetype="application/manifest+json", headers={"Cache-Control": "no-cache"})
         return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), name,
                                    max_age=3600)
 
@@ -1898,7 +1923,7 @@ def create_app(ctl):
                 index_html = f.read()
         except OSError:
             return jsonify({"error": "no changelog in this build"}), 404
-        return Response(changelogview.render_page(md, APP_VERSION, index_html), mimetype="text/html",
+        return Response(_titled(changelogview.render_page(md, APP_VERSION, index_html), html.escape), mimetype="text/html",
                         headers={"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache"})
 
     @app.get("/changelog.md")
@@ -1912,12 +1937,12 @@ def create_app(ctl):
 
     @app.get("/")
     def index():
-        return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), "index.html")
+        return _page("index.html")
 
     @app.get("/docs")
     def docs():
         # The long-form help that the (?) buttons in the UI link to.
-        return send_from_directory(os.path.join(os.path.dirname(__file__), "static"), "docs.html")
+        return _page("docs.html")
 
     @app.get("/ha/dashboard.yaml")
     def ha_dashboard():

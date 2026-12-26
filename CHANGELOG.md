@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.6] - 2026-12-26
+
+### Added
+- **`APP_TITLE` container setting** (an Unraid template variable) changes the "Home comfort" name in the header, browser tab, help page, changelog page and installed-app name. Up to 40 characters, default unchanged.
+
+---
+
 ## [3.5] - 2026-12-26
 
 ### Changed

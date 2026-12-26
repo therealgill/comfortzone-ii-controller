@@ -667,6 +667,7 @@ td:first-child{white-space:nowrap}
 <tr><td>READ_ONLY</td><td><code>true</code> means nothing is ever written to the panel. Set <code>false</code> only after the readings match the wall thermostat.</td></tr>
 <tr><td>POLL_SECONDS</td><td>How often the panel is read (30 by default).</td></tr>
 <tr><td>TZ</td><td>Time zone, used for clock sync and time rules, for example <code>America/Chicago</code>.</td></tr>
+<tr><td>APP_TITLE</td><td>The name shown at the top of the page, in the browser tab, on this help page and the changelog page, and when the page is installed as an app. Default <i>Home comfort</i>, up to 40 characters. Change it in the container's settings and restart. The Android app's name is set when it is built and is not affected.</td></tr>
 <tr><td>WEB_USER, WEB_PASS</td><td>Login for the web page (HTTP Basic). Use a long password, and HTTPS if the app is reachable beyond your home network.</td></tr>
 <tr><td>API_TOKEN</td><td>A secret for phones and widgets, sent as <code>Authorization: Bearer ...</code>.</td></tr>
 <tr><td>ALLOW_NO_AUTH</td><td>Lets the container start with writes enabled but no login. Only for a fully trusted network.</td></tr>

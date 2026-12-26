@@ -101,3 +101,21 @@ def test_history_readout_includes_the_outside_temperature():
     assert "d.outside" in block and "outside ${" in block, "the readout must report the outdoor temperature"
     assert "<code>Fri 12:32 PM: 68&deg;, heat 68&deg;, cool 72&deg;, outside 44&deg;</code>" in open(
         os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()
+
+
+def test_app_title_is_configurable_and_escaped(env, monkeypatch):
+    import json
+    c = make(env, read_only=True); c.poll_once()
+    cl = m.create_app(c).test_client()
+    assert b"<h1><i id=\"apmark\" aria-hidden=\"true\"></i>Home comfort</h1>" in cl.get("/").data
+    monkeypatch.setenv("APP_TITLE", "Casa <b>Gill</b> & Co")
+    for path in ("/", "/docs", "/changelog"):
+        body = cl.get(path).data.decode()
+        assert "Casa &lt;b&gt;Gill&lt;/b&gt; &amp; Co" in body and "<b>Gill</b>" not in body, path
+        assert "Home comfort" not in body, path
+    man = json.loads(cl.get("/assets/manifest.webmanifest").data)
+    assert man["name"] == "Casa <b>Gill</b> & Co" and len(man["short_name"]) <= 12
+    monkeypatch.setenv("APP_TITLE", "x" * 80 + "\n\t")
+    assert m.app_title() == "x" * 40
+    monkeypatch.setenv("APP_TITLE", "   ")
+    assert m.app_title() == "Home comfort"
