@@ -564,3 +564,132 @@ def test_filter_reminder_defaults_to_the_panels_800_hours_and_shows_in_the_snaps
     assert c.health.snapshot()["filter"]["limit"] == 800
     c.history.counter_set("filter_fan_s", 801 * 3600); c.health.check(c.status, time.time())
     assert any(i["kind"] == "filter" for i in c.snapshot()["health"]["issues"])   # what the header badge reads
+
+
+# ---- outdoor temperature: use the forecast location when the panel has no sensor ---------------
+def _wx(temp, observed=None, age=0):
+    ws = m.WeatherService(30.0, -91.0, fetcher=lambda: [(int(time.time()) // 3600 * 3600, temp)])
+    ws.refresh_if_due(force=True)
+    if observed is not None:
+        ws.observed = (int(time.time()) - age, observed)
+    return ws
+
+
+def test_no_outdoor_sensor_uses_the_forecast_location(env):
+    c = make(env); c.weather = _wx(41.4, observed=43.2)
+    st = {"outside_temp": -1}; c._fill_outdoor(st)
+    assert st["outside_temp"] == 43 and st["outside_source"] == "weather" and st["outside_panel"] == -1
+    # a real sensor reading wins
+    st = {"outside_temp": 58}; c._fill_outdoor(st)
+    assert st["outside_temp"] == 58 and st["outside_source"] == "panel"
+    # no sensor and no usable forecast: unknown, never -1
+    c.weather = None; st = {"outside_temp": -1}; c._fill_outdoor(st)
+    assert st["outside_temp"] is None and st["outside_source"] == "none"
+    # a stale forecast is not used either
+    c.weather = _wx(41.4); c.weather.updated -= 7 * 3600; st = {"outside_temp": -1}; c._fill_outdoor(st)
+    assert st["outside_temp"] is None
+
+
+def test_observed_reading_beats_the_hourly_grid_unless_old(env):
+    ws = _wx(40.0, observed=45.0); assert ws.current() == 45.0
+    ws = _wx(40.0, observed=45.0, age=4 * 3600); assert ws.current() == 40.0
+
+
+def test_outdoor_source_can_be_forced(env):
+    c = make(env, cfg={"outdoor": {"source": "weather"}}); c.weather = _wx(50.0)
+    st = {"outside_temp": 70}; c._fill_outdoor(st); assert st["outside_temp"] == 50 and st["outside_source"] == "weather"
+    c = make(env, cfg={"outdoor": {"source": "panel"}}); c.weather = _wx(50.0)
+    st = {"outside_temp": -1}; c._fill_outdoor(st); assert st["outside_temp"] == -1 and st["outside_source"] == "panel"
+
+
+def test_poll_uses_the_fallback_everywhere(env, monkeypatch):
+    c = make(env); c.weather = _wx(44.0, observed=44.0)
+    monkeypatch.setattr(c.panel, "status", lambda: {"outside_temp": -1, "system_mode": "Auto", "zones": [
+        {"temperature": 70, "heat_setpoint": 68, "cool_setpoint": 74, "damper_position": 10}], "compressor": 0, "fan": 0})
+    assert c.poll_once()
+    assert c.status["outside_temp"] == 44 and c.snapshot()["status"]["outside_source"] == "weather"
+    assert c.widget()["outside"] == 44 if hasattr(c, "widget") else True
+    assert c.history.series(1, time.time() - 600)["outside"][-1][1] == 44          # charted too
+
+
+# ---- history export -----------------------------------------------------------------------------
+def _seed_history(c):
+    now = int(time.time())
+    for i in range(6, 0, -1):
+        t = now - i * 300
+        st = {"zones": [{"temperature": 70 + k + i / 10, "heat_setpoint": 68, "cool_setpoint": 74, "damper_position": 40}
+                        for k in range(4)], "outside_temp": 50, "system_mode": "Cool", "compressor": 1, "fan": 1}
+        c.history.sample(t, st, [("office", 71.5, 44)])
+    c.set_zone  # keep linter quiet
+    return now
+
+
+def test_export_is_full_resolution_and_complete(env):
+    c = make(env, cfg={"room_sensors": [{"id": "office", "name": "Office", "zone": 4}]}); c.poll_once()
+    c.sensors.update("office", temp=71.5, humidity=44)
+    _seed_history(c)
+    ex = c.export_history(1, 4)
+    pts = [p for p in ex["points"] if p["zone"] == 4]
+    assert len(pts) >= 6 and ex["meta"]["zones"][0]["n"] == 4 and ex["meta"]["samples"] == len(ex["points"])
+    assert pts[0]["room_sensors"]["office"] == {"temp": 71.5, "humidity": 44} and pts[0]["outdoor"] == 50
+    assert pts[0]["time"][:2] == "20" and "T" in pts[0]["time"] and ex["equipment_runs"]
+    allz = c.export_history(1, "all")
+    assert {p["zone"] for p in allz["points"]} == {1, 2, 3, 4}
+
+
+def test_export_endpoints(env):
+    import base64, csv, io
+    c = make(env); c.poll_once(); _seed_history(c)
+    cl = m.create_app(c).test_client()
+    r = cl.get("/api/history/export?format=csv&zone=1&hours=1")
+    assert r.status_code == 200 and r.mimetype == "text/csv" and "attachment" in r.headers["Content-Disposition"]
+    text = r.get_data(as_text=True); assert text.startswith("\ufeff")
+    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+    assert rows[0][:5] == ["time", "epoch", "zone", "zone_name", "temperature"] and len(rows) >= 7
+    j = cl.get("/api/history/export?format=json&zone=all&hours=1").get_json()
+    assert j["meta"]["samples"] == len(j["points"]) and {p["zone"] for p in j["points"]} == {1, 2, 3, 4}
+    rt = cl.get("/api/history/export?dataset=runtime&format=csv&days=3")
+    assert rt.get_data(as_text=True).splitlines()[0].lstrip("\ufeff").startswith("day,cooling_hours")
+    for bad in ("format=xml", "hours=abc", "zone=9"):
+        assert cl.get("/api/history/export?" + bad).status_code == 400
+
+
+def test_csv_cells_cannot_become_formulas():
+    from app import exporters
+    assert exporters.cell("=SUM(A1)") == "'=SUM(A1)" and exporters.cell("Den") == "Den" and exporters.cell(None) == ""
+    assert exporters.cell(-3.5) == -3.5
+
+
+def test_xlsx_and_pdf_exports(env):
+    import io, datetime
+    from openpyxl import load_workbook
+    c = make(env, cfg={"room_sensors": [{"id": "office", "name": "Office", "zone": 4}]}); c.poll_once()
+    c.sensors.update("office", temp=71.5, humidity=44); _seed_history(c)
+    cl = m.create_app(c).test_client()
+    r = cl.get("/api/history/export?format=xlsx&zone=all&hours=2")
+    assert r.status_code == 200 and r.mimetype.endswith("spreadsheetml.sheet") and r.data[:2] == b"PK"
+    wb = load_workbook(io.BytesIO(r.data))
+    assert wb.sheetnames[0] == "Summary" and len(wb.sheetnames) >= 6 and "Run time" in wb.sheetnames
+    sh = wb[wb.sheetnames[1]]
+    assert sh["A1"].value == "Time" and isinstance(sh["A2"].value, datetime.datetime) and isinstance(sh["B2"].value, float)
+    assert sh.freeze_panes == "B2" and len(sh._charts) == 1
+    one = load_workbook(io.BytesIO(cl.get("/api/history/export?format=xlsx&zone=4&hours=2").data))
+    assert len(one.sheetnames) == 3 and one[one.sheetnames[1]]["J1"].value == "Office temp"
+    p = cl.get("/api/history/export?format=pdf&zone=all&hours=2")
+    assert p.status_code == 200 and p.mimetype == "application/pdf" and p.data[:5] == b"%PDF-" and len(p.data) > 4000
+    assert cl.get("/api/history/export?format=pdf&zone=2&hours=2").data[:5] == b"%PDF-"
+    assert cl.get("/api/history/export?dataset=runtime&format=xlsx&days=3").data[:2] == b"PK"
+    assert cl.get("/api/history/export?dataset=runtime&format=pdf&days=3").data[:5] == b"%PDF-"
+    assert cl.get("/api/history/export?format=pdf&hours=0.01").status_code == 200       # empty period still renders
+
+
+def test_xlsx_text_cannot_become_a_formula(env):
+    import io
+    from openpyxl import load_workbook
+    from app import exporters
+    ex = {"meta": {"exported_at": "2026-01-01T00:00:00-06:00", "hours": 1, "zones": [{"n": 1, "name": "=HYPERLINK(1)"}], "room_sensors": {}},
+          "points": [{"epoch": 1, "zone": 1, "temperature": 70.0, "heat_setpoint": 68, "cool_setpoint": 74, "vents_percent": 5, "outdoor": 40,
+                      "system_mode": "=1+1", "equipment": None, "indoor_humidity_percent": 40, "room_sensors": {}}]}
+    wb = load_workbook(io.BytesIO(exporters.history_xlsx(ex)))
+    assert wb["Summary"]["A8"].value == "'=HYPERLINK(1)" and wb[wb.sheetnames[1]]["G2"].value == "'=1+1"
+    assert wb[wb.sheetnames[1]]["G2"].data_type == "s"

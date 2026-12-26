@@ -524,7 +524,7 @@ CONTROL_HELP = {
     "h_zone": "h_zone", "h_out": "h_out", "h_days": "h_days", "e_open": "e_open", "e_price": "e_price", "e_peak_s": "e_peak_s",
     "e_peak_e": "e_peak_e", "e_peak_p": "e_peak_p", "e_kw_cool": "e_kw_cool", "e_kw_heat": "e_kw_heat", "e_kw_fan": "e_kw_fan",
     "e_aux_fuel": "e_aux_fuel", "e_kw_aux": "e_kw_aux", "e_therms": "e_therms", "e_price_therm": "e_price_therm", "e_save": "e_save",
-    "f_reset": "f_reset",
+    "f_reset": "f_reset", "h_export": "h_export",
     "r_dest": "r_dest", "r_table": "r_table", "r_row": "r_row", "r_read": "r_read", "r_all": "r_all", "r_data": "r_data", "r_do": "r_do",
 }
 

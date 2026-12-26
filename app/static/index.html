@@ -301,6 +301,13 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
       <span class="pw"><button class="pill" data-hr="168" aria-pressed="false">7 days</button></span><button type="button" class="help" data-help="h_range" aria-label="More info" aria-expanded="false">?</button>
       <label class="f"><span>Zone<button type="button" class="help" data-help="h_zone" aria-label="More info" aria-expanded="false">?</button></span><select id="h_zone"></select></label>
       <label class="row" style="align-self:flex-end;min-height:44px"><input type="checkbox" class="switch" id="h_out"> Show outdoor<button type="button" class="help" data-help="h_out" aria-label="More info" aria-expanded="false">?</button></label>
+      <label class="f"><span>Export<button type="button" class="help" data-help="h_export" aria-label="More info" aria-expanded="false">?</button></span>
+        <select id="h_export"><option value="">Choose a format…</option>
+          <optgroup label="This zone, as data"><option value="json">JSON (every detail)</option><option value="csv">CSV (opens in Excel)</option><option value="xlsx">Excel workbook (.xlsx)</option><option value="pdf">PDF report</option></optgroup>
+          <optgroup label="All zones, as data"><option value="json-all">JSON, all zones</option><option value="csv-all">CSV, all zones</option><option value="xlsx-all">Excel workbook, all zones</option><option value="pdf-all">PDF report, all zones</option></optgroup>
+          <optgroup label="The chart"><option value="png">PNG image</option><option value="svg">SVG image</option><option value="html">HTML report</option></optgroup>
+          <optgroup label="Run time table"><option value="rt-csv">Run time, CSV</option><option value="rt-json">Run time, JSON</option><option value="rt-xlsx">Run time, Excel</option></optgroup>
+        </select></label>
     </div>
     <div class="chartwrap" id="hchart"></div>
     <p class="mut pad" id="hread" aria-live="off">Move over the chart for exact values.</p>
@@ -580,6 +587,7 @@ const HELP = {
   hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Samples are kept for 90 days by default.", "history"],
   h_range: ["How far back the chart goes: 6 hours, 24 hours or 7 days.", "history"],
   h_zone: ["Which zone to chart. Room sensors linked to the zone are drawn with it.", "history"],
+  h_export: ["Download what the chart shows. JSON and CSV are the full saved readings (every 5 minutes, not just the drawn points) for this zone or all zones. Excel is a workbook (a sheet and chart per zone, plus run time) and PDF is a printable report. PNG and SVG are pictures of the chart, and HTML is a one-file report with the chart and a data table. The run time table has its own CSV and JSON.", "history-export"],
   h_out: ["Adds the outdoor temperature as a faint dashed line. It can stretch the scale, so it is off by default.", "history"],
   h_chart: ["Reading the chart: the solid line is the room temperature, the shaded band is the heat-to-cool range the zone is aiming for, and the bars along the bottom show equipment running.", "history"],
   runtime: ["Hours each kind of equipment ran per day, as reported by the panel, and an estimated cost if you have entered your rates. These are estimates, not a meter reading.", "runtime"],
@@ -734,7 +742,7 @@ function render() {
     const doing = s.compressor ? (s.reverse ? "Defrosting the outdoor unit" : "Compressor running") : (s.aux_heat ? "Backup heat running" : "Equipment idle");
     const low = wx.low_24h != null ? `, low of ${Math.round(wx.low_24h)}° in the next day` : "";
     $("#sysline").innerHTML = `<div class="big">${esc(s.system_mode)} mode. ${esc(doing)}.</div>
-      <div class="mut">${esc(s.outside_temp)}° outside${esc(low)}. Indoor humidity ${esc(s.zone1_humidity)}%. Fan ${esc(s.fan_mode.toLowerCase())}${s.fan ? ", running" : ""}.${s.all_mode ? " Zone 1 settings are applied to every zone." : ""}</div>`;
+      <div class="mut">${s.outside_temp == null ? "Outdoor temperature unavailable" : `${esc(s.outside_temp)}° outside${s.outside_source === "weather" ? " (forecast location)" : ""}`}${esc(low)}. Indoor humidity ${esc(s.zone1_humidity)}%. Fan ${esc(s.fan_mode.toLowerCase())}${s.fan ? ", running" : ""}.${s.all_mode ? " Zone 1 settings are applied to every zone." : ""}</div>`;
     $("#clock").textContent = "Panel clock: " + s.system_time;
     if (!document.activeElement.closest("#system")) {
       const m = {"Heat":"heat","Cool":"cool","Auto":"auto","E Heat":"eheat","Off":"off"}[s.system_mode];
@@ -1082,6 +1090,90 @@ function drawHistory() {
     $("#hread").innerHTML = `${esc(fmt(best[0]))}: ${best[1]}°` + (best[2] != null ? `, heat ${best[2]}°, cool ${best[3]}°` : "") + (rr.length ? ", " + rr.join(", ") : ""); };
   svg.onpointermove = move; svg.onpointerdown = move;
 }
+// ---------- export ----------
+const saveBlob = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); };
+const slugOf = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "export";
+async function fetchText(url) {
+  const r = await fetch(url);
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+  return r.text();
+}
+async function fetchBlob(url) {
+  const r = await fetch(url);
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+  return r.blob();
+}
+// A stand-alone copy of the chart with a title and legend: every colour and font is written into the
+// markup, because the page's stylesheet will not be there when the file is opened elsewhere.
+function chartSvg(title) {
+  const src = $("#hchart svg"); if (!src) throw new Error("There is no chart to export yet.");
+  const copy = src.cloneNode(true), from = src.querySelectorAll("*"), to = copy.querySelectorAll("*");
+  const props = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "opacity", "font-size", "font-weight", "text-anchor", "paint-order"];
+  from.forEach((el, i) => { const cs = getComputedStyle(el);
+    to[i].setAttribute("style", props.map(p => `${p}:${cs.getPropertyValue(p)}`).join(";") + ";font-family:Arial,Helvetica,sans-serif"); to[i].removeAttribute("class"); });
+  copy.querySelectorAll("line[id=hcur]").forEach(e => e.remove());
+  const vb = src.viewBox.baseVal, W = vb.width, H = vb.height, top = 34, bottom = 30;
+  const bg = getComputedStyle($(".sheetbg")).backgroundColor, ink = getComputedStyle(document.body).color;
+  const sw = (x, c, t) => `<rect x="${x}" y="${H + top + 8}" width="14" height="6" rx="2" fill="${c}"/><text x="${x + 20}" y="${H + top + 15}" font-size="12" fill="${ink}" font-family="Arial,Helvetica,sans-serif">${t}</text>`;
+  const cs = n => getComputedStyle(document.body).getPropertyValue(n) || "#888";
+  copy.removeAttribute("class"); copy.setAttribute("x", 0); copy.setAttribute("y", top); copy.setAttribute("width", W); copy.setAttribute("height", H);
+  const inner = new XMLSerializer().serializeToString(copy);
+  const w = Math.round(W), h = Math.round(H + top + bottom);
+  return {w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${bg}"/>
+<text x="12" y="22" font-size="15" font-weight="700" fill="${ink}" font-family="Arial,Helvetica,sans-serif">${esc(title)}</text>${inner}
+${sw(12, cs("--cool").trim() || "#38b6d8", "cooling")}${sw(92, cs("--flame").trim() || "#f2a413", "heating")}${sw(172, cs("--alert").trim() || "#ff8a7a", "backup heat")}
+<text x="${w - 12}" y="${H + top + 15}" text-anchor="end" font-size="11" fill="${ink}" opacity=".7" font-family="Arial,Helvetica,sans-serif">Solid: room temperature. Band: heat to cool setpoints.</text></svg>`};
+}
+async function svgToPng({w, h, svg}) {
+  const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml;charset=utf-8"}));
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("The browser could not draw the chart as an image.")); img.src = url; });
+  const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2; c.getContext("2d").drawImage(img, 0, 0, w * 2, h * 2); URL.revokeObjectURL(url);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("Could not make the PNG.")), "image/png"));
+}
+function htmlReport(ex, chart, title) {
+  const f = (v, d = 1) => v == null ? "" : (typeof v === "number" ? +v.toFixed(d) : v);
+  const t = ex.points.map(p => p.temperature).filter(v => v != null);
+  const stat = t.length ? `Lowest ${Math.min(...t).toFixed(1)}°, highest ${Math.max(...t).toFixed(1)}°, average ${(t.reduce((a, b) => a + b, 0) / t.length).toFixed(1)}°` : "No readings in this period";
+  const names = Object.values(ex.meta.room_sensors), sens = Object.keys(ex.meta.room_sensors);
+  const head = ["Time", "Zone", "Temp", "Heat", "Cool", "Vents %", "Outdoor", "Mode", "Equipment", "Humidity %", ...names.map(n => esc(n))];
+  const rows = ex.points.map(p => `<tr><td>${esc(p.time.replace("T", " ").slice(0, 16))}</td><td>${esc(p.zone_name)}</td><td>${f(p.temperature)}</td><td>${f(p.heat_setpoint)}</td><td>${f(p.cool_setpoint)}</td><td>${f(p.vents_percent)}</td><td>${f(p.outdoor)}</td><td>${esc(p.system_mode || "")}</td><td>${esc(p.equipment || "")}</td><td>${f(p.indoor_humidity_percent)}</td>${sens.map(k => `<td>${f((p.room_sensors[k] || {}).temp)}</td>`).join("")}</tr>`).join("");
+  const json = JSON.stringify(ex).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<style>body{font:15px/1.5 system-ui,Arial,sans-serif;margin:24px auto;max-width:1100px;padding:0 16px;color:#10252e}h1{font-size:22px;margin:0 0 4px}p.m{color:#506570;margin:2px 0}svg{max-width:100%;height:auto;border:1px solid #d5dde1;border-radius:8px;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e3e8ea;padding:4px 8px;text-align:right}th:nth-child(-n+2),td:nth-child(-n+2),td:nth-child(8),td:nth-child(9){text-align:left}th{position:sticky;top:0;background:#f3f6f7}
+@media print{details{display:none}svg{border:0}}</style></head><body>
+<h1>${esc(title)}</h1><p class="m">Exported ${esc(ex.meta.exported_at.replace("T", " ").slice(0, 16))} from the ComfortZone II controller. Temperatures in degrees Fahrenheit.</p><p class="m">${esc(stat)}.</p>
+${chart.svg}
+<details><summary>All ${ex.points.length} readings (${esc(ex.meta.zones.map(z => z.name).join(", "))})</summary><div style="max-height:520px;overflow:auto"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></details>
+<p class="m">Outdoor is the panel's sensor when one is connected, otherwise the temperature at the forecast location.</p>
+<script type="application/json" id="data">${json}<` + `/script></body></html>`;
+}
+$("#h_export").onchange = async e => {
+  const kind = e.target.value; e.target.value = ""; if (!kind) return;
+  const zn = +($("#h_zone").value || 1), zl = slugOf(zname(zn)), hrs = hist.hours, days = $("#h_days").value;
+  const nw = new Date(), p2 = v => String(v).padStart(2, "0"), stamp = `${nw.getFullYear()}${p2(nw.getMonth() + 1)}${p2(nw.getDate())}-${p2(nw.getHours())}${p2(nw.getMinutes())}`;
+  const base = `comfortzone-${zl}-${hrs}h-${stamp}`, title = `${zname(zn)}: last ${hrs >= 48 ? Math.round(hrs / 24) + " days" : hrs + " hours"}`;
+  toast("Preparing the export…", false, true);
+  try {
+    let name;
+    const bin = {xlsx: 1, pdf: 1}, fm = kind.replace(/-all$/, "");
+    if (bin[fm] || kind === "rt-xlsx") {
+      const all = kind.endsWith("-all"), rt = kind === "rt-xlsx", f = rt ? "xlsx" : fm;
+      name = rt ? `comfortzone-runtime-${days}d-${stamp}.xlsx` : `comfortzone-${all ? "all-zones" : zl}-${hrs}h-${stamp}.${f}`;
+      saveBlob(await fetchBlob(rt ? `/api/history/export?dataset=runtime&format=xlsx&days=${days}` : `/api/history/export?format=${f}&zone=${all ? "all" : zn}&hours=${hrs}`), name);
+    }
+    else if (kind === "json" || kind === "csv") { name = base + "." + kind; saveBlob(new Blob([await fetchText(`/api/history/export?format=${kind}&zone=${zn}&hours=${hrs}`)], {type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
+    else if (kind.endsWith("-all")) { const f = kind.slice(0, 3) === "csv" ? "csv" : "json"; name = `comfortzone-all-zones-${hrs}h-${stamp}.${f}`; saveBlob(new Blob([await fetchText(`/api/history/export?format=${f}&zone=all&hours=${hrs}`)], {type: f === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
+    else if (kind.startsWith("rt-")) { const f = kind.slice(3); name = `comfortzone-runtime-${days}d-${stamp}.${f}`; saveBlob(new Blob([await fetchText(`/api/history/export?dataset=runtime&format=${f}&days=${days}`)], {type: f === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
+    else {
+      const chart = chartSvg(title);
+      if (kind === "svg") { name = base + ".svg"; saveBlob(new Blob([chart.svg], {type: "image/svg+xml"}), name); }
+      else if (kind === "png") { name = base + ".png"; saveBlob(await svgToPng(chart), name); }
+      else { name = base + ".html"; const ex = JSON.parse(await fetchText(`/api/history/export?format=json&zone=${zn}&hours=${hrs}`)); saveBlob(new Blob([htmlReport(ex, chart, title)], {type: "text/html;charset=utf-8"}), name); }
+    }
+    toast("Saved " + name);
+  } catch (er) { toast(er.message, true); }
+};
 function drawRuntime() {
   const r = rdata, box = $("#hruntime"); if (!r) return;
   const f = h => h >= 0.05 ? h.toFixed(1) + " h" : "–", c = (v, p) => r.configured ? "$" + v.toFixed(2) + (p ? "*" : "") : "–";

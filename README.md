@@ -90,7 +90,7 @@ Copy the new files over, rebuild the image, and recreate the container with the 
 
 ![Home tab](docs/screenshots/home.png)
 
-- **Right now** summarises the system: mode, equipment, outdoor temperature, indoor humidity, fan.
+- **Right now** summarises the system: mode, equipment, outdoor temperature, indoor humidity, fan. With no outdoor sensor on the panel it shows the temperature at your forecast location, labelled "(forecast location)".
 - Each **zone card** shows the current temperature on a ribbon with the heat-to-cool band. A card is lightly tinted **blue while that zone is being cooled** and **orange while it is being heated**. The tint needs the equipment running *and* that zone's vents open (vents often sit open while the system is idle), and the note under the card also says "Cooling now" or "Heating now".
 - **Heat to / Cool to** steppers change a setpoint by one degree per tap. Several taps are sent together after about 0.7 seconds. The number holds at what you asked for even while the panel takes several seconds to confirm.
 - **The gap rule:** Cool must stay at least 3° above Heat (`min_gap`). If a tap would break that, the other value follows. With Cool 70 and Heat 67, lowering Cool to 68 also lowers Heat to 65. With Cool 75 and Heat 70, lowering Cool to 74 changes nothing else. If the other value would leave its allowed range, the tap is refused with a message.
@@ -124,6 +124,7 @@ The panel's own weekly programs for each zone (four periods a day). Tap a period
 ![History tab](docs/screenshots/history.png)
 
 - Choose 6 hours, 24 hours or 7 days, and a zone. The white line is the room temperature, the shaded band is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running (blue cooling, orange heating, red backup heat). Hover the chart for exact values. Room sensors linked to the zone appear as dashed lines.
+- **Export** (above the chart) downloads the data: JSON, CSV and Excel workbooks (full-resolution readings for this zone or all zones), a printable PDF report, PNG and SVG pictures of the chart, a self-contained HTML report, and the run-time table as CSV or JSON.
 - **Run time and cost** lists each day's hours of cooling, heating, backup heat and blower. Cost is an **estimate** from the hours and the settings below. It is not a meter reading.
 
 ![Cost settings](docs/screenshots/cost-settings.png)
@@ -230,7 +231,7 @@ Set `MQTT_HOST` (and `MQTT_USER` / `MQTT_PASS`) and point Home Assistant's MQTT 
 | Climate, one per zone | Temperature, heat and cool setpoints (read/write), action (heating, cooling, idle) and presets (temporary, hold, out; none follows the schedule) |
 | System mode, Scene | Selects (Scene appears once you have defined scenes) |
 | Away mode, Autonomous control | Switches |
-| Outdoor temperature, Indoor humidity, Equipment | Sensors (outdoor stays empty with no sensor) |
+| Outdoor temperature, Indoor humidity, Equipment | Sensors (outdoor uses the forecast location's temperature when the panel has no sensor) |
 | *Zone* vents | Damper position per zone |
 | Compressor, Backup heat, Reversing valve, Blower fan | Binary sensors |
 | Panel reachable, Needs attention | Connectivity and problem sensors |
@@ -261,6 +262,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | `POST /api/scenes`, `/api/scene/apply` | Save scenes, apply one |
 | `POST /api/sensor` | `{id, temp, humidity, occupied}` room-sensor reading |
 | `GET /api/history`, `/api/runtime` | Chart and run-time data |
+| `GET /api/history/export` | Download: `?format=json\|csv\|xlsx\|pdf&zone=<n>\|all&hours=<n>`, or `&dataset=runtime&days=<n>` |
 | `POST /api/energy`, `/api/filter/reset` | Cost settings, filter counter |
 | `POST /api/weather/rules`, `/location`, `/refresh` | Weather rules, location, forecast refresh |
 | `POST /api/presence`, `/api/presence/auto` | Who is home, automatic Away |
@@ -300,7 +302,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | "Panel not answering" / unhealthy container | `docker logs czii-controller`. Check the wiring and that `/dev/ttyUSB0` is mapped (`docker inspect`). Swap A+/B− if you see nothing, and see the note on slow replies below. |
 | Polls fail with "No reply received" or timeouts | The tables on device 9 (outdoor, dampers, equipment) answer only about one request in four on some buses. The image patches `cz2` to retry quickly and many times (see the `Dockerfile`); a full read takes 20-30 seconds. Raise `CZ2_TIMEOUT` if needed. |
 | A change snaps back, then returns | Reads take 10-20 seconds, so a screen can briefly show older data. The app overlays your recent changes until the panel confirms them. If a change never takes effect, check the activity log for a refusal. |
-| Outdoor temperature reads -1° | No outdoor sensor is connected to the panel. Weather rules that use the forecast still work. |
+| Outdoor temperature says "(forecast location)" | No outdoor sensor is wired to the panel (it reports -1), so the temperature at your forecast location is used. Set `outdoor.source` to change this. |
 | Cost shows a dash | Enter prices and equipment power under History > Cost settings. |
 | A room sensor shows stale | Home Assistant is not sending it; check the blueprint automation and the id spelling. Readings over 30 minutes old are ignored. |
 | Container will not start with `READ_ONLY=false` | Set `WEB_USER` + `WEB_PASS` or `API_TOKEN`. |

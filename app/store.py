@@ -182,6 +182,45 @@ class History:
                 "rooms": {k: [list(r) for r in self._thin(v, limit)] for k, v in rooms.items()},
                 "runs": runs}
 
+    def export_points(self, zones, since, until=None, sensors=()):
+        """Every saved sample (no thinning) for the given zones, one row per zone per sample, with the
+        system-wide values taken at the same moment and the readings of the given room sensors.
+        Returns (rows, runs) where rows are dicts."""
+        until = int(until or time.time())
+        since = int(since)
+        zones = [int(z) for z in zones]
+        marks = ",".join("?" * len(zones))
+        with self.lock:
+            z = self.db.execute(
+                f"SELECT z.ts,z.zone,z.temp,z.heat,z.cool,z.damper,s.outside,s.mode,s.kind,s.hum FROM zone z "
+                f"LEFT JOIN sysm s ON s.ts=z.ts WHERE z.zone IN ({marks}) AND z.ts BETWEEN ? AND ? ORDER BY z.ts,z.zone",
+                (*zones, since, until)).fetchall()
+            rooms = {sid: {r[0]: (r[1], r[2]) for r in self.db.execute(
+                "SELECT ts,temp,hum FROM room WHERE sensor=? AND ts BETWEEN ? AND ?", (sid, since, until))}
+                for sid in sensors}
+            sysm = self.db.execute("SELECT ts,kind FROM sysm WHERE ts BETWEEN ? AND ? ORDER BY ts", (since, until)).fetchall()
+        rows = []
+        for ts, zone, temp, heat, cool, damper, outside, mode, kind, hum in z:
+            row = {"ts": ts, "zone": zone, "temp": temp, "heat": heat, "cool": cool, "vents": damper,
+                   "outdoor": outside, "mode": mode, "equipment": kind, "humidity": hum, "rooms": {}}
+            for sid, m in rooms.items():
+                if ts in m:
+                    row["rooms"][sid] = {"temp": m[ts][0], "humidity": m[ts][1]}
+            rows.append(row)
+        runs, cur = [], None
+        for ts, kind in sysm:
+            if cur and (kind != cur[2] or ts - cur[1] > 900):
+                runs.append(cur)
+                cur = None
+            if kind:
+                if cur is None:
+                    cur = [ts, ts, kind]
+                else:
+                    cur[1] = ts
+        if cur:
+            runs.append(cur)
+        return rows, runs
+
     def runtime_rows(self, since, until=None):
         with self.lock:
             return self.db.execute("SELECT hour,key,seconds FROM runtime WHERE hour BETWEEN ? AND ? ORDER BY hour",

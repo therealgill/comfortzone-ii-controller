@@ -66,6 +66,10 @@ presence:
 notifications:             # Pushover alerts (set PUSHOVER_TOKEN and PUSHOVER_USER)
   events: [weather, panel, presence, away, autonomy, hold, health]   # remove any you don't want
 
+outdoor:                   # where "outside temperature" comes from
+  source: auto             # auto = the panel's sensor, or the forecast location's current temperature if none is wired
+                           # panel = only the panel's sensor; weather = always the forecast location
+
 history:                   # charts and run time (SQLite in /data/history.db)
   days: 90                 # how long to keep samples
   sample_seconds: 300

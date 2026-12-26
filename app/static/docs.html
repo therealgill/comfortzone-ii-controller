@@ -71,6 +71,8 @@ td:first-child{white-space:nowrap}
   <b>History tab</b>
   <a href="#history">Temperature history</a>
   <a href="#runtime">Run time and cost</a>
+  <a href="#history-export">Exporting data</a>
+  <a href="#outdoor-source">Outdoor temperature source</a>
   <b>System tab</b>
   <a href="#system">Heating and cooling</a>
   <a href="#away">Away</a>
@@ -144,7 +146,7 @@ td:first-child{white-space:nowrap}
 <ul>
 <li><b>Mode</b>: Heat, Cool, Auto, Emergency heat or Off. This is system-wide, not per zone.</li>
 <li><b>Equipment</b>: <i>Compressor running</i>, <i>Defrosting the outdoor unit</i> (the heat pump is in reverse for a few minutes), <i>Backup heat running</i> or <i>Equipment idle</i>.</li>
-<li><b>Outside temperature</b>: from the panel's outdoor sensor. If no sensor is attached it reads as empty. The Weather tab shows the forecast's current temperature separately.</li>
+<li><b>Outside temperature</b>: from the panel's outdoor sensor. If no sensor is attached (the panel then reports -1), the controller uses the current temperature at your forecast location instead and adds "(forecast location)" to the line. If neither is available it says the outdoor temperature is unavailable. History, rules, widgets and Home Assistant all use this same value. See <a href="#outdoor-source">Outdoor temperature source</a>.</li>
 <li><b>Indoor humidity</b> as reported by zone 1, and the <b>fan</b> state.</li>
 </ul>
 </section>
@@ -301,7 +303,7 @@ td:first-child{white-space:nowrap}
 <tr id="re-zones"><td>Zones to protect</td><td>The zones the rule may hold. Highlighted zones are included. At least one is required.</td></tr>
 <tr id="re-low"><td>Forecast low is below</td><td>True when the lowest forecast temperature within the look-ahead window is under this number.</td></tr>
 <tr id="re-high"><td>Forecast high is above</td><td>True when the highest forecast temperature within the look-ahead window is over this number.</td></tr>
-<tr id="re-ob"><td>Below this outside right now</td><td>True when the current outdoor temperature is under this number. It uses the panel's outdoor sensor, or the forecast's current temperature when there is no sensor.</td></tr>
+<tr id="re-ob"><td>Below this outside right now</td><td>True when the current outdoor temperature is under this number. It uses the panel's outdoor sensor, or the current temperature at the forecast location when there is no sensor.</td></tr>
 <tr id="re-oa"><td>Above this outside right now</td><td>True when the current outdoor temperature is over this number.</td></tr>
 <tr id="re-look"><td>Look ahead hours</td><td>How far ahead the two forecast lines look, from 1 to 48 hours.</td></tr>
 <tr id="re-margin"><td>Stop only after it clears by</td><td>A buffer so the rule does not switch on and off around the threshold. With a low trigger of 32&deg; and a margin of 3&deg;, the rule stays active until the forecast low is above 35&deg;. From 0 to 15.</td></tr>
@@ -369,6 +371,36 @@ td:first-child{white-space:nowrap}
 <tr><td>Gas price ($/therm)</td><td>From the gas bill.</td></tr>
 </table></div>
 <div class="note"><b>Pre-cooling before peak prices</b> needs no special feature: add a time rule that lowers the cooling setpoint before your peak window and raises it during it (see <a href="#rules-config">Time rules</a>), then watch the cost table.</div>
+</section>
+
+<section id="history-export">
+<h2>History tab: exporting</h2>
+<p>The <b>Export</b> menu on the History tab downloads what you are looking at. It uses the zone and time range chosen above the chart.</p>
+<div class="tbl"><table>
+<tr><th>Choice</th><th>You get</th></tr>
+<tr><td>JSON (every detail)</td><td>Every saved reading for this zone, not just the points drawn: time, temperature, heat and cool setpoints, vents, outdoor temperature, system mode, equipment running, indoor humidity and any room sensors linked to the zone, plus a list of when equipment ran and information about the export. Good for scripts and other tools.</td></tr>
+<tr><td>CSV (opens in Excel)</td><td>The same readings as a table, one row per sample, with one pair of columns per room sensor. It is saved as UTF-8 with a byte-order mark so Excel and Numbers show degree signs correctly. Text that could be mistaken for a spreadsheet formula is made safe.</td></tr>
+<tr><td>Excel workbook (.xlsx)</td><td>A workbook with a Summary sheet (low, high and average per zone), a sheet for the zone with real Excel dates, numbers, filters, a frozen header row and a line chart, and a Run time sheet. Choose <i>Excel workbook, all zones</i> for a sheet per zone.</td></tr>
+<tr><td>PDF report</td><td>A printable report: the chart (room temperature, heat to, cool to and outdoor), the low, high and average, an hourly table of readings, and the run time and cost table. <i>PDF report, all zones</i> gives each zone its own page.</td></tr>
+<tr><td>JSON, all zones / CSV, all zones</td><td>The same, for every zone in one file (one row per zone per sample).</td></tr>
+<tr><td>PNG image</td><td>A picture of the chart with a title and legend, at twice the on-screen size. Fine for sharing or a report.</td></tr>
+<tr><td>SVG image</td><td>The same picture as a scalable drawing that stays sharp at any size and can be edited in a vector program.</td></tr>
+<tr><td>HTML report</td><td>One self-contained file: the chart, the lowest, highest and average temperature, and a table of every reading, with the data also embedded as JSON. It opens in any browser and prints cleanly (the table is left out when printing).</td></tr>
+<tr><td>Run time, CSV / JSON / Excel</td><td>The run time and cost table from below the chart, for the number of days chosen there.</td></tr>
+</table></div>
+<p>The data is saved every 5 minutes and kept for 90 days (<code>history.days</code> in <code>config.yaml</code>). From a script, download directly: <code>GET /api/history/export?format=csv&amp;zone=all&amp;hours=168</code> (<code>format</code> is <code>json</code>, <code>csv</code>, <code>xlsx</code> or <code>pdf</code>; <code>zone</code> is a number or <code>all</code>; <code>hours</code> up to 2160; add <code>dataset=runtime&amp;days=14</code> for the run time table). Use your API token as for any other call.</p>
+<p>Temperatures are in degrees Fahrenheit. Times are in the controller's time zone and include the offset.</p>
+</section>
+
+<section id="outdoor-source">
+<h2>Outdoor temperature source</h2>
+<p>The panel reports <b>-1</b> when no outdoor sensor is wired to it. With <code>outdoor.source: auto</code> (the default) the controller then uses the <i>current temperature at your forecast location</i> (the same coordinates used for the forecast, from Open-Meteo), refreshed every 30 minutes. Everything that shows or uses the outdoor temperature uses this one value: the Home tab, history charts, time rules (<code>outdoor_below</code> and <code>outdoor_above</code>), weather rules, the widget and Home Assistant.</p>
+<ul>
+<li><code>auto</code>: the panel's sensor when it reports a real reading, otherwise the forecast location.</li>
+<li><code>panel</code>: only the panel's sensor (a missing sensor shows as unavailable). </li>
+<li><code>weather</code>: always the forecast location, even if the panel has a sensor.</li>
+</ul>
+<p>Set it in <code>config.yaml</code>: <code>outdoor: {source: auto}</code>. It needs a forecast location (set on the Weather tab or with <code>WEATHER_LAT</code> and <code>WEATHER_LON</code>). The forecast value is a model estimate for the area, typically within a few degrees of your own yard, and it is ignored if the forecast data is more than 6 hours old. A genuine outdoor reading of exactly -1&deg;F would be mistaken for "no sensor" in <code>auto</code>; use <code>panel</code> if that ever applies.</p>
 </section>
 
 <section id="system">
@@ -450,7 +482,7 @@ td:first-child{white-space:nowrap}
 <tr><td>Climate, one per zone</td><td>Temperature, heat and cool setpoints (read and write), <b>action</b> (heating/cooling/idle) and <b>presets</b> (temporary, hold, out; "none" follows the schedule). The mode is system-wide, so it is a separate select.</td></tr>
 <tr><td>System mode, Scene</td><td>Selects. Scene applies one of the scenes from the Home tab.</td></tr>
 <tr><td>Away mode, Autonomous control</td><td>Switches, the same as the Away and Auto controls in the app.</td></tr>
-<tr><td>Outdoor temperature, Indoor humidity, Equipment</td><td>Sensors. Equipment says idle, cooling, heating, backup heat or fan only. Outdoor temperature stays empty if you have no outdoor sensor.</td></tr>
+<tr><td>Outdoor temperature, Indoor humidity, Equipment</td><td>Sensors. Equipment says idle, cooling, heating, backup heat or fan only. Without an outdoor sensor it shows the forecast location's current temperature.</td></tr>
 <tr><td>&lt;Zone&gt; vents</td><td>Damper position, per zone.</td></tr>
 <tr><td>Compressor, Backup heat, Reversing valve, Blower fan</td><td>Binary sensors for what the equipment is doing.</td></tr>
 <tr><td>Panel reachable, Needs attention</td><td>Connectivity and problem sensors. Needs attention lists the issues in its attributes.</td></tr>
@@ -519,7 +551,7 @@ td:first-child{white-space:nowrap}
 <div class="tbl"><table>
 <tr><th>Condition</th><th>Meaning</th></tr>
 <tr><td><code>days</code>, <code>between</code></td><td>Days of the week and a time window, such as <code>between: ["15:00", "20:00"]</code>. Quote times.</td></tr>
-<tr><td><code>outdoor_below</code>, <code>outdoor_above</code></td><td>Panel outdoor sensor. Needs the sensor.</td></tr>
+<tr><td><code>outdoor_below</code>, <code>outdoor_above</code></td><td>The outdoor temperature: the panel's sensor, or the forecast location's current temperature when there is no sensor.</td></tr>
 <tr><td><code>away</code></td><td><code>true</code> or <code>false</code>.</td></tr>
 <tr><td><code>occupied</code>, <code>vacant_for</code>, <code>room_below</code>, <code>room_above</code></td><td>Room sensor conditions, see <a href="#room-sensors">Room sensors</a>.</td></tr>
 </table></div>
@@ -593,7 +625,7 @@ td:first-child{white-space:nowrap}
 <tr><td>A change is rejected</td><td>It is outside the temperature limits, or the cool setpoint is too close to heat. The message gives the allowed range.</td></tr>
 <tr><td>Schedules look out of date</td><td>Press Reload from panel; schedules are cached for 5 minutes.</td></tr>
 <tr><td>Forecast is out of date</td><td>The server cannot reach Open-Meteo. Check the container's internet access and DNS. Rules do nothing until the forecast returns.</td></tr>
-<tr><td>Outside temperature is empty</td><td>No outdoor sensor is attached to the panel. Weather rules fall back to the forecast, but <i>outside right now</i> conditions in time rules need the sensor.</td></tr>
+<tr><td>Outside temperature says "(forecast location)"</td><td>No outdoor sensor is attached to the panel, so the temperature comes from the forecast service for your location. It is a weather-model reading for the area, not your own yard. Fit a sensor for an exact figure. It says unavailable if the location is not set or the forecast could not be fetched.</td></tr>
 <tr><td>A room sensor shows "No reading" or "Last reading ... ago"</td><td>Home Assistant is not sending it. Check the blueprint automation ran (and that its sensor id is spelled the same), and that MQTT is connected. Readings older than 30 minutes are ignored.</td></tr>
 <tr><td>History chart says "Not enough readings"</td><td>The panel has to be read successfully for a few samples first, 5 minutes apart. If it stays empty, the panel is not answering.</td></tr>
 <tr><td>Cost shows a dash</td><td>Enter your prices and equipment power under Cost settings.</td></tr>

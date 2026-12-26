@@ -24,6 +24,7 @@ from collections import deque
 import yaml
 from flask import Flask, Response, jsonify, request, send_from_directory
 
+from . import exporters
 from . import features as fx
 from . import store
 from .errors import PanelError, ReadOnlyError, ValidationError
@@ -191,17 +192,23 @@ class WeatherService:
         self.max_age = float(max_age_hours) * 3600
         self.fetcher = fetcher or self._fetch
         self.hourly = []          # [(epoch_seconds, temp_F)]
+        self.observed = None      # (epoch_seconds, temp_F): the model's current reading, newer than the hourly grid
         self.updated = None
         self.error = None
         self.next_try = 0
 
     def _fetch(self):
         q = urllib.parse.urlencode({
-            "latitude": self.lat, "longitude": self.lon, "hourly": "temperature_2m",
+            "latitude": self.lat, "longitude": self.lon, "hourly": "temperature_2m", "current": "temperature_2m",
             "temperature_unit": "fahrenheit", "timeformat": "unixtime",
             "past_hours": 1, "forecast_days": 3, "timezone": "GMT"})
         with urllib.request.urlopen(f"{self.URL}?{q}", timeout=10) as r:
             d = json.load(r)
+        try:
+            c = d["current"]
+            self.observed = (int(c["time"]), float(c["temperature_2m"]))
+        except (KeyError, TypeError, ValueError):
+            self.observed = None
         return [(int(t), float(v)) for t, v in zip(d["hourly"]["time"], d["hourly"]["temperature_2m"])
                 if v is not None]
 
@@ -230,6 +237,8 @@ class WeatherService:
 
     def current(self, now=None):
         now = now or time.time()
+        if self.observed and abs(now - self.observed[0]) <= 3 * 3600:
+            return self.observed[1]          # the real "right now" reading when we have one
         if not self.hourly:
             return None
         return min(self.hourly, key=lambda tv: abs(tv[0] - now))[1]
@@ -339,6 +348,8 @@ class Controller:
         self.rule_state = {}
         self.listeners = []          # callbacks run after each successful poll
         self.recent_writes = {}      # zone -> {field: (value, time written)}, see _remember_writes
+        src = str(((cfg or {}).get("outdoor") or {}).get("source", "auto")).lower()
+        self.outdoor_source = src if src in ("auto", "panel", "weather") else "auto"
         self._verifying = threading.Lock()
         self.verify_async = os.environ.get("CZ2_VERIFY_ASYNC", "1") != "0"
         self.notifier = None
@@ -633,6 +644,7 @@ class Controller:
                            f"Last error: {e}", priority=1, kind="panel_lost")
             return False
         now = time.time()
+        self._fill_outdoor(st)
         with self.state_lock:
             self._apply_recent_writes(st, started, now)
             self.status = st
@@ -659,6 +671,32 @@ class Controller:
             except Exception:  # noqa: BLE001
                 log.exception("listener failed")
         return True
+
+    NO_SENSOR = -1           # what the panel reports for outside_temp when no outdoor sensor is wired
+
+    def _fill_outdoor(self, st):
+        """Make st["outside_temp"] always mean "the outdoor temperature", and say where it came from
+        in st["outside_source"] ("panel", "weather" or "none"). With no sensor on the panel (it
+        reports -1) the current temperature at the forecast location is used instead, so the page,
+        history, rules, widgets and Home Assistant all see one consistent value."""
+        raw = st.get("outside_temp")
+        try:
+            panel = float(raw)
+        except (TypeError, ValueError):
+            panel = None
+        has_panel = panel is not None and panel != self.NO_SENSOR
+        st["outside_panel"] = raw
+        if self.outdoor_source == "panel" or (self.outdoor_source == "auto" and has_panel):
+            st["outside_source"] = "panel" if panel is not None else "none"
+            if panel is None:
+                st["outside_temp"] = None
+            return
+        wx = self.weather
+        t = wx.current() if wx is not None and wx.fresh() else None
+        if t is None:
+            st["outside_temp"], st["outside_source"] = None, "none"
+        else:
+            st["outside_temp"], st["outside_source"] = int(round(t)), "weather"
 
     WRITE_FIELDS = {"heat": ("heat_setpoint", int), "cool": ("cool_setpoint", int),
                     "temp": ("temporary", lambda v: v == "on"), "hold": ("hold", lambda v: v == "on"),
@@ -1128,6 +1166,33 @@ class Controller:
         out["hours"], out["zone_n"] = hours, z
         return out
 
+    def export_history(self, hours, zone):
+        """Full-resolution history for download. zone is a zone number or "all"."""
+        hours = max(1, min(int(hours), 24 * 90))
+        names = self.panel.zone_names
+        zones = list(range(1, len(names) + 1)) if str(zone).lower() == "all" else [self._zones_arg(zone)[0]]
+        sensors = []
+        for z in zones:
+            sensors += [s for s in self.sensors.for_zone(z) if s not in sensors]
+        until = time.time()
+        rows, runs = self.history.export_points(zones, until - hours * 3600, until, sensors)
+        tz = lambda ts: dt.datetime.fromtimestamp(ts).astimezone().isoformat(timespec="seconds")
+        return {
+            "meta": {"exported_at": tz(until), "hours": hours, "unit": "degrees Fahrenheit",
+                     "zones": [{"n": z, "name": names[z - 1]} for z in zones],
+                     "room_sensors": {s: self.sensors.meta[s]["name"] for s in sensors},
+                     "outdoor_note": "outdoor is the panel sensor when one is connected, otherwise the forecast location's temperature",
+                     "samples": len(rows)},
+            "columns": ["time", "epoch", "zone", "zone_name", "temperature", "heat_setpoint", "cool_setpoint",
+                        "vents_percent", "outdoor", "system_mode", "equipment", "indoor_humidity_percent"],
+            "points": [{"time": tz(r["ts"]), "epoch": r["ts"], "zone": r["zone"], "zone_name": names[r["zone"] - 1],
+                        "temperature": r["temp"], "heat_setpoint": r["heat"], "cool_setpoint": r["cool"],
+                        "vents_percent": r["vents"], "outdoor": r["outdoor"], "system_mode": r["mode"],
+                        "equipment": r["equipment"], "indoor_humidity_percent": r["humidity"],
+                        "room_sensors": r["rooms"]} for r in rows],
+            "equipment_runs": [{"start": tz(a), "end": tz(b), "kind": k} for a, b, k in runs],
+        }
+
     def runtime_summary(self, days=14, since_midnight=False):
         days = max(1, min(int(days), 90))
         first = dt.datetime.combine(dt.date.today() - dt.timedelta(days=days - 1), dt.time())
@@ -1425,7 +1490,7 @@ class Controller:
                             "hold": bool(zz.get("hold")), "out": bool(zz.get("out")),
                             "wx": z in list(self.wx_owned)})
             return {"ts": int(time.time()), "stale": self.is_stale(), "mode": st.get("effective_mode"),
-                    "outside": st.get("outside_temp"), "away": self.away, "autonomy": self.autonomy,
+                    "outside": st.get("outside_temp"), "outside_source": st.get("outside_source"), "away": self.away, "autonomy": self.autonomy,
                     "read_only": self.read_only, "zones": out,
                     "active_rules": [n for n, v in list(self.wx_state.items()) if v.get("active")]}
 
@@ -1855,6 +1920,40 @@ def create_app(ctl):
             return jsonify(ctl.history_series(float(request.args.get("hours", 24)), request.args.get("zone", 1)))
         except ValueError:
             raise ValidationError("hours must be a number")
+
+    @app.get("/api/history/export")
+    def api_history_export():
+        """Full-resolution download. ?format=json|csv|xlsx|pdf  ?zone=<n>|all  ?hours=<n>  ?dataset=chart|runtime (&days=)"""
+        fmt = request.args.get("format", "json").lower()
+        if fmt not in ("json", "csv", "xlsx", "pdf"):
+            raise ValidationError("format must be json, csv, xlsx or pdf")
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
+        mimes = {"json": "application/json", "csv": "text/csv", "pdf": "application/pdf",
+                 "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
+        try:
+            days = int(request.args.get("days", 14))
+            if request.args.get("dataset", "chart") == "runtime":
+                data = ctl.runtime_summary(days)
+                name = f"comfortzone-runtime-{days}d-{stamp}"
+                if fmt in ("xlsx", "pdf"):
+                    empty = {"meta": {"exported_at": dt.datetime.now().isoformat(timespec="seconds"), "hours": days * 24,
+                                      "zones": [], "room_sensors": {}}, "points": []}
+                    body = exporters.history_xlsx(empty, data) if fmt == "xlsx" else exporters.history_pdf(empty, data)
+                else:
+                    body = exporters.runtime_csv(data) if fmt == "csv" else json.dumps(data, indent=2)
+            else:
+                hours = float(request.args.get("hours", 24))
+                zone = request.args.get("zone", "1")
+                data = ctl.export_history(hours, zone)
+                label = "all-zones" if str(zone).lower() == "all" else exporters.slug(data["meta"]["zones"][0]["name"])
+                name = f"comfortzone-{label}-{int(data['meta']['hours'])}h-{stamp}"
+                rt = ctl.runtime_summary(max(1, min(90, -(-int(data["meta"]["hours"]) // 24)))) if fmt in ("xlsx", "pdf") else None
+                body = {"json": lambda: json.dumps(data, indent=2), "csv": lambda: exporters.history_csv(data),
+                        "xlsx": lambda: exporters.history_xlsx(data, rt), "pdf": lambda: exporters.history_pdf(data, rt)}[fmt]()
+        except ValueError:
+            raise ValidationError("hours, days and zone must be numbers")
+        return Response(body, mimetype=mimes[fmt],
+                        headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"', "Cache-Control": "no-store"})
 
     @app.get("/api/runtime")
     def api_runtime():
