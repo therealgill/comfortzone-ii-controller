@@ -1,6 +1,14 @@
 # ComfortZone II controller: cz2 (Perl, serial/TCP to the panel) + Python
 # web UI, automation engine and optional MQTT bridge, in one container.
+#
+# cz2 is by Ron Isaacson, https://github.com/ronisaacson/cz2, MIT License. It does all the
+# talking to the panel. It is downloaded here, not copied into this repository, and its LICENSE
+# stays in the image at /opt/cz2/LICENSE. See THIRD_PARTY_NOTICES.md for the full credits.
 FROM debian:bookworm-slim
+
+LABEL org.opencontainers.image.title="ComfortZone II controller" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.description="Web UI, API and automation for a Carrier ComfortZone II panel. Includes cz2 by Ron Isaacson (MIT), https://github.com/ronisaacson/cz2"
 
 ARG CZ2_REPO=https://github.com/ronisaacson/cz2
 # Pinned to a known commit so rebuilds are reproducible. Update deliberately.
@@ -34,7 +42,7 @@ COPY requirements.txt .
 RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install -r requirements.txt
 
 COPY app/ /srv/app/
-COPY CHANGELOG.md /srv/CHANGELOG.md
+COPY CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md /srv/
 
 # Defaults to root so the serial device is readable. To run unprivileged, set
 # `user: "99:100"` and `group_add` for the device's group in docker-compose.yml

@@ -15,6 +15,19 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.4] - 2026-12-26
+
+Licensing and credits.
+
+### Added
+- **MIT `LICENSE`** for the original code (`hvac-cz2/` and `czii-android/`). MIT matches cz2, the project this one depends on most, and is compatible with every other dependency.
+- **`THIRD_PARTY_NOTICES.md`**: credit and license for cz2 (with its full MIT text), the Python packages, Perl modules, Barlow fonts, Open-Meteo, and the Android libraries. Both files ship in the container image.
+- **Credit for [cz2](https://github.com/ronisaacson/cz2) by Ron Isaacson** in both READMEs, the Dockerfile, the controller's source, the Unraid template, the Android README and a new "Credits and licenses" section in `/docs`. The credit also passes on cz2's own note about the CZII_to_MQTT protocol research.
+- **Open-Meteo attribution** ("Weather data by Open-Meteo.com", CC BY 4.0) on the Weather tab, as its license requires.
+- The container image is labelled with its license.
+
+---
+
 ## [3.3] - 2026-12-26
 
 Small change to the history readout.

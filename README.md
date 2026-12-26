@@ -1,13 +1,13 @@
 # ComfortZone II controller
 
-A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **cz2** (a Perl script that talks RS-485 to the panel) plus a Python web UI, history database, automation rules, Pushover alerts and an optional MQTT / Home Assistant bridge. The wall thermostat keeps working; this is a second device on the same bus.
+A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **[cz2](https://github.com/ronisaacson/cz2)** by Ron Isaacson (a Perl script that talks RS-485 to the panel; see [Credits](#credits-and-license)) plus a Python web UI, history database, automation rules, Pushover alerts and an optional MQTT / Home Assistant bridge. The wall thermostat keeps working; this is a second device on the same bus.
 
 ![Home tab](docs/screenshots/home.png)
 
 *The Home tab on the live system (screenshots in this README are real; names and coordinates are redacted).*
 
 **Contents**
-[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and phone](#alerts-presence-and-the-phone-app) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits)
+[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and phone](#alerts-presence-and-the-phone-app) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Credits and license](#credits-and-license)
 
 ## What it does
 
@@ -373,6 +373,16 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | A room sensor shows stale | Home Assistant is not sending it; check the blueprint automation and the id spelling. Readings over 30 minutes old are ignored. |
 | Container will not start with `READ_ONLY=false` | Set `WEB_USER` + `WEB_PASS` or `API_TOKEN`. |
 | Serial "permission denied" | Run as root, or add the user to the device's group. |
+
+## Credits and license
+
+**cz2 does the talking to the panel.** Everything that reads from or writes to the ComfortZone II goes through **[cz2](https://github.com/ronisaacson/cz2) by Ron Isaacson** (MIT License), an open-source Perl program that speaks the panel's RS-485 protocol. This project wraps it with the web UI, history, scenes, automation, alerts, exports and the Home Assistant bridge, but it does not replace it, and it would not exist without it. The Docker image downloads cz2 at a pinned commit when it is built, keeps cz2's `LICENSE` at `/opt/cz2/LICENSE`, and applies one build-time patch to its retry timing (see [Troubleshooting](#troubleshooting)). Thank you, Ron.
+
+cz2's own README credits the reverse-engineering work behind the protocol, in particular the wiki of the [CZII_to_MQTT](https://github.com/jwarcd/CZII_to_MQTT/wiki/Interpreting-Data) project. That research is what makes any of this possible.
+
+Also used, with thanks: Flask, Waitress, paho-mqtt, PyYAML, openpyxl and ReportLab (Python); the Barlow fonts (SIL Open Font License); and [Open-Meteo](https://open-meteo.com/) for weather data (CC BY 4.0, free for non-commercial use). The Android app uses Kotlin, Jetpack Compose and Glance, and Google Play services. Every dependency and its license is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+**License:** the original code in this repository is under the [MIT License](LICENSE). MIT was chosen because it is the license of cz2, the project this one depends on most, it is compatible with every other dependency, and it keeps reuse simple. The third-party parts keep their own licenses.
 
 ## Development
 

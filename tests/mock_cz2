@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fake cz2 for tests: same CLI surface, state in $MOCK_STATE (JSON)."""
+"""Fake cz2 for tests: same CLI surface, state in $MOCK_STATE (JSON).
+An independent stand-in written for this project; it contains none of the real cz2 code
+(https://github.com/ronisaacson/cz2 by Ron Isaacson, MIT License)."""
 import json, os, sys
 
 path = os.environ["MOCK_STATE"]

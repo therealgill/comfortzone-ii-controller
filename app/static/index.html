@@ -1086,7 +1086,7 @@ function drawWeather() {
     box.innerHTML = `<div class="empty"><p>Add your location to get the forecast. Weather rules need it to know when to act.</p>
       <div class="row"><label class="f">Latitude<input type="number" step="any" id="w_lat" placeholder="30.45"></label><label class="f">Longitude<input type="number" step="any" id="w_lon" placeholder="-91.15"></label>
       <button class="btn solid" id="w_set" style="align-self:flex-end">Save location</button><button class="btn" id="w_geo" style="align-self:flex-end">Use this device</button>${hp("w_loc", "align-self:flex-end;margin-bottom:11px")}</div>
-      <p class="mut" style="margin-top:8px">Forecasts come from Open-Meteo. The controller sends only these two numbers.</p></div>`;
+      <p class="mut" style="margin-top:8px">Forecasts come from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. The controller sends only these two numbers.</p></div>`;
     return;
   }
   const age = w.updated ? Math.round((Date.now() / 1000 - w.updated) / 60) : null;
@@ -1096,7 +1096,7 @@ function drawWeather() {
       <div class="fact"><b class="num">${w.low_24h != null ? Math.round(w.low_24h) + "°" : "–"}</b><span>lowest in 24 hours${hp("facts")}</span></div>
       <div class="fact"><b class="num">${w.high_24h != null ? Math.round(w.high_24h) + "°" : "–"}</b><span>highest in 24 hours${hp("facts")}</span></div></div>
     ${problem}<div class="chartwrap">${chartSVG(w)}</div>
-    <div class="row pad" style="border-top:1px solid var(--rule)"><span class="mut grow">${age != null ? `Updated ${age < 2 ? "just now" : age + " minutes ago"}.` : ""} Location ${w.latitude.toFixed(2)}, ${w.longitude.toFixed(2)}.${hp("chart")}</span><button class="btn" id="w_refresh">Refresh</button>${hp("w_refresh")}</div>`;
+    <div class="row pad" style="border-top:1px solid var(--rule)"><span class="mut grow">${age != null ? `Updated ${age < 2 ? "just now" : age + " minutes ago"}.` : ""} Location ${w.latitude.toFixed(2)}, ${w.longitude.toFixed(2)}. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).${hp("chart")}</span><button class="btn" id="w_refresh">Refresh</button>${hp("w_refresh")}</div>`;
 }
 function chartSVG(w) {
   const pts = w.hourly; if (!pts.length) return `<p class="mut" style="padding:12px">Waiting for forecast data.</p>`;

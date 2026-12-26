@@ -75,6 +75,7 @@ td:first-child{white-space:nowrap}
   <a href="#outdoor-source">Outdoor temperature source</a>
   <a href="#appearance">Appearance: temperature shading, holidays, seasons</a>
   <a href="#version">Version and changelog</a>
+  <a href="#credits">Credits and licenses</a>
   <b>System tab</b>
   <a href="#system">Heating and cooling</a>
   <a href="#away">Away</a>
@@ -462,6 +463,20 @@ td:first-child{white-space:nowrap}
 <p>The tabs have addresses, so you can bookmark one or link to it from another page: <code>/#home</code>, <code>/#weather</code>, <code>/#sched</code>, <code>/#history</code> and <code>/#system</code>. The sidebar on the changelog page uses these to take you back into the app.</p>
 <h3 id="version-api">For scripts</h3>
 <p>The version is the <code>version</code> field of <code>GET /api/status</code>. The changelog is <code>GET /changelog</code> as a page and <code>GET /changelog.md</code> as plain Markdown. Both need the same login as the rest of the app.</p>
+</section>
+
+<section id="credits">
+<h2>Credits and licenses</h2>
+<p><b>cz2 does the talking to the panel.</b> Everything this app reads from or writes to the ComfortZone II goes through <a href="https://github.com/ronisaacson/cz2" target="_blank" rel="noopener">cz2</a>, an open-source Perl program by <b>Ron Isaacson</b> (MIT License) that speaks the panel's RS-485 protocol. This app wraps it with the web page, history, scenes, automation, alerts, exports and the Home Assistant bridge. The container downloads cz2 at a pinned version, keeps its license file, and applies one change to how soon and how often it retries (the reason a status read takes seconds and not minutes on a busy bus). The author credits the reverse-engineering behind the protocol, in particular the <a href="https://github.com/jwarcd/CZII_to_MQTT/wiki/Interpreting-Data" target="_blank" rel="noopener">CZII_to_MQTT wiki</a>.</p>
+<div class="tbl"><table>
+<tr><th>Part</th><th>What it is</th><th>License</th></tr>
+<tr><td>cz2</td><td>The panel link, by Ron Isaacson</td><td>MIT</td></tr>
+<tr><td>Open-Meteo</td><td>Forecast and current outside temperature. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Free for non-commercial use.</td><td>CC BY 4.0</td></tr>
+<tr><td>Flask, Waitress, paho-mqtt, PyYAML, openpyxl, ReportLab</td><td>The web server, MQTT, config, Excel and PDF files</td><td>BSD, ZPL, EPL or BSD, MIT, MIT, BSD</td></tr>
+<tr><td>Barlow fonts</td><td>The page's typeface</td><td>SIL Open Font License</td></tr>
+<tr><td>Android app</td><td>Kotlin, Jetpack Compose and Glance, Google Play services</td><td>Apache-2.0, Google terms</td></tr>
+</table></div>
+<p>This app's own code is under the <b>MIT License</b>, chosen because it matches cz2, works with every dependency above, and keeps reuse simple. The full list of dependencies, versions and license texts is in <code>THIRD_PARTY_NOTICES.md</code>, and the license itself is in <code>LICENSE</code>, in the project folder and in the container at <code>/srv/</code>.</p>
 </section>
 
 <section id="system">

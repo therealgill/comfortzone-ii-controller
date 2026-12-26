@@ -223,7 +223,9 @@ class Spy:
 
 
 def _status(c, **zone):
-    st = json.loads(json.dumps(c.status)); st["zones"][0].update(zone); return st
+    st = json.loads(json.dumps(c.status)); st["zones"][0].update(zone)
+    st["system_time"] = None      # the mock's fixed clock is compared with the real one, so it would make these tests depend on the time of day
+    return st
 
 
 def test_zone_not_reaching_setpoint_alerts_after_the_delay_and_clears(env):

@@ -1,6 +1,7 @@
 """ComfortZone II controller.
 
-Wraps the cz2 Perl script (serial or TCP link to the panel's RS-485 bus) with:
+Wraps the cz2 Perl script by Ron Isaacson (https://github.com/ronisaacson/cz2, MIT License), which does
+all the talking to the panel over a serial or TCP link to its RS-485 bus, with:
   * a polling loop that caches panel status,
   * validated, rate-limited writes (read-only unless READ_ONLY=false),
   * an automation engine (away mode, hold timeout, edge-triggered rules),
