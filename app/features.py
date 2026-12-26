@@ -380,9 +380,10 @@ class Health:
             self._cond(f"offrange:{i}", "offrange", low or high or held,
                        f"{nm} is {t:.0f}° but is set for {h:.0f}–{cl:.0f}°.", c["off_range_minutes"], now, i)
             calling = (mode in ("Heat", "E Heat", "Auto") and t < h - 2) or (mode in ("Cool", "Auto") and t > cl + 2)
-            damper = z.get("damper_position")
+            try: damper = float(z.get("damper_position"))        # the panel reports it as text, e.g. "60"
+            except (TypeError, ValueError): damper = None
             self._cond(f"damper:{i}", "damper", bool(calling and damper is not None and damper <= 5),
-                       f"{nm} needs {'heat' if t < h else 'cooling'} but its vents are {damper}% open.",
+                       f"{nm} needs {'heat' if t < h else 'cooling'} but its vents are {damper:.0f}% open." if damper is not None else "",
                        c["closed_damper_minutes"], now, i)
         comp = bool(st.get("compressor"))
         if comp and self._comp is False:

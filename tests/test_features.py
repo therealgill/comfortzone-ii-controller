@@ -256,6 +256,20 @@ def test_vents_closed_while_calling(env):
     assert "damper:1" in c.health.issues
 
 
+def test_the_panel_reports_vent_positions_as_text(env):
+    """Live panels send "60", not 60. That used to crash the health checks every poll."""
+    c = make(env); c.poll_once(); t0 = 1_700_000_000.0
+    for pos, raised in (("0", True), ("5", True), ("60", False), ("n/a", False), (None, False)):
+        c.health.issues.clear(); c.health._since.clear()
+        st = _status(c, temperature=80, damper_position=pos)
+        c.health.check(st, t0); c.health.check(st, t0 + 46 * 60)
+        assert ("damper:1" in c.health.issues) is raised, pos
+    c.health.issues.clear(); c.health._since.clear()
+    st = _status(c, temperature=80, damper_position="0")
+    c.health.check(st, t0); c.health.check(st, t0 + 46 * 60)
+    assert "0% open" in c.health.issues["damper:1"]["msg"]
+
+
 def test_short_cycling_and_long_run(env):
     c = make(env); c.poll_once(); t0 = 1_700_000_000.0
     on, off = _status(c), _status(c); on["compressor"], off["compressor"] = 1, 0

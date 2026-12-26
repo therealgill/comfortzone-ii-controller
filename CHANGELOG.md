@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.7] - 2026-12-26
+
+### Fixed
+- **The health checks crashed on every poll whenever a zone was more than 2° from its setpoint.** The panel reports vent positions as text (`"60"`), and the "vents closed while calling" check compared that with a number. The error was logged and the checks after it (panel clock, equipment cycling, filter reminder, alerts) did not run. Vent positions are now read as numbers, and a value that is not a number is ignored.
+
+---
+
 ## [3.6] - 2026-12-26
 
 ### Added
