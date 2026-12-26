@@ -15,6 +15,14 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.11] - Unreleased
+
+### Added
+- **Release workflow** (`.github/workflows/release.yml`): pushing a version tag such as `v3.10` runs the tests and the image build, then publishes a multi-architecture (amd64 and arm64) image to GitHub's container registry, tagged with the version and `latest`, and creates a GitHub release with that version's changelog entry as its notes. The tag must match `app/VERSION`, and a version still marked Unreleased is refused.
+- `scripts/release_notes.py` prints one version's changelog entry.
+
+---
+
 ## [3.10] - Unreleased
 
 Preparing the repository for GitHub.

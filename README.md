@@ -419,6 +419,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - Every control in the UI needs a `?` help entry and a section in `app/static/docs.html`; `tests/test_app.py` fails otherwise.
 - `tests/dev_server.py` runs the UI against the mock panel.
 - Tests do not exercise real serial hardware.
+- **Releasing:** set the version's date in `CHANGELOG.md` (an `Unreleased` entry is refused), commit, then tag the commit with the version and push the tag: `git tag v3.10 && git push origin v3.10`. The tag must equal `app/VERSION`. The release workflow runs the tests, builds the image for amd64 and arm64, pushes it to GitHub's container registry as `ghcr.io/<owner>/<repository>` (tagged with the version and `latest`) and creates a GitHub release whose notes are that version's changelog entry. The first time, set the package to **public** under the repository's Packages settings so Unraid and Docker can pull it without a login.
 
 ## Known limits
 

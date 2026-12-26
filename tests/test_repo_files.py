@@ -59,3 +59,39 @@ def test_security_policy_has_the_essentials_and_no_placeholders():
         text = open(os.path.join(ROOT, repo_file), encoding="utf-8").read()
         assert not re.search(r"OWNER|YOUR[-_ ]?(NAME|USER)|TODO|CHANGEME@", text), f"placeholder left in {repo_file}"
     assert "SECURITY.md" in open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+
+
+def test_release_workflow_publishes_only_after_ci_and_checks_the_tag():
+    wf = _load(".github", "workflows", "release.yml")
+    triggers = wf.get("on", wf.get(True))
+    assert triggers["push"]["tags"] == ["v[0-9]+.[0-9]+"] and "branches" not in triggers["push"]
+    assert wf["permissions"] == {"contents": "read"}
+    assert wf["jobs"]["ci"]["uses"] == "./.github/workflows/ci.yml" and wf["jobs"]["publish"]["needs"] == "ci"
+    ci = _load(".github", "workflows", "ci.yml")
+    assert "workflow_call" in ci.get("on", ci.get(True)), "ci.yml must be callable from the release workflow"
+    pub = wf["jobs"]["publish"]
+    assert pub["permissions"] == {"contents": "write", "packages": "write"}, "only what publishing needs"
+    text = yaml.dump(pub["steps"])
+    assert "app/VERSION" in text and "release_notes.py" in text and "ghcr.io" in text
+    build = [s for s in pub["steps"] if "build-push-action" in str(s.get("uses", ""))][0]["with"]
+    assert build["push"] is True and "linux/amd64" in build["platforms"] and "linux/arm64" in build["platforms"]
+    assert all(not re.search(r"@(main|master|latest)$", str(s.get("uses", ""))) for s in pub["steps"])
+    assert "GITHUB_REPOSITORY,," in text, "registry names must be lower case"
+
+
+def test_release_notes_come_from_the_changelog(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("release_notes", os.path.join(ROOT, "scripts", "release_notes.py"))
+    rn = importlib.util.module_from_spec(spec); spec.loader.exec_module(rn)
+    text = "# Changelog\n\n## [2.1] - 2026-02-02\n\nSmall fix.\n\n### Fixed\n- a thing\n\n---\n\n## [2.0] - 2026-01-01\n\n### Added\n- big thing\n"
+    assert rn.notes("2.1", text) == "Small fix.\n\n### Fixed\n- a thing\n"
+    assert rn.notes("2.0", text) == "### Added\n- big thing\n"
+    import pytest
+    with pytest.raises(SystemExit, match="no entry"):
+        rn.notes("9.9", text)
+    with pytest.raises(SystemExit, match="Unreleased"):
+        rn.notes("3.0", text.replace("## [2.1] - 2026-02-02", "## [3.0] - Unreleased\n\n- x\n\n## [2.1] - 2026-02-02"))
+    # the newest dated entry of the real changelog produces notes
+    real = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
+    dated = re.findall(r"^## \[(\d+\.\d+)\] - (?!Unreleased)", real, re.M)[0]
+    assert rn.notes(dated, real).strip()
