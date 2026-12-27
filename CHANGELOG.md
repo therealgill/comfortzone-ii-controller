@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.19] - 2026-12-26
+
+### Changed
+- **Documentation screenshots refreshed** for the newer features: the history charts (one colored line and band per zone, and a new picture of the hover highlighting), the PNG and HTML chart exports, the phone views (zones folded to one line), and the changelog. The README text describes the zone picker, the hover and the folded phone view. The app itself is unchanged.
+
+---
+
 ## [3.18] - 2026-12-26
 
 ### Added

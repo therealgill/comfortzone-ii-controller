@@ -8,7 +8,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 
 ![Home tab](docs/screenshots/home.png)
 
-*The Home tab on the live system (screenshots in this README are real; names and coordinates are redacted).*
+*The Home tab on a live system. Screenshots in this README come from a real system with names and coordinates redacted, except the history charts, the phone views and the changelog, which show newer features and use demo data.*
 
 **Contents**
 [What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Reporting and security](#reporting-problems-and-security) · [Credits and license](#credits-and-license)
@@ -134,19 +134,22 @@ The panel's own weekly programs for each zone (four periods a day). Tap a period
 
 ### History tab
 
-![History tab, with the Export menu](docs/screenshots/history-export.png)
+![History tab: three zones and the outdoor temperature](docs/screenshots/history-export.png)
 
 ![History chart and run time](docs/screenshots/history.png)
 
-- Choose 6 hours, 24 hours or 7 days, and a zone. The white line is the room temperature, the shaded band is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running (blue cooling, orange heating, red backup heat). Hover the chart for exact values. Room sensors linked to the zone appear as dashed lines.
-- **Export** (above the chart) downloads the data: JSON, CSV and Excel workbooks (full-resolution readings for this zone or all zones), a printable PDF report, PNG and SVG pictures of the chart, a self-contained HTML report, and the run-time table as CSV or JSON.
+![Hovering the chart: Children's Rooms and Master Bedroom are emphasized because their band or line is under the pointer](docs/screenshots/history-hover.png)
+
+- Choose 6 hours, 24 hours or 7 days, then tap the zone names to choose which zones are charted (all start on, and the choice is remembered; **All** and **None** are there too). Each zone has its own color: a solid line for its room temperature and a band of the same color for the heat-to-cool range it was aiming for. The bars along the bottom show equipment running (blue cooling, orange heating, red backup heat). Room sensors appear as dashed lines when exactly one zone is charted.
+- **Hover** the chart (or touch it) for exact values. Zones whose band contains the pointer, or whose line passes near it, are emphasized and tagged *band* or *line* under the chart while the others fade, which helps where bands overlap.
+- **Export** (above the chart) downloads the data: JSON, CSV and Excel workbooks (full-resolution readings for the selected zones or all zones), a printable PDF report, PNG and SVG pictures of the chart, a self-contained HTML report, and the run-time table as CSV or JSON.
 - **Run time and cost** lists each day's hours of cooling, heating, backup heat and blower. Cost is an **estimate** from the hours and the settings below. It is not a meter reading.
 
-The Export menu writes these files (all use the zone and range chosen above the chart):
+The Export menu writes these files (all use the zones and range chosen above the chart):
 
 | Choice | You get |
 |---|---|
-| JSON, CSV | Every saved reading (not just the points drawn) for this zone, or all zones. CSV opens in Excel. |
+| JSON, CSV | Every saved reading (not just the points drawn) for the selected zones, or all zones. CSV opens in Excel. |
 | Excel workbook | A summary sheet, a sheet and chart per zone with real dates and filters, and a run time sheet. |
 | PDF report | The chart, low, high and average, an hourly table, and run time and cost. |
 | PNG, SVG | Pictures of the chart with a title and legend. |
@@ -247,7 +250,7 @@ The version is shown at the bottom of the sidebar (at the bottom of the page on 
 
 ### On a phone
 
-The UI is mobile first. Add it to the home screen for an app-like launcher. The sidebar becomes a bar along the bottom.
+The UI is mobile first. Add it to the home screen for an app-like launcher. The sidebar becomes a bar along the bottom, and each zone folds to one line (tap its name to open it) so all of them fit on one screen.
 
 <p>
 <img src="docs/screenshots/phone-home.png" width="260" alt="Home tab on a phone">
