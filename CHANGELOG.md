@@ -15,6 +15,18 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.18] - 2026-12-26
+
+### Added
+- **Several zones on the history chart.** The Zone dropdown on the History tab is now a row of colored buttons, one per zone. Switch any mix of zones on or off, or use All and None. Every zone starts on, and the choice is remembered on the device. Each zone has its own color: a solid line for its room temperature and a tinted band of the same color for its heat to cool setpoints.
+- **Hover shows what is under the pointer.** Moving the pointer over the chart emphasizes the zones whose band contains that point or whose line passes near it, fades the rest, and lists them under the chart with each zone's temperature and setpoints. A crosshair shows the temperature at the pointer.
+
+### Changed
+- **Exports follow the selected zones.** The "This zone" group of the Export menu becomes "Selected zones" when more than one zone is on the chart. The PNG, SVG and HTML exports show the selected zones and a color legend. `/api/history/export` accepts a list such as `zone=1,3`.
+- **Room sensor lines** are drawn only when exactly one zone is on the chart.
+
+---
+
 ## [3.17] - 2026-12-26
 
 ### Added

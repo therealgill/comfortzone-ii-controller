@@ -170,3 +170,12 @@ def test_zones_fold_on_phones_only():
     assert 'phone.matches ? " canfold"' in src and "const fold = phone.matches &&" in src
     docs = open(os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()
     assert 'id="zone-fold"' in docs
+
+
+def test_history_chart_has_zone_picker_and_hover_logic():
+    src = open(os.path.join(ROOT, "app", "static", "index.html"), encoding="utf-8").read()
+    for needle in ('id="h_zones"', "histSel", "czii-hist-zones", ".zg.inband", ".chart.hov-any", "Selected zones, as data", "zone=${zarg}"):
+        assert needle in src, needle
+    assert 'id="h_zone"' not in src
+    docs = open(os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()
+    assert "Where bands overlap" in docs and "only when exactly one zone" in docs

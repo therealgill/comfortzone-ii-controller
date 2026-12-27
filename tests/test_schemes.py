@@ -149,3 +149,22 @@ console.log("ok");
 ''', encoding="utf-8")
     r = subprocess.run(["node", str(harness), os.path.join(STATIC, "schemes.js")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and r.stdout.strip() == "ok", r.stdout + r.stderr
+
+
+def test_zone_line_colors_are_visible_on_every_theme():
+    idx = _read("index.html")
+    dark = re.search(r"^:root\{(--z1:[^}]*)\}", idx, re.M).group(1)
+    light = re.search(r"^:root\[data-theme=light\]\{(--z1:[^}]*)\}", idx, re.M).group(1)
+    pal = {k: dict(re.findall(r"--(z\d):(#[0-9a-f]{6})", v)) for k, v in (("dark", dark), ("light", light))}
+    assert all(len(p) == 8 for p in pal.values())
+    css, _ = _schemes_css()
+    for sid, c in css.items():
+        for z, col in pal[c["color-scheme"]].items():
+            for base in ("bg", "sheet"):
+                assert _cr(col, c["--" + base]) >= 3, f"{sid}: {z} {col} on {base}"
+    for z, col in pal["dark"].items():
+        assert _cr(col, "#101e25") >= 3, z
+    for z, col in pal["light"].items():
+        assert _cr(col, "#f7fafb") >= 3, z
+    # the eight lines must also be different from one another
+    assert len(set(pal["dark"].values())) == 8 and len(set(pal["light"].values())) == 8

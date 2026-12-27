@@ -413,7 +413,7 @@ cz2's own README credits the reverse-engineering work behind the protocol, in pa
 
 Also used, with thanks: Flask, Waitress, paho-mqtt, PyYAML, openpyxl and ReportLab (Python); the Barlow fonts (SIL Open Font License); and [Open-Meteo](https://open-meteo.com/) for weather data (CC BY 4.0, free for non-commercial use). Every dependency and its license is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-**License:** the original code in this repository is under the [MIT License](LICENSE). MIT was chosen because it is the license of cz2, the project this one depends on most, it is compatible with every other dependency, and it keeps reuse simple. The third-party parts keep their own licenses.
+**License:** the original code in this repository is under the [MIT License](LICENSE). MIT was chosen because it is the license of cz2, the project this one depends on most, it is compatible with every other dependency, and it keeps reuse simple. This license covers the original code in this repository. It does not cover the third-party software and data described in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which keep their own licenses.
 
 ## Development
 

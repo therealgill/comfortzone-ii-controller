@@ -521,7 +521,7 @@ CONTROL_HELP = {
     "s_mode": "s_mode", "s_fan": "s_fan", "s_all": "s_all", "s_apply": "s_apply",
     "t_sync": "t_sync", "t_day": "t_set", "t_time": "t_set", "t_set": "t_set",
     "scn_new": "scn_edit", "scn_name": "scn_name", "scn_mode": "scn_mode", "scn_for": "scn_for", "scn_save": "scn_save", "scn_del": "scn_save",
-    "h_zone": "h_zone", "h_out": "h_out", "h_days": "h_days", "e_open": "e_open", "e_price": "e_price", "e_peak_s": "e_peak_s",
+    "h_zall": "h_zone", "h_znone": "h_zone", "h_out": "h_out", "h_days": "h_days", "e_open": "e_open", "e_price": "e_price", "e_peak_s": "e_peak_s",
     "e_peak_e": "e_peak_e", "e_peak_p": "e_peak_p", "e_kw_cool": "e_kw_cool", "e_kw_heat": "e_kw_heat", "e_kw_fan": "e_kw_fan",
     "e_aux_fuel": "e_aux_fuel", "e_kw_aux": "e_kw_aux", "e_therms": "e_therms", "e_price_therm": "e_price_therm", "e_save": "e_save",
     "f_reset": "f_reset", "h_export": "h_export",

@@ -246,7 +246,21 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .holdfor{min-height:36px;padding:0 6px;border:1px solid var(--rule);border-radius:99px;background:transparent;font-size:15px;cursor:pointer}
 .scz{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:end}
 .scz .row{min-height:44px}
-.chart .band-s{fill:var(--cool-ink);opacity:.14}.chart .tline{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.chart .zb{opacity:.16;transition:opacity .12s}.chart .zl{fill:none;stroke-width:2.4;stroke-linejoin:round;transition:opacity .12s,stroke-width .12s}
+.chart .zdot{display:none;stroke:var(--sheet);stroke-width:2}.chart.hov .zdot{display:block}
+.chart.hov-any .zg:not(.inband):not(.online) .zb{opacity:.05}.chart.hov-any .zg:not(.inband):not(.online) .zl{opacity:.3}
+.chart .zg.inband .zb{opacity:.3}.chart .zg.online .zl{stroke-width:4.2}
+.chart .curh{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
+:root{--z1:#5aa9ff;--z2:#f5b041;--z3:#5ad6a0;--z4:#f07fb8;--z5:#a995ff;--z6:#ff8a65;--z7:#4fd8e0;--z8:#b8d94f}
+:root[data-theme=light]{--z1:#1f6fd1;--z2:#9c5a00;--z3:#14804f;--z4:#c2257a;--z5:#5b44d1;--z6:#c64a1f;--z7:#0c7f8a;--z8:#587309}
+.hz{flex-basis:100%}.hz .hzh{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:14px;margin-bottom:6px}.hz .hzh .hzall{margin-left:auto}
+.zpills{display:flex;flex-wrap:wrap;gap:8px}
+.zpick{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:99px;border:2px solid var(--zc);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.zpick i{width:14px;height:14px;border-radius:50%;border:2px solid var(--zc);display:inline-block}
+.zpick[aria-pressed=true]{background:color-mix(in srgb,var(--zc) 22%,transparent)}.zpick[aria-pressed=true] i{background:var(--zc)}
+.zpick[aria-pressed=false]{border-color:var(--rule);color:var(--ink2)}.zpick[aria-pressed=false] i{border-color:var(--ink2)}
+.zhr{display:flex;flex-wrap:wrap;gap:2px 16px}.zhr .zt{flex-basis:100%}.zhr .zr{white-space:nowrap;color:var(--ink2)}.zhr .zr i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--zc)}
+.zhr .zr.hit{color:var(--ink);font-weight:600}.zhr .zr em{font-style:normal;font-weight:500;font-size:13px;color:var(--ink2);margin-left:4px}
 .chart .rline{fill:none;stroke-width:1.8;stroke-dasharray:5 3}.chart .r0{stroke:var(--flame-ink)}.chart .r1{stroke:var(--cool-ink)}.chart .r2{stroke:var(--ok)}
 .chart .oline{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:2 4}
 .chart .run-cool{fill:var(--cool)}.chart .run-heat{fill:var(--flame)}.chart .run-aux{fill:var(--alert)}
@@ -353,19 +367,19 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
       <span class="pw"><button class="pill" data-hr="6" aria-pressed="false">6 hours</button></span>
       <span class="pw"><button class="pill" data-hr="24" aria-pressed="true">24 hours</button></span>
       <span class="pw"><button class="pill" data-hr="168" aria-pressed="false">7 days</button></span><button type="button" class="help" data-help="h_range" aria-label="More info" aria-expanded="false">?</button>
-      <label class="f"><span>Zone<button type="button" class="help" data-help="h_zone" aria-label="More info" aria-expanded="false">?</button></span><select id="h_zone"></select></label>
+      <div class="hz"><div class="hzh"><span>Zones to chart</span><button type="button" class="help" data-help="h_zone" aria-label="More info" aria-expanded="false">?</button><span class="hzall"><button type="button" class="btn quiet" id="h_zall" style="min-height:32px">All</button><button type="button" class="btn quiet" id="h_znone" style="min-height:32px">None</button></span></div><div class="zpills" id="h_zones" role="group" aria-label="Zones to chart"></div></div>
       <label class="row" style="align-self:flex-end;min-height:44px"><input type="checkbox" class="switch" id="h_out"> Show outdoor<button type="button" class="help" data-help="h_out" aria-label="More info" aria-expanded="false">?</button></label>
       <label class="f"><span>Export<button type="button" class="help" data-help="h_export" aria-label="More info" aria-expanded="false">?</button></span>
         <select id="h_export"><option value="">Choose a format…</option>
-          <optgroup label="This zone, as data"><option value="json">JSON (every detail)</option><option value="csv">CSV (opens in Excel)</option><option value="xlsx">Excel workbook (.xlsx)</option><option value="pdf">PDF report</option></optgroup>
+          <optgroup label="Selected zones, as data" id="h_selgrp"><option value="json">JSON (every detail)</option><option value="csv">CSV (opens in Excel)</option><option value="xlsx">Excel workbook (.xlsx)</option><option value="pdf">PDF report</option></optgroup>
           <optgroup label="All zones, as data"><option value="json-all">JSON, all zones</option><option value="csv-all">CSV, all zones</option><option value="xlsx-all">Excel workbook, all zones</option><option value="pdf-all">PDF report, all zones</option></optgroup>
           <optgroup label="The chart"><option value="png">PNG image</option><option value="svg">SVG image</option><option value="html">HTML report</option></optgroup>
           <optgroup label="Run time table"><option value="rt-csv">Run time, CSV</option><option value="rt-json">Run time, JSON</option><option value="rt-xlsx">Run time, Excel</option></optgroup>
         </select></label>
     </div>
     <div class="chartwrap" id="hchart"></div>
-    <p class="mut pad" id="hread" aria-live="off">Move over the chart for exact values, including the outside temperature.</p>
-    <p class="mut pad" style="padding-top:0">Solid line: room temperature. Shaded band: heat to cool setpoints. Dashed lines: room sensors and outdoor. Bars along the bottom: equipment running (blue cooling, orange heating, red backup heat).<button type="button" class="help" data-help="h_chart" aria-label="More info" aria-expanded="false">?</button></p>
+    <p class="mut pad zhr" id="hread" aria-live="off">Move over the chart for exact values, the outside temperature, and which zones' bands and lines are under the pointer.</p>
+    <p class="mut pad" style="padding-top:0">One colored line per zone is its room temperature, and the tinted band of the same color is its heat to cool setpoints. Dashed lines: room sensors (when one zone is charted) and outdoor. Bars along the bottom: equipment running (blue cooling, orange heating, red backup heat).<button type="button" class="help" data-help="h_chart" aria-label="More info" aria-expanded="false">?</button></p>
   </div>
   <h2 class="h2">Run time and cost<button type="button" class="help" data-help="runtime" aria-label="More info" aria-expanded="false">?</button></h2>
   <div class="sheetbg">
@@ -848,12 +862,12 @@ const HELP = {
   scn_for: ["For a scene that is on hold: how long to keep it before returning the zones to their schedules. Until released means no timer.", "scene-editor"],
   scn_zones: ["Tick the zones the scene changes and set their heat and cool. Zones you leave unticked are not touched. Values must be inside your limits.", "scene-editor"],
   scn_save: ["Save scene stores it. Cancel closes without saving. Delete (shown when editing) removes the scene.", "scene-editor"],
-  hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Move over the chart for the exact reading at that time: room temperature, heat and cool setpoints, the outside temperature and any room sensors. Samples are kept for 90 days by default.", "history"],
+  hist: ["Charts of what the house did: temperatures, setpoints and when the equipment ran. Move over the chart for the exact reading at that time: each zone's temperature and setpoints, the outside temperature and any room sensors. The zones whose band or line is under the pointer are highlighted. Samples are kept for 90 days by default.", "history"],
   h_range: ["How far back the chart goes: 6 hours, 24 hours or 7 days.", "history"],
-  h_zone: ["Which zone to chart. Room sensors linked to the zone are drawn with it.", "history"],
-  h_export: ["Download what the chart shows. JSON and CSV are the full saved readings (every 5 minutes, not just the drawn points) for this zone or all zones. Excel is a workbook (a sheet and chart per zone, plus run time) and PDF is a printable report. PNG and SVG are pictures of the chart, and HTML is a one-file report with the chart and a data table. The run time table has its own CSV and JSON.", "history-export"],
+  h_zone: ["Tap the zone names to choose which zones are on the chart. Each zone has its own color for its line and its tinted setpoint band. All and None switch every zone on or off. Room sensors are drawn only when exactly one zone is shown. The Export menu follows this choice.", "history"],
+  h_export: ["Download what the chart shows. JSON and CSV are the full saved readings (every 5 minutes, not just the drawn points) for the selected zones or all zones. Excel is a workbook (a sheet and chart per zone, plus run time) and PDF is a printable report. PNG and SVG are pictures of the chart, and HTML is a one-file report with the chart and a data table. The run time table has its own CSV and JSON.", "history-export"],
   h_out: ["Adds the outdoor temperature as a faint dashed line. It can stretch the scale, so it is off by default.", "history"],
-  h_chart: ["Reading the chart: the solid line is the room temperature, the shaded band is the heat-to-cool range the zone is aiming for, and the bars along the bottom show equipment running.", "history"],
+  h_chart: ["Reading the chart: each zone's solid line is its room temperature, the band of the same color is the heat-to-cool range it is aiming for, and the bars along the bottom show equipment running. Where bands overlap, move the pointer over the spot: the zones whose band or line is there are emphasized and listed under the chart.", "history"],
   runtime: ["Hours each kind of equipment ran per day, as reported by the panel, and an estimated cost if you have entered your rates. These are estimates, not a meter reading.", "runtime"],
   h_days: ["How many days to list.", "runtime"],
   e_open: ["Enter your electricity and gas prices and the power the equipment uses so the table can estimate cost. Without them it shows hours only.", "cost-settings"],
@@ -1382,42 +1396,95 @@ $("#f_reset").onclick = () => act(() => api("/api/filter/reset", {}), "Filter co
 
 // ---------- history ----------
 let hist = {hours: 24}, hdata = null, rdata = null;
-function histZones() { const z = $("#h_zone"); if (snap && z.options.length !== snap.zone_names.length) z.innerHTML = snap.zone_names.map((n, i) => `<option value="${i + 1}">${esc(n)}</option>`).join(""); }
+const HZ_KEY = "czii-hist-zones";
+let histSel = null, hseq = 0;                      // zones shown on the chart; all of them until you choose otherwise
+const zcol = n => `var(--z${(n - 1) % 8 + 1})`;
+function histInit() {
+  if (histSel || !snap) return;
+  const n = snap.zone_names.length; let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(HZ_KEY)); } catch (e) {}
+  histSel = new Set(Array.isArray(saved) ? saved.filter(z => Number.isInteger(z) && z >= 1 && z <= n) : [...Array(n)].map((_, i) => i + 1));
+}
+const histList = () => histSel ? [...histSel].sort((a, b) => a - b) : [];
+function histZones() {
+  if (!snap) return; histInit();
+  $("#h_zones").innerHTML = snap.zone_names.map((nm, i) => `<button type="button" class="zpick" style="--zc:${zcol(i + 1)}" aria-pressed="${histSel.has(i + 1)}" data-hz="${i + 1}"><i></i>${esc(nm)}</button>`).join("");
+  $("#h_selgrp").label = histSel.size === 1 ? "This zone, as data" : "Selected zones, as data";
+}
+function histPick(next) { histSel = next; try { localStorage.setItem(HZ_KEY, JSON.stringify(histList())); } catch (e) {} loadHistory(); }
+$("#h_zones").onclick = e => { const b = e.target.closest("[data-hz]"); if (!b) return; const n = +b.dataset.hz, s = new Set(histSel); s.has(n) ? s.delete(n) : s.add(n); histPick(s); };
+$("#h_zall").onclick = () => histPick(new Set(snap.zone_names.map((_, i) => i + 1)));
+$("#h_znone").onclick = () => histPick(new Set());
 async function loadHistory() {
-  histZones();
-  try { hdata = await api(`/api/history?hours=${hist.hours}&zone=${$("#h_zone").value || 1}`); rdata = await api(`/api/runtime?days=${$("#h_days").value}`); }
+  histZones(); const my = ++hseq;
+  try {
+    const list = await Promise.all(histList().map(z => api(`/api/history?hours=${hist.hours}&zone=${z}`)));
+    const r = await api(`/api/runtime?days=${$("#h_days").value}`);
+    if (my !== hseq) return;                       // a newer choice is already loading
+    hdata = {list}; rdata = r;
+  }
   catch (e) { return toast(e.message, true); }
   drawHistory(); drawRuntime();
 }
 document.querySelectorAll("[data-hr]").forEach(b => b.onclick = () => { hist.hours = +b.dataset.hr; document.querySelectorAll("[data-hr]").forEach(x => x.setAttribute("aria-pressed", x === b)); loadHistory(); });
-$("#h_zone").onchange = loadHistory; $("#h_days").onchange = loadHistory; $("#h_out").onchange = drawHistory;
+$("#h_days").onchange = loadHistory; $("#h_out").onchange = drawHistory;
 function drawHistory() {
-  const d = hdata, box = $("#hchart"); if (!d) return;
-  const pts = d.zone.filter(p => p[1] != null);
-  if (pts.length < 2) { box.innerHTML = `<p class="mut" style="padding:12px">Not enough readings yet. A sample is saved every few minutes once the panel is being read.</p>`; return; }
-  const W = Math.max(300, (box.clientWidth || 640) - 16), H = 250, pl = 34, pr = 10, pt = 12, pb = 40, t0 = d.zone[0][0], t1 = Math.max(Date.now() / 1000, d.zone[d.zone.length - 1][0]), tt0 = Math.min(t0, t1 - hist.hours * 3600);
-  const out = $("#h_out").checked ? d.outside : [], rooms = Object.entries(d.rooms).filter(([, v]) => v.length > 1).slice(0, 3);
-  const vals = pts.map(p => p[1]).concat(pts.map(p => p[2]).filter(v => v != null), pts.map(p => p[3]).filter(v => v != null), out.map(p => p[1]), ...rooms.map(([, v]) => v.map(p => p[1])));
+  const box = $("#hchart"); if (!hdata) return;
+  if (!hdata.list.length) { box.innerHTML = `<p class="mut" style="padding:12px">Choose at least one zone above to see its history.</p>`; $("#hread").textContent = ""; return; }
+  const L = hdata.list.map(d => ({d, n: d.zone_n, name: zname(d.zone_n), pts: d.zone.filter(p => p[1] != null)})).filter(z => z.pts.length > 1);
+  if (!L.length) { box.innerHTML = `<p class="mut" style="padding:12px">Not enough readings yet. A sample is saved every few minutes once the panel is being read.</p>`; return; }
+  const one = L.length === 1, d0 = L[0].d;
+  const W = Math.max(300, (box.clientWidth || 640) - 16), H = 250, pl = 34, pr = 10, pt = 12, pb = 40;
+  const t0 = Math.min(...L.map(z => z.d.zone[0][0])), t1 = Math.max(Date.now() / 1000, ...L.map(z => z.d.zone[z.d.zone.length - 1][0])), tt0 = Math.min(t0, t1 - hist.hours * 3600);
+  const out = $("#h_out").checked ? d0.outside : [], rooms = one ? Object.entries(d0.rooms).filter(([, v]) => v.length > 1).slice(0, 3) : [];
+  const vals = L.flatMap(z => z.pts.flatMap(p => [p[1], p[2], p[3]]).filter(v => v != null)).concat(out.map(p => p[1]), ...rooms.map(([, v]) => v.map(p => p[1])));
   const lo = Math.floor(Math.min(...vals) / 5) * 5 - 2, hi = Math.ceil(Math.max(...vals) / 5) * 5 + 2;
-  const X = t => pl + (t - tt0) / (t1 - tt0) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const X = t => pl + (t - tt0) / (t1 - tt0) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb), V = y => hi - (y - pt) / (H - pt - pb) * (hi - lo);
   const path = a => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-  const hv = pts.filter(p => p[2] != null && p[3] != null);
-  const band = hv.length > 1 ? "M" + hv.map(p => X(p[0]).toFixed(1) + " " + Y(p[3]).toFixed(1)).join("L") + "L" + hv.slice().reverse().map(p => X(p[0]).toFixed(1) + " " + Y(p[2]).toFixed(1)).join("L") + "Z" : "";
+  const bandOf = pts => { const hv = pts.filter(p => p[2] != null && p[3] != null);
+    return hv.length > 1 ? "M" + hv.map(p => X(p[0]).toFixed(1) + " " + Y(p[3]).toFixed(1)).join("L") + "L" + hv.slice().reverse().map(p => X(p[0]).toFixed(1) + " " + Y(p[2]).toFixed(1)).join("L") + "Z" : ""; };
   let grid = ""; const step = hi - lo > 40 ? 10 : 5; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) grid += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v}°</text>`;
   let xl = ""; const n = 5; for (let i = 0; i <= n; i++) { const t = tt0 + (t1 - tt0) * i / n, dd = new Date(t * 1000);
     xl += `<text x="${X(t)}" y="${H - 22}" text-anchor="${i === 0 ? "start" : i === n ? "end" : "middle"}">${hist.hours <= 24 ? dd.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) : dd.toLocaleDateString([], {weekday: "short", hour: "numeric"})}</text>`; }
-  const runs = d.runs.map(r => `<rect class="run-${r[2]}" x="${X(Math.max(r[0], tt0))}" y="${H - 12}" width="${Math.max(2, X(r[1]) - X(Math.max(r[0], tt0)) + 3)}" height="6" rx="2"/>`).join("");
-  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperature history for ${esc(zname(d.zone_n))}"><g class="grid">${grid}</g>${xl}<path class="band-s" d="${band}"/>
-    ${out.length > 1 ? `<path class="oline" d="${path(out)}"/>` : ""}${rooms.map(([k, v], i) => `<path class="rline r${i}" d="${path(v)}"/>`).join("")}<path class="tline" d="${path(pts)}"/>${runs}<line class="cur" id="hcur" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/></svg>`;
+  const runs = d0.runs.map(r => `<rect class="run-${r[2]}" x="${X(Math.max(r[0], tt0))}" y="${H - 12}" width="${Math.max(2, X(r[1]) - X(Math.max(r[0], tt0)) + 3)}" height="6" rx="2"/>`).join("");
+  const zg = L.map(z => `<g class="zg" data-zn="${z.n}"><path class="zb" d="${bandOf(z.pts)}" fill="${zcol(z.n)}"/><path class="zl" d="${path(z.pts)}" stroke="${zcol(z.n)}"/></g>`).join("");
+  const dots = L.map(z => `<circle class="zdot" data-zn="${z.n}" r="4.5" cx="-9" cy="-9" fill="${zcol(z.n)}"/>`).join("");
+  box.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperature history for ${esc(L.map(z => z.name).join(", "))}"><g class="grid">${grid}</g>${xl}${zg}
+    ${out.length > 1 ? `<path class="oline" d="${path(out)}"/>` : ""}${rooms.map(([k, v], i) => `<path class="rline r${i}" d="${path(v)}"/>`).join("")}${runs}<line class="cur" id="hcur" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/><line class="curh" id="hcurh" x1="${pl}" x2="${W - pr}" y1="-9" y2="-9"/>${dots}</svg>`;
   const svg = box.querySelector("svg"), fmt = t => new Date(t * 1000).toLocaleString([], {weekday: "short", hour: "numeric", minute: "2-digit"});
-  const move = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width), t = tt0 + (x - pl) / (W - pl - pr) * (t1 - tt0);
-    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+  const near = (a, t) => { let b = a[0]; for (const p of a) if (Math.abs(p[0] - t) < Math.abs(b[0] - t)) b = p; return b; };
+  const r1 = v => Math.round(v * 10) / 10;
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), k = W / r.width, x = (ev.clientX - r.left) * k, y = (ev.clientY - r.top) * k, t = tt0 + (x - pl) / (W - pl - pr) * (t1 - tt0);
+    const inPlot = y >= pt && y <= H - pb, v = inPlot ? V(y) : null;
+    const best = near(L[0].pts, t);
     $("#hcur").setAttribute("x1", X(best[0])); $("#hcur").setAttribute("x2", X(best[0]));
-    const rr = rooms.map(([k, v]) => { let b = v[0]; for (const p of v) if (Math.abs(p[0] - best[0]) < Math.abs(b[0] - best[0])) b = p; return `${esc(d.sensors[k] || k)} ${b[1].toFixed(1)}°`; });
-    let ob = null; for (const p of d.outside) if (!ob || Math.abs(p[0] - best[0]) < Math.abs(ob[0] - best[0])) ob = p;       // nearest outdoor reading, whether or not its line is shown
-    const outside = ob && Math.abs(ob[0] - best[0]) <= 3600 ? `, outside ${Math.round(ob[1] * 10) / 10}°` : "";
-    $("#hread").innerHTML = `${esc(fmt(best[0]))}: ${Math.round(best[1] * 10) / 10}°` + (best[2] != null ? `, heat ${best[2]}°, cool ${best[3]}°` : "") + outside + (rr.length ? ", " + rr.join(", ") : ""); };
+    $("#hcurh").setAttribute("y1", inPlot ? y : -9); $("#hcurh").setAttribute("y2", inPlot ? y : -9);
+    // which zones are under the pointer: inside a zone's heat-to-cool band, or within a few pixels of its line
+    const rows = L.map(z => { const p = near(z.pts, t);
+      const band = v != null && p[2] != null && p[3] != null && v >= p[2] && v <= p[3], line = v != null && Math.abs(Y(p[1]) - y) <= 10 * k;
+      return {z, p, band, line}; });
+    const any = rows.some(w => w.band || w.line);
+    svg.classList.add("hov"); svg.classList.toggle("hov-any", any);
+    svg.querySelectorAll(".zg").forEach(g => { const w = rows.find(q => q.z.n === +g.dataset.zn); g.classList.toggle("inband", w.band); g.classList.toggle("online", w.line); });
+    svg.querySelectorAll(".zdot").forEach(c => { const w = rows.find(q => q.z.n === +c.dataset.zn); c.setAttribute("cx", X(w.p[0])); c.setAttribute("cy", Y(w.p[1])); });
+    const rr = rooms.map(([kk, vv]) => `${esc(d0.sensors[kk] || kk)} ${near(vv, best[0])[1].toFixed(1)}°`);
+    let ob = null; for (const p of d0.outside) if (!ob || Math.abs(p[0] - best[0]) < Math.abs(ob[0] - best[0])) ob = p;       // nearest outdoor reading, whether or not its line is shown
+    const outside = ob && Math.abs(ob[0] - best[0]) <= 3600 ? `outside ${r1(ob[1])}°` : "";
+    const tag = w => w.band && w.line ? "band and line" : w.band ? "band" : w.line ? "line" : "";
+    $("#hread").innerHTML = `<span class="zt"><b>${esc(fmt(best[0]))}</b>${v != null ? ` · pointer at ${v.toFixed(1)}°` : ""}</span>` +
+      rows.map(w => `<span class="zr${w.band || w.line ? " hit" : ""}" style="--zc:${zcol(w.z.n)}"><i></i>${esc(w.z.name)} ${r1(w.p[1])}°${w.p[2] != null ? ` (heat ${w.p[2]}°, cool ${w.p[3]}°)` : ""}${tag(w) ? `<em>${tag(w)}</em>` : ""}</span>`).join("") +
+      (outside ? `<span class="zr">${outside}</span>` : "") + rr.map(q => `<span class="zr">${q}</span>`).join("");
+  };
   svg.onpointermove = move; svg.onpointerdown = move;
+  svg.onpointerleave = () => hoverOff(svg);
+}
+// back to the plain chart: no highlight, no crosshair
+function hoverOff(svg) {
+  svg = svg || document.querySelector("#hchart svg"); if (!svg) return;
+  svg.classList.remove("hov", "hov-any");
+  svg.querySelectorAll(".zg").forEach(g => g.classList.remove("inband", "online"));
+  const c = svg.querySelector("#hcur"), h = svg.querySelector("#hcurh"); if (c) { c.setAttribute("x1", -9); c.setAttribute("x2", -9); } if (h) { h.setAttribute("y1", -9); h.setAttribute("y2", -9); }
 }
 // ---------- export ----------
 const saveBlob = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); };
@@ -1436,22 +1503,25 @@ async function fetchBlob(url) {
 // markup, because the page's stylesheet will not be there when the file is opened elsewhere.
 function chartSvg(title) {
   const src = $("#hchart svg"); if (!src) throw new Error("There is no chart to export yet.");
+  hoverOff(src);
   const copy = src.cloneNode(true), from = src.querySelectorAll("*"), to = copy.querySelectorAll("*");
   const props = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linejoin", "opacity", "font-size", "font-weight", "text-anchor", "paint-order"];
   from.forEach((el, i) => { const cs = getComputedStyle(el);
     to[i].setAttribute("style", props.map(p => `${p}:${cs.getPropertyValue(p)}`).join(";") + ";font-family:Arial,Helvetica,sans-serif"); to[i].removeAttribute("class"); });
-  copy.querySelectorAll("line[id=hcur]").forEach(e => e.remove());
-  const vb = src.viewBox.baseVal, W = vb.width, H = vb.height, top = 34, bottom = 30;
+  copy.querySelectorAll("#hcur,#hcurh,.zdot").forEach(e => e.remove());
+  const vb = src.viewBox.baseVal, W = vb.width, H = vb.height, top = 34, bottom = 52;
   const bg = getComputedStyle($(".sheetbg")).backgroundColor, ink = getComputedStyle(document.body).color;
   const sw = (x, c, t) => `<rect x="${x}" y="${H + top + 8}" width="14" height="6" rx="2" fill="${c}"/><text x="${x + 20}" y="${H + top + 15}" font-size="12" fill="${ink}" font-family="Arial,Helvetica,sans-serif">${t}</text>`;
   const cs = n => getComputedStyle(document.body).getPropertyValue(n) || "#888";
   copy.removeAttribute("class"); copy.setAttribute("x", 0); copy.setAttribute("y", top); copy.setAttribute("width", W); copy.setAttribute("height", H);
   const inner = new XMLSerializer().serializeToString(copy);
+  let zx = 12; const zleg = histList().map(n => { const c = getComputedStyle(document.documentElement).getPropertyValue("--z" + ((n - 1) % 8 + 1)).trim(), t = zname(n), x = zx; zx += 34 + t.length * 7;
+    return `<circle cx="${x + 6}" cy="${H + top + 36}" r="6" fill="${c}"/><text x="${x + 18}" y="${H + top + 40}" font-size="12" fill="${ink}" font-family="Arial,Helvetica,sans-serif">${esc(t)}</text>`; }).join("");
   const w = Math.round(W), h = Math.round(H + top + bottom);
   return {w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${bg}"/>
 <text x="12" y="22" font-size="15" font-weight="700" fill="${ink}" font-family="Arial,Helvetica,sans-serif">${esc(title)}</text>${inner}
-${sw(12, cs("--cool").trim() || "#38b6d8", "cooling")}${sw(92, cs("--flame").trim() || "#f2a413", "heating")}${sw(172, cs("--alert").trim() || "#ff8a7a", "backup heat")}
-<text x="${w - 12}" y="${H + top + 15}" text-anchor="end" font-size="11" fill="${ink}" opacity=".7" font-family="Arial,Helvetica,sans-serif">Solid: room temperature. Band: heat to cool setpoints.</text></svg>`};
+${zleg}${sw(12, cs("--cool").trim() || "#38b6d8", "cooling")}${sw(92, cs("--flame").trim() || "#f2a413", "heating")}${sw(172, cs("--alert").trim() || "#ff8a7a", "backup heat")}
+<text x="${w - 12}" y="${H + top + 15}" text-anchor="end" font-size="11" fill="${ink}" opacity=".7" font-family="Arial,Helvetica,sans-serif">Line: room temperature. Tinted band: heat to cool setpoints.</text></svg>`};
 }
 async function svgToPng({w, h, svg}) {
   const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml;charset=utf-8"}));
@@ -1479,9 +1549,11 @@ ${chart.svg}
 }
 $("#h_export").onchange = async e => {
   const kind = e.target.value; e.target.value = ""; if (!kind) return;
-  const zn = +($("#h_zone").value || 1), zl = slugOf(zname(zn)), hrs = hist.hours, days = $("#h_days").value;
+  const sel = histList(), nz = snap.zone_names.length, hrs = hist.hours, days = $("#h_days").value;
+  const zarg = sel.join(","), zl = sel.length === 1 ? slugOf(zname(sel[0])) : sel.length === nz ? "all-zones" : "selected-zones";
+  if (!kind.startsWith("rt-") && !kind.endsWith("-all") && !sel.length) return toast("Choose at least one zone to export.", true);
   const nw = new Date(), p2 = v => String(v).padStart(2, "0"), stamp = `${nw.getFullYear()}${p2(nw.getMonth() + 1)}${p2(nw.getDate())}-${p2(nw.getHours())}${p2(nw.getMinutes())}`;
-  const base = `comfortzone-${zl}-${hrs}h-${stamp}`, title = `${zname(zn)}: last ${hrs >= 48 ? Math.round(hrs / 24) + " days" : hrs + " hours"}`;
+  const base = `comfortzone-${zl}-${hrs}h-${stamp}`, title = `${sel.length === 1 ? zname(sel[0]) : sel.length <= 3 ? sel.map(zname).join(", ") : sel.length + " zones"}: last ${hrs >= 48 ? Math.round(hrs / 24) + " days" : hrs + " hours"}`;
   toast("Preparing the export…", false, true);
   try {
     let name;
@@ -1489,16 +1561,16 @@ $("#h_export").onchange = async e => {
     if (bin[fm] || kind === "rt-xlsx") {
       const all = kind.endsWith("-all"), rt = kind === "rt-xlsx", f = rt ? "xlsx" : fm;
       name = rt ? `comfortzone-runtime-${days}d-${stamp}.xlsx` : `comfortzone-${all ? "all-zones" : zl}-${hrs}h-${stamp}.${f}`;
-      saveBlob(await fetchBlob(rt ? `/api/history/export?dataset=runtime&format=xlsx&days=${days}` : `/api/history/export?format=${f}&zone=${all ? "all" : zn}&hours=${hrs}`), name);
+      saveBlob(await fetchBlob(rt ? `/api/history/export?dataset=runtime&format=xlsx&days=${days}` : `/api/history/export?format=${f}&zone=${all ? "all" : zarg}&hours=${hrs}`), name);
     }
-    else if (kind === "json" || kind === "csv") { name = base + "." + kind; saveBlob(new Blob([await fetchText(`/api/history/export?format=${kind}&zone=${zn}&hours=${hrs}`)], {type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
+    else if (kind === "json" || kind === "csv") { name = base + "." + kind; saveBlob(new Blob([await fetchText(`/api/history/export?format=${kind}&zone=${zarg}&hours=${hrs}`)], {type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
     else if (kind.endsWith("-all")) { const f = kind.slice(0, 3) === "csv" ? "csv" : "json"; name = `comfortzone-all-zones-${hrs}h-${stamp}.${f}`; saveBlob(new Blob([await fetchText(`/api/history/export?format=${f}&zone=all&hours=${hrs}`)], {type: f === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
     else if (kind.startsWith("rt-")) { const f = kind.slice(3); name = `comfortzone-runtime-${days}d-${stamp}.${f}`; saveBlob(new Blob([await fetchText(`/api/history/export?dataset=runtime&format=${f}&days=${days}`)], {type: f === "csv" ? "text/csv;charset=utf-8" : "application/json"}), name); }
     else {
       const chart = chartSvg(title);
       if (kind === "svg") { name = base + ".svg"; saveBlob(new Blob([chart.svg], {type: "image/svg+xml"}), name); }
       else if (kind === "png") { name = base + ".png"; saveBlob(await svgToPng(chart), name); }
-      else { name = base + ".html"; const ex = JSON.parse(await fetchText(`/api/history/export?format=json&zone=${zn}&hours=${hrs}`)); saveBlob(new Blob([htmlReport(ex, chart, title)], {type: "text/html;charset=utf-8"}), name); }
+      else { name = base + ".html"; const ex = JSON.parse(await fetchText(`/api/history/export?format=json&zone=${zarg}&hours=${hrs}`)); saveBlob(new Blob([htmlReport(ex, chart, title)], {type: "text/html;charset=utf-8"}), name); }
     }
     toast("Saved " + name);
   } catch (er) { toast(er.message, true); }

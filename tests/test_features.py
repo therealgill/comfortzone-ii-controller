@@ -721,3 +721,18 @@ def test_old_no_sensor_minus_one_is_not_reported_as_an_outdoor_temperature(env):
     assert [p[1] for p in s["outside"] if now - 1000 <= p[0] <= now - 200] == [52.0]
     ex = c.export_history(1, 1)
     assert [p["outdoor"] for p in ex["points"] if now - 1000 <= p["epoch"] <= now - 200] == [None, None, 52.0]
+
+
+def test_export_accepts_a_list_of_zones(env):
+    c = make(env); c.poll_once(); _seed_history(c)
+    ex = c.export_history(1, "3,1")
+    assert [z["n"] for z in ex["meta"]["zones"]] == [1, 3] and {p["zone"] for p in ex["points"]} == {1, 3}
+    cl = m.create_app(c).test_client()
+    two = cl.get("/api/history/export?format=json&zone=2,4&hours=1")
+    assert two.status_code == 200 and "selected-zones" in two.headers["Content-Disposition"]
+    assert {p["zone"] for p in two.get_json()["points"]} == {2, 4}
+    one = cl.get("/api/history/export?format=csv&zone=2&hours=1")
+    assert "selected-zones" not in one.headers["Content-Disposition"]
+    for bad in ("zone=1,9", "zone=1,x", "zone=1,,2"):
+        assert cl.get("/api/history/export?format=json&hours=1&" + bad).status_code == 400, bad
+    assert cl.get("/api/history/export?format=xlsx&zone=1,2&hours=2").data[:2] == b"PK"

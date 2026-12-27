@@ -802,7 +802,9 @@ class Controller:
         n = self.panel.zone_count
         if zones in ("all", "ALL", None):
             return list(range(1, n + 1))
-        if isinstance(zones, (int, str)) and not isinstance(zones, bool):
+        if isinstance(zones, str) and "," in zones:
+            zones = [z.strip() for z in zones.split(",")]       # "1,3,4": several zones
+        elif isinstance(zones, (int, str)) and not isinstance(zones, bool):
             zones = [zones]
         out = []
         for z in zones:
@@ -1195,10 +1197,10 @@ class Controller:
         return out
 
     def export_history(self, hours, zone):
-        """Full-resolution history for download. zone is a zone number or "all"."""
+        """Full-resolution history for download. zone is a zone number, a list such as "1,3", or "all"."""
         hours = max(1, min(int(hours), 24 * 90))
         names = self.panel.zone_names
-        zones = list(range(1, len(names) + 1)) if str(zone).lower() == "all" else [self._zones_arg(zone)[0]]
+        zones = list(range(1, len(names) + 1)) if str(zone).lower() == "all" else sorted(self._zones_arg(zone))
         sensors = []
         for z in zones:
             sensors += [s for s in self.sensors.for_zone(z) if s not in sensors]
@@ -1984,7 +1986,7 @@ def create_app(ctl):
 
     @app.get("/api/history/export")
     def api_history_export():
-        """Full-resolution download. ?format=json|csv|xlsx|pdf  ?zone=<n>|all  ?hours=<n>  ?dataset=chart|runtime (&days=)"""
+        """Full-resolution download. ?format=json|csv|xlsx|pdf  ?zone=<n>|<n,n,...>|all  ?hours=<n>  ?dataset=chart|runtime (&days=)"""
         fmt = request.args.get("format", "json").lower()
         if fmt not in ("json", "csv", "xlsx", "pdf"):
             raise ValidationError("format must be json, csv, xlsx or pdf")
@@ -2006,7 +2008,8 @@ def create_app(ctl):
                 hours = float(request.args.get("hours", 24))
                 zone = request.args.get("zone", "1")
                 data = ctl.export_history(hours, zone)
-                label = "all-zones" if str(zone).lower() == "all" else exporters.slug(data["meta"]["zones"][0]["name"])
+                zl = data["meta"]["zones"]
+                label = "all-zones" if str(zone).lower() == "all" else exporters.slug(zl[0]["name"]) if len(zl) == 1 else "selected-zones"
                 name = f"comfortzone-{label}-{int(data['meta']['hours'])}h-{stamp}"
                 rt = ctl.runtime_summary(max(1, min(90, -(-int(data["meta"]["hours"]) // 24)))) if fmt in ("xlsx", "pdf") else None
                 body = {"json": lambda: json.dumps(data, indent=2), "csv": lambda: exporters.history_csv(data),

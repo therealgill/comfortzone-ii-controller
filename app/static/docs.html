@@ -352,10 +352,12 @@ td:first-child{white-space:nowrap}
 <p>The controller saves a reading of every zone, the outdoor temperature, the equipment state and your room sensors every 5 minutes (<code>history.sample_seconds</code>) and keeps 90 days (<code>history.days</code>) in <code>/data/history.db</code>. Nothing leaves the container.</p>
 <ul>
 <li><b>6 hours, 24 hours, 7 days:</b> how far back the chart goes.</li>
-<li><b>Zone:</b> which zone to chart. Sensors linked to that zone are drawn with it.</li>
+<li><b>Zones to chart:</b> a row of colored buttons, one per zone. Tap a zone to switch it on or off the chart, or use <b>All</b> and <b>None</b>. Every zone starts on, and your choice is remembered on this device. Each zone has its own color: a solid line for its room temperature and a band of the same color, lightly tinted, for its heat to cool setpoints.</li>
+<li><b>Room sensors:</b> the dashed lines for room sensors are drawn only when exactly one zone is on the chart. With several zones on, the chart would be too busy, so the sensors are left out; switch all but one zone off to see them. Their readings are still in the exports.</li>
 <li><b>Show outdoor:</b> adds the outdoor temperature as a faint dashed line. It can stretch the scale, so it starts off.</li>
-<li><b>Reading the chart:</b> the solid line is the room temperature, the shaded band is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running: blue for cooling, orange for heating, red for backup heat.</li>
+<li><b>Reading the chart:</b> each zone's solid line is its room temperature, the band of the same color is the heat-to-cool range the zone was aiming for, and the bars along the bottom show equipment running: blue for cooling, orange for heating, red for backup heat.</li>
 <li><b>Exact values:</b> hover (or touch) the chart to see the reading at that time under it, for example <code>Fri 12:32 PM: 68&deg;, heat 68&deg;, cool 72&deg;, outside 44&deg;</code>. It gives the room temperature, the heat and cool setpoints, the outside temperature and any room sensors. The outside temperature is shown here even when its dashed line is switched off. It is left out for times with no outdoor reading, such as history saved before the outdoor fallback existed.</li>
+<li><b>Where bands overlap:</b> with several zones their bands can sit on top of each other. Move the pointer (or touch) over the spot you are curious about. Every zone whose band contains that point, or whose line passes close to it, is emphasized on the chart while the others fade back, and the line under the chart says which: for example <code>Living 69.3&deg; (heat 69&deg;, cool 73&deg;) band</code> or <code>Guest 69&deg; line</code>. A crosshair shows the temperature at the pointer, and a dot marks each zone's reading at that time.</li>
 </ul>
 <p>This answers questions like "how fast does the Sunroom recover after a hold ends?" and "did the system keep up on Tuesday afternoon?".</p>
 </section>
@@ -388,12 +390,12 @@ td:first-child{white-space:nowrap}
 
 <section id="history-export">
 <h2>History tab: exporting</h2>
-<p>The <b>Export</b> menu on the History tab downloads what you are looking at. It uses the zone and time range chosen above the chart.</p>
+<p>The <b>Export</b> menu on the History tab downloads what you are looking at. It uses the zones and time range chosen above the chart.</p>
 <div class="tbl"><table>
 <tr><th>Choice</th><th>You get</th></tr>
-<tr><td>JSON (every detail)</td><td>Every saved reading for this zone, not just the points drawn: time, temperature, heat and cool setpoints, vents, outdoor temperature, system mode, equipment running, indoor humidity and any room sensors linked to the zone, plus a list of when equipment ran and information about the export. Good for scripts and other tools.</td></tr>
+<tr><td>JSON (every detail)</td><td>Every saved reading for the selected zones, not just the points drawn: time, temperature, heat and cool setpoints, vents, outdoor temperature, system mode, equipment running, indoor humidity and any room sensors linked to the zone, plus a list of when equipment ran and information about the export. Good for scripts and other tools.</td></tr>
 <tr><td>CSV (opens in Excel)</td><td>The same readings as a table, one row per sample, with one pair of columns per room sensor. It is saved as UTF-8 with a byte-order mark so Excel and Numbers show degree signs correctly. Text that could be mistaken for a spreadsheet formula is made safe.</td></tr>
-<tr><td>Excel workbook (.xlsx)</td><td>A workbook with a Summary sheet (low, high and average per zone), a sheet for the zone with real Excel dates, numbers, filters, a frozen header row and a line chart, and a Run time sheet. Choose <i>Excel workbook, all zones</i> for a sheet per zone.</td></tr>
+<tr><td>Excel workbook (.xlsx)</td><td>A workbook with a Summary sheet (low, high and average per zone), a sheet for the zone with real Excel dates, numbers, filters, a frozen header row and a line chart, and a Run time sheet. With several zones selected you get a sheet per zone. Choose <i>Excel workbook, all zones</i> to include every zone whatever is selected.</td></tr>
 <tr><td>PDF report</td><td>A printable report: the chart (room temperature, heat to, cool to and outdoor), the low, high and average, an hourly table of readings, and the run time and cost table. <i>PDF report, all zones</i> gives each zone its own page.</td></tr>
 <tr><td>JSON, all zones / CSV, all zones</td><td>The same, for every zone in one file (one row per zone per sample).</td></tr>
 <tr><td>PNG image</td><td>A picture of the chart with a title and legend, at twice the on-screen size. Fine for sharing or a report.</td></tr>
