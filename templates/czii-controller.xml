@@ -10,9 +10,10 @@
   <Support>https://github.com/therealgill/comfortzone-ii-controller/issues</Support>
   <Project>https://github.com/therealgill/comfortzone-ii-controller</Project>
   <Overview>Carrier ComfortZone II controller (built on cz2 by Ron Isaacson, MIT, https://github.com/ronisaacson/cz2): web UI, API, automation (away, presence, weather rules), Pushover alerts and optional MQTT/Home Assistant. Talks RS-485 through a USB adapter. USB adapter: plug it in before applying; the Serial adapter device row passes /dev/ttyUSB0 into the container (clear that row if no adapter is attached, or Docker fails to start). Starts READ_ONLY; nothing is written to the panel until you set READ_ONLY to false (which also requires WEB_USER+WEB_PASS or API_TOKEN). Also records history and run time (in /data), supports scenes, timed holds, health alerts, room sensors and many Home Assistant entities, blueprints and a generated dashboard. Help is built in: every control in the web UI has a (?) tip, and the book icon in the header (or http://[IP]:[PORT]/docs) opens the full documentation, including every setting below.</Overview>
+  <ExtraSearchTerms>thermostat hvac carrier comfortzone cz2 zoning rs485 heating cooling</ExtraSearchTerms>
   <Category>HomeAutomation: Tools:</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/unraid/czii-controller.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/templates/czii-controller.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/docs/logo/icon-512.png</Icon>
   <ExtraParams>--health-start-period=120s</ExtraParams>
   <PostArgs/>
@@ -20,7 +21,6 @@
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Build the image once on this server: cd /mnt/user/appdata/czii-controller &amp;&amp; docker build -t czii-controller:latest .</Requires>
 
   <Config Name="Web UI port" Target="8080" Default="8095" Mode="tcp" Description="Host port that opens the web UI and API. Inside the container it is always 8080. More: /docs#settings" Type="Port" Display="always" Required="true" Mask="false">8095</Config>
 
@@ -35,7 +35,7 @@
   <Config Name="CZ2_TIMEOUT" Target="CZ2_TIMEOUT" Default="90" Mode="" Description="Seconds the controller waits for the panel before giving up on a read. Leave at 90 unless you know why. More: /docs#settings" Type="Variable" Display="advanced" Required="false" Mask="false">90</Config>
   <Config Name="READ_ONLY" Target="READ_ONLY" Default="true" Mode="" Description="true = never write to the panel. Set false only after the status matches the wall thermostat. Needs a login (below) when false." Type="Variable" Display="always" Required="true" Mask="false">true</Config>
   <Config Name="POLL_SECONDS" Target="POLL_SECONDS" Default="30" Mode="" Description="How often, in seconds, to read the panel. Lower is not better: the bus is shared with the wall thermostat." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
-  <Config Name="TZ" Target="TZ" Default="America/Chicago" Mode="" Description="Time zone (used for the clock sync and time rules)." Type="Variable" Display="always" Required="true" Mask="false">America/Chicago</Config>
+  <Config Name="TZ" Target="TZ" Default="UTC" Mode="" Description="Time zone (used for the clock sync and time rules)." Type="Variable" Display="always" Required="true" Mask="false">UTC</Config>
 
   <Config Name="APP_TITLE" Target="APP_TITLE" Default="Home comfort" Mode="" Description="Name shown at the top of the web UI, in the browser tab, on the help and changelog pages and when the page is installed as an app. Up to 40 characters. More: /docs#settings" Type="Variable" Display="always" Required="false" Mask="false">Home comfort</Config>
   <Config Name="WEB_USER" Target="WEB_USER" Default="" Mode="" Description="Login name for the web UI (HTTP Basic). Needed, with the password, before READ_ONLY can be false. Use HTTPS if exposed beyond your LAN." Type="Variable" Display="always" Required="false" Mask="false"></Config>

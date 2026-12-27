@@ -64,7 +64,7 @@ The controller board has two identical RS-485 terminal blocks, each labelled **V
 2. In an Unraid terminal, download the template:
    ```
    wget -O /boot/config/plugins/dockerMan/templates-user/my-czii-controller.xml \
-     https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/unraid/czii-controller.xml
+     https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/templates/czii-controller.xml
    ```
 3. **Docker > Add Container**, choose the template **my-czii-controller** and fill in the settings. It has a **Serial adapter** device row and every setting described, and it pulls the published image `ghcr.io/therealgill/comfortzone-ii-controller`.
 4. Open `http://<unraid-ip>:8095` (the template maps 8095 to the app's 8080).

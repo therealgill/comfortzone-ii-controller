@@ -15,6 +15,21 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.16] - Unreleased
+
+Preparation for listing the app in Unraid's Community Applications. The app itself is unchanged.
+
+### Added
+- **`ca_profile.xml`** at the repo root, the maintainer profile Community Applications requires.
+- **Search terms** in the template (`ExtraSearchTerms`) so people find it by "thermostat", "hvac", "carrier" and similar.
+
+### Changed
+- **The Unraid template moved** from `unraid/` to `templates/`. The old raw URL stops working, so anyone who installed the template by `wget` should fetch the new one (the README has it). Templates already saved in Unraid keep working.
+- **Time zone default is UTC** instead of `America/Chicago`, so a new install does not assume a location.
+- **Removed the template's "Requires" note** that told people to build the image by hand. The published image is pulled automatically.
+
+---
+
 ## [3.15] - Unreleased
 
 A logo for the project, used everywhere the app shows an icon.

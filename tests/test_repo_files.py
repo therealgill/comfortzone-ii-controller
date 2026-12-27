@@ -99,19 +99,19 @@ def test_release_notes_come_from_the_changelog(tmp_path):
 
 def test_unraid_template_points_at_the_published_image_and_its_own_file():
     import xml.etree.ElementTree as ET
-    path = os.path.join(ROOT, "unraid", "czii-controller.xml")
+    path = os.path.join(ROOT, "templates", "czii-controller.xml")
     t = ET.parse(path).getroot()
     repo = t.findtext("Repository")
     assert re.fullmatch(r"ghcr\.io/[a-z0-9-]+/comfortzone-ii-controller:latest", repo), repo
     slug = repo[len("ghcr.io/"):].split(":")[0]
     assert t.findtext("Project") == f"https://github.com/{slug}" and t.findtext("Support") == f"https://github.com/{slug}/issues"
-    assert t.findtext("TemplateURL") == f"https://raw.githubusercontent.com/{slug}/main/unraid/czii-controller.xml"
+    assert t.findtext("TemplateURL") == f"https://raw.githubusercontent.com/{slug}/main/templates/czii-controller.xml"
     assert t.findtext("Name") == "czii-controller"
     names = {c.get("Name") for c in t.findall("Config")}
     assert {"APP_TITLE", "READ_ONLY", "CZ2_CONNECT", "CZ2_ZONES"} <= names
     # the README and the Compose example name the same image as the release workflow publishes
     readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    assert f"ghcr.io/{slug}" in readme and f"raw.githubusercontent.com/{slug}/main/unraid/czii-controller.xml" in readme
+    assert f"ghcr.io/{slug}" in readme and f"raw.githubusercontent.com/{slug}/main/templates/czii-controller.xml" in readme
     assert f"ghcr.io/{slug}:latest" in open(os.path.join(ROOT, "docker-compose.example.yml"), encoding="utf-8").read()
     assert "my-czii-controller.xml" not in readme.split("Building it yourself")[0].replace("templates-user/my-czii-controller.xml", "")
 
@@ -142,7 +142,21 @@ def test_logo_files_are_shipped_and_wired_in():
         assert "/assets/apple-touch-icon.png" in html and "/assets/icon-192.png" in html, page
     assert "/assets/apple-touch-icon.png" in open(os.path.join(ROOT, "app", "changelogview.py"), encoding="utf-8").read()
     # the Unraid template icon is this repo's own logo, not a borrowed one
-    tpl = ET.parse(os.path.join(ROOT, "unraid", "czii-controller.xml")).getroot()
+    tpl = ET.parse(os.path.join(ROOT, "templates", "czii-controller.xml")).getroot()
     slug = tpl.findtext("Repository")[len("ghcr.io/"):].split(":")[0]
     assert tpl.findtext("Icon") == f"https://raw.githubusercontent.com/{slug}/main/docs/logo/icon-512.png"
     assert "docs/logo/icon-512.png" in open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+
+
+def test_community_applications_files():
+    import xml.etree.ElementTree as ET
+    prof = ET.parse(os.path.join(ROOT, "ca_profile.xml")).getroot()
+    assert prof.tag == "CommunityApplications" and (prof.findtext("Profile") or "").strip()
+    assert prof.find("Github") is None, "Github is not a ca_profile.xml field"
+    tpl = ET.parse(os.path.join(ROOT, "templates", "czii-controller.xml")).getroot()
+    for tag in ("Name", "Repository", "Overview", "Support", "Project", "Category", "Icon", "TemplateURL", "ExtraSearchTerms"):
+        assert (tpl.findtext(tag) or "").strip(), tag
+    assert tpl.find("Requires") is None
+    tz = [c for c in tpl.findall("Config") if c.get("Name") == "TZ"][0]
+    assert tz.get("Default") == "UTC" and tz.text == "UTC"
+    assert not os.path.exists(os.path.join(ROOT, "unraid"))

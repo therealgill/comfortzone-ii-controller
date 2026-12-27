@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>Matthew Gill. Home-automation tinkerer who built a web UI, API and Home Assistant bridge for Carrier ComfortZone II HVAC panels, on top of the cz2 script by Ron Isaacson.</Profile>
+  <WebPage>https://github.com/therealgill/comfortzone-ii-controller</WebPage>
+  <Icon>https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/docs/logo/icon-512.png</Icon>
+</CommunityApplications>
