@@ -15,6 +15,20 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.15] - Unreleased
+
+A logo for the project, used everywhere the app shows an icon.
+
+### Added
+- **Project logo**: a glossy orange-and-blue split circle with "CZII" in white. The lettering is converted to outlines, so the SVG needs no font. It is in the repo under `docs/logo/` (`logo.svg`, `icon-512.png` and a 1280×640 `social-preview.png` for the GitHub repository card) and shown at the top of the README.
+- **App icons**: PNG icons (192, 512, a maskable 512 and an Apple touch icon) next to the SVG, so installing the app to a phone home screen shows the logo instead of a generic tile. The web manifest and the page headers list them.
+
+### Changed
+- **The Unraid template icon** is the new logo, hosted in this repo, instead of a borrowed Home Assistant icon.
+- **The app icon and favicon** (`/assets/icon.svg`) are the new logo.
+
+---
+
 ## [3.14] - 2026-12-26
 
 A small release that only changes how the project is built. The app itself is the same as 3.13.

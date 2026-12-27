@@ -114,3 +114,35 @@ def test_unraid_template_points_at_the_published_image_and_its_own_file():
     assert f"ghcr.io/{slug}" in readme and f"raw.githubusercontent.com/{slug}/main/unraid/czii-controller.xml" in readme
     assert f"ghcr.io/{slug}:latest" in open(os.path.join(ROOT, "docker-compose.example.yml"), encoding="utf-8").read()
     assert "my-czii-controller.xml" not in readme.split("Building it yourself")[0].replace("templates-user/my-czii-controller.xml", "")
+
+
+def test_logo_files_are_shipped_and_wired_in():
+    import json
+    import struct
+    import xml.etree.ElementTree as ET
+    def png_size(p):
+        with open(p, "rb") as f:
+            h = f.read(24)
+        assert h[:8] == b"\x89PNG\r\n\x1a\n", p
+        return struct.unpack(">II", h[16:24])
+    svg = open(os.path.join(ROOT, "docs", "logo", "logo.svg"), encoding="utf-8").read()
+    ET.fromstring(svg)
+    assert "<text" not in svg and "font-family" not in svg, "logo text must be outlined so it needs no font"
+    assert svg == open(os.path.join(ROOT, "app", "static", "icon.svg"), encoding="utf-8").read()
+    assert png_size(os.path.join(ROOT, "docs", "logo", "icon-512.png")) == (512, 512)
+    assert png_size(os.path.join(ROOT, "docs", "logo", "social-preview.png")) == (1280, 640)
+    static = os.path.join(ROOT, "app", "static")
+    assert png_size(os.path.join(static, "icon-192.png")) == (192, 192)
+    assert png_size(os.path.join(static, "icon-maskable-512.png")) == (512, 512)
+    assert png_size(os.path.join(static, "apple-touch-icon.png")) == (180, 180)
+    for icon in json.load(open(os.path.join(static, "manifest.webmanifest")))["icons"]:
+        assert os.path.exists(os.path.join(static, icon["src"].rsplit("/", 1)[1])), icon
+    for page in ("index.html", "docs.html"):
+        html = open(os.path.join(static, page), encoding="utf-8").read()
+        assert "/assets/apple-touch-icon.png" in html and "/assets/icon-192.png" in html, page
+    assert "/assets/apple-touch-icon.png" in open(os.path.join(ROOT, "app", "changelogview.py"), encoding="utf-8").read()
+    # the Unraid template icon is this repo's own logo, not a borrowed one
+    tpl = ET.parse(os.path.join(ROOT, "unraid", "czii-controller.xml")).getroot()
+    slug = tpl.findtext("Repository")[len("ghcr.io/"):].split(":")[0]
+    assert tpl.findtext("Icon") == f"https://raw.githubusercontent.com/{slug}/main/docs/logo/icon-512.png"
+    assert "docs/logo/icon-512.png" in open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()

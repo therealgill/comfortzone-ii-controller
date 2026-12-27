@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/icon-512.png" alt="CZ II logo" width="128"></p>
+
 # ComfortZone II controller
 
 A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **[cz2](https://github.com/ronisaacson/cz2)** by Ron Isaacson (a Perl script that talks RS-485 to the panel; see [Credits](#credits-and-license)) plus a Python web UI, history database, automation rules, Pushover alerts and an optional MQTT / Home Assistant bridge. The wall thermostat keeps working; this is a second device on the same bus.

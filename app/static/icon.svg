@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#10252e"/><rect x="14" y="40" width="68" height="16" rx="8" fill="#e7f1f4" opacity=".16"/><rect x="26" y="40" width="44" height="16" rx="8" fill="url(#g)"/><rect x="45" y="26" width="5" height="44" fill="#e7f1f4"/><defs><linearGradient id="g"><stop offset="0" stop-color="#f2a413"/><stop offset="1" stop-color="#2aa7c9"/></linearGradient></defs></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CZ II">
+<title>CZ II</title>
+<defs>
+<linearGradient id="h2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa030"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient>
+<linearGradient id="c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc3e8"/><stop offset="1" stop-color="#1c6fb4"/></linearGradient>
+<radialGradient id="gl" cx=".32" cy=".22" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".55"/></filter>
+<filter id="ts" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#08121a" flood-opacity=".6"/></filter>
+<clipPath id="cc"><circle cx="256" cy="256" r="214"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="104" fill="#0d1a20"/>
+<g filter="url(#sh)"><circle cx="256" cy="256" r="214" fill="url(#h2)"/></g>
+<g clip-path="url(#cc)"><path d="M512,0 L512,512 L0,512 L0,420 C140,380 220,330 270,250 C320,170 400,120 512,0Z" fill="url(#c2)"/>
+<path d="M0,420 C140,380 220,330 270,250 C320,170 400,120 512,0" fill="none" stroke="#fff" stroke-width="5" opacity=".6"/>
+<ellipse cx="200" cy="130" rx="190" ry="120" fill="url(#gl)"/></g>
+<circle cx="256" cy="256" r="214" fill="none" stroke="#fff" stroke-width="7" opacity=".85"/>
+<g filter="url(#ts)"><path d="M82.49 288.41V223.14Q82.49 209.16 88.59 198.61Q94.7 188.07 105.8 182.3Q116.9 176.52 131.33 176.52Q145.76 176.52 156.86 182.18Q167.96 187.85 174.06 198.17Q180.17 208.49 180.17 222.26V223.59Q180.17 224.7 179.39 225.59Q178.62 226.47 177.5 226.47L156.86 227.36Q154.19 227.36 154.19 224.7V222.03Q154.19 211.6 147.87 205.16Q141.54 198.72 131.33 198.72Q120.89 198.72 114.57 205.16Q108.24 211.6 108.24 222.03V290.19Q108.24 300.62 114.57 306.95Q120.89 313.28 131.33 313.28Q141.54 313.28 147.87 306.95Q154.19 300.62 154.19 290.19V287.3Q154.19 284.86 156.86 284.86L177.5 285.75Q178.62 285.75 179.39 286.52Q180.17 287.3 180.17 288.41V289.3Q180.17 303.06 174.06 313.61Q167.96 324.15 156.86 329.81Q145.76 335.48 131.33 335.48Q116.9 335.48 105.8 329.59Q94.7 323.71 88.59 313.05Q82.49 302.4 82.49 288.41Z M201.82 331.04V312.61Q201.82 310.83 202.71 309.28L265.09 201.83Q265.75 200.5 264.2 200.5H204.48Q203.37 200.5 202.6 199.72Q201.82 198.95 201.82 197.84V180.96Q201.82 179.85 202.6 179.08Q203.37 178.3 204.48 178.3H290.84Q291.95 178.3 292.73 179.08Q293.5 179.85 293.5 180.96V199.39Q293.5 201.17 292.62 202.72L230.24 310.17Q229.57 311.5 231.12 311.5H290.84Q291.95 311.5 292.73 312.28Q293.5 313.05 293.5 314.16V331.04Q293.5 332.15 292.73 332.92Q291.95 333.7 290.84 333.7H204.48Q203.37 333.7 202.6 332.92Q201.82 332.15 201.82 331.04Z M336.71 331.04V180.96Q336.71 179.85 337.48 179.08Q338.26 178.3 339.37 178.3H359.79Q360.9 178.3 361.68 179.08Q362.46 179.85 362.46 180.96V331.04Q362.46 332.15 361.68 332.92Q360.9 333.7 359.79 333.7H339.37Q338.26 333.7 337.48 332.92Q336.71 332.15 336.71 331.04Z M395.65 331.04V180.96Q395.65 179.85 396.43 179.08Q397.2 178.3 398.31 178.3H418.74Q419.85 178.3 420.63 179.08Q421.4 179.85 421.4 180.96V331.04Q421.4 332.15 420.63 332.92Q419.85 333.7 418.74 333.7H398.31Q397.2 333.7 396.43 332.92Q395.65 332.15 395.65 331.04Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>
+</svg>

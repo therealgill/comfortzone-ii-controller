@@ -125,6 +125,8 @@ PAGE = """<!doctype html>
 </script>
 <script src="/assets/schemes.js"></script>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Changelog · Home comfort</title>
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/assets/fonts/barlow-latin-400-normal.woff2) format("woff2")}
