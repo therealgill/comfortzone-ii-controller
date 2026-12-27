@@ -15,7 +15,7 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
-## [3.20] - Unreleased
+## [3.20] - 2026-12-27
 
 ### Added
 - **Mock panel.** Set the container setting `MOCK_ONLY=true` and the controller uses a pretend panel instead of the real one. No hardware, serial adapter or `CZ2_CONNECT` is needed, so anyone can try the whole app, and developers can see how it reacts to any reading. It is off unless the value is exactly `true`; otherwise the `/api/mock` addresses return 404 and nothing about it is shown.
