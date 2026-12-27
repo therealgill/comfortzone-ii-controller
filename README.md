@@ -15,7 +15,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 
 ## What it does
 
-- **Control every zone** from a browser or phone: heat and cool setpoints, *Until next change* / *Hold* / *Out*, *Follow schedule*, timed holds ("Hold for 2 hours"), bulk changes, system mode and fan, panel clock, and the panel's own weekly schedules.
+- **Control every zone** from a browser or phone (on a phone each zone starts folded to one line, tap a name to open it): heat and cool setpoints, *Until next change* / *Hold* / *Out*, *Follow schedule*, timed holds ("Hold for 2 hours"), bulk changes, system mode and fan, panel clock, and the panel's own weekly schedules.
 - **Keeps the 3° gap for you.** Cool must stay at least 3° above heat. If a tap would break that, the other value moves with it.
 - **Scenes:** saved multi-zone settings (Guests, Sleeping in) applied in one tap, from Home Assistant, or from any automation.
 - **History and cost:** temperature charts per zone, setpoint band, equipment run bars, a per-day run-time table and an estimated cost from the power and prices you enter.

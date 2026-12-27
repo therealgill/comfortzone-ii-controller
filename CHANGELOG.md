@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.17] - 2026-12-26
+
+### Added
+- **Folding zones on phones.** On a narrow screen (600 pixels or less) each zone starts folded to one line showing its name, the current temperature, the heat and cool setpoints, the vents and whether it is heating or cooling, so all four zones fit on one screen. Tap a zone to open it and tap again to fold it. Zones you opened stay open through the automatic refreshes and start folded again on the next page load. Wider screens are unchanged. There is a `?` tip and a help section for it.
+
+---
+
 ## [3.16] - 2026-12-26
 
 Preparation for listing the app in Unraid's Community Applications. The app itself is unchanged.

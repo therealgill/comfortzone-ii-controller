@@ -133,6 +133,19 @@ html[data-apzone] .zone.zs .znote.vents.act-cool{background:color-mix(in srgb,va
 html[data-apzone] .zone.zs .znote.vents.act-heat{background:color-mix(in srgb,var(--flame) 24%,transparent)}
 .zhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .zhead h3{font:600 20px/1.1 var(--fc)}
+/* phones: each zone folds to a header line (accordion); desktop never gets these classes */
+.zfold{display:block;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:default}
+.zfold .zname{display:flex;align-items:center;gap:8px}
+.zfold .chev{display:none;width:9px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-top:-3px}
+.zone.canfold .zfold{cursor:pointer;min-height:44px}
+.zone.canfold .zfold .chev{display:inline-block}
+.zone.canfold:not(.fold) .zfold .chev{transform:rotate(-135deg);margin-top:3px}
+.zsum{display:none;margin-top:2px;cursor:pointer;font-size:14px;color:var(--ink2)}
+.zone.fold .zsum{display:block}
+.zone.fold .zbody{display:none}
+.zone.canfold{padding-top:8px;padding-bottom:8px}
+.zone.canfold:not(.fold){padding-bottom:16px}
+@media (prefers-reduced-motion:reduce){.zfold .chev{transition:none}}
 .znow{font:300 44px/1 var(--fc);letter-spacing:-.01em}
 .znow small{font:500 14px var(--f);color:var(--ink2);margin-left:6px}
 .ribbon{position:relative;height:58px;margin:10px 6px 0}
@@ -756,6 +769,7 @@ const HELP = {
   theme: ["Switches between the dark and light look. Remembered on this device only.", "theme"],
   sysline: ["A one-line summary of the whole system from the last panel reading: mode, what the equipment is doing, outside temperature, humidity and fan.", "system-summary"],
   zones: ["One card per zone. The big number is the current temperature. The controls below change what the zone aims for.", "zones"],
+  zone_fold: ["On a phone each zone shows as one line to save space: its name, the current temperature, the heat and cool setpoints and the vents. Tap the zone name to open it and change settings, and tap again to fold it. Zones start folded every time you open the page.", "zone-fold"],
   ribbon: ["The comfort range for this zone: the heat setpoint is the orange end, the cool setpoint is the blue end. The marker is the current temperature and turns orange or blue when it is outside the range.", "ribbon"],
   heat: ["The zone heats when it falls below this temperature. Tap − or + for one degree; quick taps are sent together after a short pause. If you raise Heat to within 3° of Cool, Cool moves up with it. The limits in config.yaml apply.", "setpoints"],
   cool: ["The zone cools when it rises above this temperature. It must stay at least 3° above the heat setpoint: if you lower Cool too close to Heat, Heat moves down with it. The limits in config.yaml apply.", "setpoints"],
@@ -1086,8 +1100,11 @@ function zoneHTML(z, n, wx) {
   const act = (snap.zone_actions || [])[n - 1], actCls = act === "cooling" ? " act-cool" : act === "heating" ? " act-heat" : "";
   const zsh = CZAP.zoneShade(t, ap, apLast ? apLast.pal : CZAP.palette("standard", ap));
   const actTxt = act === "cooling" ? " Cooling now." : act === "heating" ? " Heating now." : "";
-  return `<article class="zone${actCls}${zsh ? " zs" : ""}" data-zone="${n}"${zsh ? ` style="--zc:${zsh.color};--zk:${zsh.k}"` : ""}>
-    <div class="zhead"><h3>${esc(zname(n))}</h3><div class="znow">${t}°<small>now</small>${hp("ribbon")}</div></div>
+  const fold = phone.matches && !zoneOpen.has(n);
+  return `<article class="zone${actCls}${zsh ? " zs" : ""}${phone.matches ? " canfold" : ""}${fold ? " fold" : ""}" data-zone="${n}"${zsh ? ` style="--zc:${zsh.color};--zk:${zsh.k}"` : ""}>
+    <div class="zhead"><button type="button" class="zfold" data-fold="${n}" aria-expanded="${!fold}" aria-controls="zb${n}"><span class="zname"><h3>${esc(zname(n))}</h3><i class="chev" aria-hidden="true"></i></span></button><div class="znow">${t}°<small>now</small>${hp("ribbon")}</div>${phone.matches ? hp("zone_fold") : ""}</div>
+    <p class="zsum" data-fold="${n}">Heat ${z.heat_setpoint}° · Cool ${z.cool_setpoint}° · Vents ${z.damper_position}%${actTxt ? " ·" + actTxt.replace(/\.$/, "") : ""}</p>
+    <div class="zbody" id="zb${n}">
     <div class="ribbon" role="img" aria-label="${esc(zname(n))} is ${t} degrees. Heat to ${z.heat_setpoint}, cool to ${z.cool_setpoint}.">
       <div class="track"></div><div class="band" style="left:${band}%;width:${Math.max(end - band, 1)}%"></div>${ticks}
       <div class="needle ${cls}" style="left:${pos(t)}%"><b>${t}°</b></div>
@@ -1098,6 +1115,7 @@ function zoneHTML(z, n, wx) {
     </div>
     <div class="zflags">${pill("temporary", "Until next change", "f_temp")}${pill("hold", "Hold", "f_hold")}${pill("out", "Out", "f_out")}<span class="pw"><button class="btn quiet${wait}" data-w data-z="${n}" data-resume="1" ${ro}>Follow schedule</button>${hp("resume")}</span><span class="pw"><select class="holdfor" data-w data-z="${n}" aria-label="Hold ${esc(zname(n))} for a set time" ${ro}><option value="">Hold for…</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="1440">24 hours</option></select>${hp("hold_for")}</span></div>
     <p class="znote vents${actCls}">Vents ${z.damper_position}% open.${actTxt}${hp("vents")}</p>${timer}${rooms}${note}
+    </div>
   </article>`;
 }
 
@@ -1203,7 +1221,15 @@ function flagAct(n, want, fn, ok) {
   flagWant[n] = Object.assign(flagWant[n] || {}, want); inflight[n] = (inflight[n] || 0) + 1; render();
   act(fn, ok).finally(() => { if (!--inflight[n]) { delete inflight[n]; delete flagWant[n]; } render(); });
 }   // wanted: the value last asked for, until the panel's own numbers catch up
+// Phones: zones start folded. zoneOpen remembers which ones were opened, because the cards are redrawn on every refresh.
+const phone = matchMedia("(max-width:600px)"), zoneOpen = new Set();
+phone.addEventListener("change", () => render());
 $("#zones").onclick = e => {
+  const fb = e.target.closest("[data-fold]");
+  if (fb) {
+    if (!phone.matches) return;
+    const n = +fb.dataset.fold; zoneOpen.has(n) ? zoneOpen.delete(n) : zoneOpen.add(n); render(); return;
+  }
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const n = +b.dataset.z, z = snap.status.zones[n - 1];
   if (b.dataset.k) {

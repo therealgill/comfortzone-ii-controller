@@ -160,3 +160,13 @@ def test_community_applications_files():
     tz = [c for c in tpl.findall("Config") if c.get("Name") == "TZ"][0]
     assert tz.get("Default") == "UTC" and tz.text == "UTC"
     assert not os.path.exists(os.path.join(ROOT, "unraid"))
+
+
+def test_zones_fold_on_phones_only():
+    src = open(os.path.join(ROOT, "app", "static", "index.html"), encoding="utf-8").read()
+    assert 'matchMedia("(max-width:600px)")' in src and "zoneOpen" in src
+    assert ".zone.fold .zbody{display:none}" in src
+    # the fold classes come from script, so a wide screen never gets them
+    assert 'phone.matches ? " canfold"' in src and "const fold = phone.matches &&" in src
+    docs = open(os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()
+    assert 'id="zone-fold"' in docs
