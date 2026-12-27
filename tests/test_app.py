@@ -529,6 +529,7 @@ CONTROL_HELP = {
     "ap_theme": "ap_theme", "ap_c_cold": "ap_c", "ap_c_mild": "ap_c", "ap_c_hot": "ap_c", "ap_c_accent": "ap_c", "ap_reset": "ap_reset",
     "ap_o_cold": "ap_range", "ap_o_hot": "ap_range", "ap_i_cold": "ap_range", "ap_i_hot": "ap_range", "ap_deco": "ap_deco",
     "ap_preview": "ap_preview", "cs_pick": "cs_pick",
+    "mk_close": "mock_panel", "mk_reset": "mk_reset",
     "r_dest": "r_dest", "r_table": "r_table", "r_row": "r_row", "r_read": "r_read", "r_all": "r_all", "r_data": "r_data", "r_do": "r_do",
 }
 

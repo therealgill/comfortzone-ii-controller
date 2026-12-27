@@ -29,6 +29,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 from . import changelogview
 from . import exporters
 from . import features as fx
+from . import mockpanel
 from . import store
 from .errors import PanelError, ReadOnlyError, ValidationError
 
@@ -50,6 +51,11 @@ def env_bool(name, default):
     if v is None or v == "":
         return default
     return v.strip().lower() in ("1", "true", "yes", "on")
+
+
+def mock_only():
+    """Mock mode (a pretend panel, no hardware) is on only when MOCK_ONLY is exactly "true"."""
+    return os.environ.get("MOCK_ONLY", "").strip().lower() == "true"
 
 
 def parse_hhmm(v):
@@ -1473,6 +1479,7 @@ class Controller:
         with self.state_lock:
             return {
                 "version": APP_VERSION,
+                "mock": bool(getattr(self.panel, "is_mock", False)),
                 "status": self.status,
                 "zone_actions": store.zone_actions(self.status) if self.status else [],
                 "zone_names": self.panel.zone_names,
@@ -1977,6 +1984,25 @@ def create_app(ctl):
                      for_minutes=d.get("for_minutes"))
         return jsonify(ctl.snapshot())
 
+    if getattr(ctl.panel, "is_mock", False):
+        # Only exists in mock mode (MOCK_ONLY=true). Everywhere else these paths are a plain 404.
+        @app.get("/api/mock")
+        def api_mock():
+            return jsonify(ctl.panel.state())
+
+        @app.post("/api/mock")
+        def api_mock_set():
+            st = ctl.panel.patch(body())
+            ctl.poll_once()
+            return jsonify(st)
+
+        @app.post("/api/mock/reset")
+        def api_mock_reset():
+            st = ctl.panel.reset()
+            ctl.schedules = None
+            ctl.poll_once()
+            return jsonify(st)
+
     @app.get("/api/history")
     def api_history():
         try:
@@ -2195,15 +2221,29 @@ def load_config(path):
 def main():
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"),
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    connect = os.environ.get("CZ2_CONNECT")
-    zones = os.environ.get("CZ2_ZONES")
-    if not connect or not zones:
-        raise SystemExit("CZ2_CONNECT and CZ2_ZONES must be set")
-    panel = Panel(os.environ.get("CZ2_BIN", "/opt/cz2/cz2"), connect, zones, os.environ.get("CZ2_ID"),
-                  timeout=float(os.environ.get("CZ2_TIMEOUT", "90")))
-    read_only = env_bool("READ_ONLY", True)
+    mock = mock_only()
+    state_path = os.environ.get("STATE_PATH", "/data/state.json")
+    if mock:
+        # A pretend panel keeps its own state and history in a subfolder, so it can never mix with
+        # (or overwrite) the data of a real installation that shares the same /data folder.
+        mock_dir = os.path.join(os.path.dirname(state_path) or ".", "mock")
+        os.makedirs(mock_dir, exist_ok=True)
+        state_path = os.path.join(mock_dir, "state.json")
+        os.environ["HISTORY_PATH"] = os.path.join(mock_dir, "history.db")
+        panel = mockpanel.MockPanel(os.environ.get("CZ2_ZONES") or "Living Room,Bedrooms,Office,Guest",
+                                    os.path.join(mock_dir, "mock-panel.json"))
+        log.warning("MOCK_ONLY=true: using a pretend panel, no hardware is contacted (data in %s)", mock_dir)
+    else:
+        connect = os.environ.get("CZ2_CONNECT")
+        zones = os.environ.get("CZ2_ZONES")
+        if not connect or not zones:
+            raise SystemExit("CZ2_CONNECT and CZ2_ZONES must be set")
+        panel = Panel(os.environ.get("CZ2_BIN", "/opt/cz2/cz2"), connect, zones, os.environ.get("CZ2_ID"),
+                      timeout=float(os.environ.get("CZ2_TIMEOUT", "90")))
+    # Nothing real can be damaged in mock mode, so writes are on unless READ_ONLY is set explicitly.
+    read_only = env_bool("READ_ONLY", not mock)
     ctl = Controller(panel, load_config(os.environ.get("CONFIG_PATH", "/config/config.yaml")),
-                     read_only, os.environ.get("STATE_PATH", "/data/state.json"),
+                     read_only, state_path,
                      os.environ.get("POLL_SECONDS", 30),
                      env_bool("ALLOW_RAW_WRITE", False))
     if os.environ.get("PUSHOVER_TOKEN") and os.environ.get("PUSHOVER_USER"):
@@ -2212,7 +2252,7 @@ def main():
                                 os.environ.get("PUSHOVER_DEVICE"), ncfg.get("events"))
         log.info("pushover alerts on for: %s", ", ".join(sorted(ctl.notifier.categories)))
     has_auth = bool(os.environ.get("API_TOKEN") or (os.environ.get("WEB_USER") and os.environ.get("WEB_PASS")))
-    if not has_auth and not read_only:
+    if not has_auth and not read_only and not mock:
         if not env_bool("ALLOW_NO_AUTH", False):
             raise SystemExit("Refusing to start: READ_ONLY=false with no authentication. Set WEB_USER and "
                              "WEB_PASS (and/or API_TOKEN), or set ALLOW_NO_AUTH=true if the network is trusted.")
@@ -2221,6 +2261,10 @@ def main():
         log.warning("API_TOKEN is set without WEB_USER/WEB_PASS: the browser UI cannot sign in")
     log.info("starting: %d zones, read_only=%s, %d rule(s)", panel.zone_count, read_only, len(ctl.rules))
     if os.environ.get("MQTT_HOST"):
+        if mock:
+            log.warning("MQTT is on while MOCK_ONLY=true: the pretend panel's values are published under the "
+                        "'%s' topic prefix. Clear MQTT_HOST, or change MQTT_PREFIX, to keep them out of Home "
+                        "Assistant.", os.environ.get("MQTT_PREFIX", "czii"))
         MqttBridge(ctl, os.environ["MQTT_HOST"], os.environ.get("MQTT_PORT", 1883),
                    os.environ.get("MQTT_USER"), os.environ.get("MQTT_PASS"),
                    os.environ.get("MQTT_PREFIX", "czii"))

@@ -89,6 +89,8 @@ td:first-child{white-space:nowrap}
   <a href="#clock">Panel clock</a>
   <a href="#activity">Activity log</a>
   <a href="#diagnostics">Diagnostics</a>
+  <b>Try it without a panel</b>
+  <a href="#mock-panel">Mock panel</a>
   <b>Home Assistant</b>
   <a href="#home-assistant">Setup and entities</a>
   <a href="#ha-events">Events</a>
@@ -576,6 +578,28 @@ td:first-child{white-space:nowrap}
 <p><b>Bytes to write</b> are decimal values separated by dots, for example <code>4.12.30.0</code>, written to the device, table and row above. You are asked to confirm before it is sent.</p>
 </section>
 
+<section id="mock-panel">
+<h2>Mock panel</h2>
+<p>With the container setting <code>MOCK_ONLY=true</code>, the controller does not talk to any hardware. It uses a <b>pretend panel</b> instead, so you can try everything in this app without an HVAC system, and developers can see how the app reacts to any reading. <code>CZ2_CONNECT</code> is not needed. <code>CZ2_ZONES</code> still sets the zone names (four zones if it is empty).</p>
+<p>The setting must be exactly <code>true</code>. Without it, none of this exists: the <b>Mock panel</b> link is not shown and the <code>/api/mock</code> addresses return 404.</p>
+<div class="note warn"><b>Not your real system.</b> In mock mode nothing you see is real, and nothing you do reaches a real panel. Writes are allowed without a login unless you set <code>READ_ONLY=true</code>. Mock data is kept in a <code>mock</code> folder inside the data folder (state, history and the pretend panel's values), so it never mixes with a real installation's history. If <code>MQTT_HOST</code> is set, the pretend values are published to it, so clear it or change <code>MQTT_PREFIX</code> to keep them out of Home Assistant.</div>
+<h3 id="mock-window">The Mock panel window</h3>
+<p>The <b>Mock panel</b> link sits just under the version number (at the bottom of the page on narrow screens). It opens a window with every value a real panel reports. Each change applies the moment you make it, and the Home tab updates straight away. Commands from the rest of the app (a setpoint change, a mode change, a schedule edit) change the same values.</p>
+<ul>
+<li><b>Behaviour.</b> The simulation, and its speed.</li>
+<li><b>Problems to test.</b> <i>Panel not answering</i> makes every read fail, so after three missed reads the app shows its panel-lost warning and pauses automation. <i>Reject commands</i> makes the panel refuse every write. <i>Delay per command</i> makes each command slow.</li>
+<li><b>System.</b> The mode (Heat, Cool, Auto, E Heat, Off), the mode it is running as, the fan setting and ALL.</li>
+<li><b>Outdoors and air.</b> The outdoor temperature (untick <i>Outdoor sensor connected</i> to report no sensor, as a panel without one does), indoor humidity and air handler temperature.</li>
+<li><b>Equipment.</b> Compressor, blower fan, reversing valve and backup heat.</li>
+<li><b>Panel clock.</b> The clock's offset from the server clock, in minutes. The panel time it gives is shown beside it.</li>
+<li><b>Each zone.</b> Temperature, heat and cool setpoints, how open the vents are, and the hold, temporary and out flags. Heat must be 55 to 74 and cool 64 to 99, as on a real panel. The gap between the two is not checked, so you can try an invalid pair.</li>
+<li><b>Commands the panel received.</b> The last commands the app sent, for checking what a button really did.</li>
+</ul>
+<p><b>Reset to defaults</b> puts everything back, including the schedules. Schedules are edited on the Schedules tab as usual. Raw reads and writes under Diagnostics work against a small table store that remembers what you wrote.</p>
+<h3 id="mock-sim">The simulation</h3>
+<p>With <i>Simulate a house</i> on (the default), rooms drift toward the outdoor temperature, a zone that goes outside its setpoints calls for heat or cooling, the equipment runs and the room moves back. It sets the room temperatures, vents, compressor, fan, reversing valve, backup heat, air handler temperature and the running mode itself, so those fields are greyed out. Backup heat comes on in E Heat mode or when a zone is more than 3 degrees short. <b>Speed</b> is how many times faster than real time the house runs (10 means ten minutes of house time per real minute). Turn the simulation off to hold every value exactly where you put it.</p>
+</section>
+
 <section id="home-assistant">
 <h2>Home Assistant</h2>
 <p>With <code>MQTT_HOST</code> set (and Home Assistant's MQTT integration pointing at the same broker), everything below appears automatically as one <b>ComfortZone II</b> device. Entity ids look like <code>sensor.comfortzone_ii_indoor_humidity</code>.</p>
@@ -691,6 +715,7 @@ td:first-child{white-space:nowrap}
 <tr><td>CZ2_ZONES</td><td>A zone count (<code>4</code>) or comma-separated zone names in panel order.</td></tr>
 <tr><td>CZ2_ID</td><td>This controller's id on the RS-485 bus (99 by default). It must not match another device.</td></tr>
 <tr><td>READ_ONLY</td><td><code>true</code> means nothing is ever written to the panel. Set <code>false</code> only after the readings match the wall thermostat.</td></tr>
+<tr><td>MOCK_ONLY</td><td>Set to exactly <code>true</code> to run with a pretend panel and no hardware, and to show the <b>Mock panel</b> window. For trying the app and for testing. Default off. See <a href="#mock-panel">Mock panel</a>.</td></tr>
 <tr><td>POLL_SECONDS</td><td>How often the panel is read (30 by default).</td></tr>
 <tr><td>TZ</td><td>Time zone, used for clock sync and time rules, for example <code>America/Chicago</code>.</td></tr>
 <tr><td>APP_TITLE</td><td>The name shown at the top of the page, in the browser tab, on this help page and the changelog page, and when the page is installed as an app. Default <i>Home comfort</i>, up to 40 characters. Change it in the container's settings and restart.</td></tr>
