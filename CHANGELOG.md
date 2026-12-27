@@ -15,7 +15,7 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
-## [3.16] - Unreleased
+## [3.16] - 2026-12-26
 
 Preparation for listing the app in Unraid's Community Applications. The app itself is unchanged.
 
@@ -30,7 +30,7 @@ Preparation for listing the app in Unraid's Community Applications. The app itse
 
 ---
 
-## [3.15] - Unreleased
+## [3.15] - 2026-12-26
 
 A logo for the project, used everywhere the app shows an icon.
 
