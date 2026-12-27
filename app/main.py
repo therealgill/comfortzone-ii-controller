@@ -29,6 +29,7 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 from . import changelogview
 from . import exporters
 from . import features as fx
+from . import metrics
 from . import mockpanel
 from . import store
 from .errors import PanelError, ReadOnlyError, ValidationError
@@ -389,6 +390,10 @@ class Controller:
         self.notifier = None
         self.fail_count = 0
         self.panel_down = False
+        # Counters for /metrics (they start at 0 whenever the controller starts)
+        self.poll_ok_total = self.poll_fail_total = 0
+        self.last_poll_seconds = None
+        self.run_seconds = {k: 0.0 for k in store.KINDS}
 
         lim = (cfg or {}).get("limits") or {}
         self.limits = {
@@ -670,6 +675,7 @@ class Controller:
                 self.last_error = str(e)
             log.warning("poll failed: %s", e)
             self.fail_count += 1
+            self.poll_fail_total += 1
             if self.fail_count == 3 and not self.panel_down:
                 self.panel_down = True
                 self.event("panel", f"panel not answering: {e}")
@@ -685,6 +691,8 @@ class Controller:
             self.last_ok = now
             self.last_error = None
             self.fail_count = 0
+            self.poll_ok_total += 1
+            self.last_poll_seconds = round(now - started, 2)
             if self.panel_down:
                 self.panel_down = False
                 self.event("panel", "panel is answering again")
@@ -792,6 +800,8 @@ class Controller:
             kinds = store.run_kinds(st)
             if secs > 0 and kinds:
                 self.history.add_runtime(now, secs, kinds)
+                for k in kinds:
+                    self.run_seconds[k] = self.run_seconds.get(k, 0.0) + secs
                 if "fan" in kinds:
                     self.history.counter_add("filter_fan_s", secs)
         self._last_rt = now
@@ -1964,6 +1974,11 @@ def create_app(ctl):
         if name not in ha.blueprint_names():
             return jsonify(error="no such blueprint"), 404
         return send_from_directory(ha.BLUEPRINTS, name + ".yaml", mimetype="text/yaml")
+
+    @app.get("/metrics")
+    def prometheus_metrics():
+        """Prometheus scrape target (same login as everything else). Reads cached state only."""
+        return Response(metrics.render(ctl), content_type=metrics.CONTENT_TYPE, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/status")
     def api_status():

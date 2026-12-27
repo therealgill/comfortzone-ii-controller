@@ -15,6 +15,15 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.21] - Unreleased
+
+### Added
+- **Prometheus metrics for Grafana.** The controller now serves `/metrics` in Prometheus's text format: panel status, outdoor temperature, humidity, mode, equipment, each zone's temperature, setpoints, vents and flags, equipment run-time counters, filter hours, items needing attention, room sensors, who is home, the forecast and weather rules. It is always on, needs no setting, uses the same login as the rest of the app (Basic or Bearer), and reads only the saved copy of the panel's state, so a scrape never touches the panel.
+- **Grafana dashboard.** `docs/grafana/czii-dashboard.json` can be imported into Grafana.
+- A new section in the help page (Prometheus and Grafana) lists every metric and shows a scrape configuration.
+
+---
+
 ## [3.20] - 2026-12-27
 
 ### Added

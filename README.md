@@ -360,6 +360,20 @@ Set `MQTT_HOST` (and `MQTT_USER` / `MQTT_PASS`) and point Home Assistant's MQTT 
 
 **MQTT commands** (under `czii/`, retained commands are ignored): `zone/<n>/heat/set`, `cool/set`, `hold_for/set` (minutes, 0 releases), `preset/set`, `system/mode/set`, `away/set`, `autonomy/set`, `scene/set`, `filter/reset`, `presence/<name>/set`, `sensor/<id>/temp`, `occupancy/<id>/set`. A change you make from Home Assistant is shown there at once and corrected if the controller refuses it. Full reference: `/docs#home-assistant`.
 
+## Prometheus and Grafana
+
+`/metrics` serves the readings in Prometheus's text format, so you can graph zone temperatures against their setpoints, outdoor temperature, equipment run time and more in Grafana. It is always on, uses the same login as the rest of the app, and reads only the controller's saved copy of the panel, so a scrape never touches the panel. A ready-made dashboard is in [`docs/grafana/czii-dashboard.json`](docs/grafana/czii-dashboard.json) (Grafana: Dashboards, New, Import). The full scrape configuration and the list of metrics are in the help page at `/docs#prometheus`.
+
+```
+scrape_configs:
+  - job_name: czii
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["192.168.1.20:8095"]
+    authorization:                      # with API_TOKEN; or use basic_auth with WEB_USER / WEB_PASS
+      credentials_file: /etc/prometheus/czii.token
+```
+
 ## API
 
 JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authorization: Bearer <API_TOKEN>`. `/healthz` needs no login.
@@ -444,7 +458,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest tests          # about a minute; uses tests/mock_cz2, a fake panel
 ```
 
-- `app/main.py` controller, API and MQTT bridge · `app/mockpanel.py` the pretend panel · `app/store.py` history, run time, cost · `app/features.py` scenes, holds, room sensors, health · `app/ha/` Home Assistant files · `app/static/` the single-page UI and the docs page.
+- `app/main.py` controller, API and MQTT bridge · `app/mockpanel.py` the pretend panel · `app/metrics.py` the Prometheus page · `app/store.py` history, run time, cost · `app/features.py` scenes, holds, room sensors, health · `app/ha/` Home Assistant files · `app/static/` the single-page UI and the docs page.
 - **Versioning:** versions are `MAJOR.MINOR` in `app/VERSION`, shown at the bottom of the sidebar. Bump minor for small changes and bug fixes, and major for big features, and add an entry to the top of `CHANGELOG.md` in the same change. A test fails if the two disagree. See [CHANGELOG.md](CHANGELOG.md).
 - Every control in the UI needs a `?` help entry and a section in `app/static/docs.html`; `tests/test_app.py` fails otherwise.
 - `app/mockpanel.py` is the pretend panel behind `MOCK_ONLY=true` (see above). Run the app on it with `MOCK_ONLY=true STATE_PATH=/tmp/czii/state.json python -m app.main`. `tests/dev_server.py` runs the UI against the fake `cz2` script instead.
