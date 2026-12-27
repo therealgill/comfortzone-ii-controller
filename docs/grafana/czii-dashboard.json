@@ -182,7 +182,7 @@
    "targets": [
     {
      "expr": "czii_system_mode_info",
-     "legendFormat": "{{mode}} (running {{running}}, fan {{fan}})",
+     "legendFormat": "{{mode}} (running {{running}})",
      "instant": true,
      "datasource": {
       "type": "prometheus",
@@ -192,17 +192,19 @@
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "noValue": "unknown"
+    },
     "overrides": []
    },
    "options": {
     "colorMode": "none",
     "textMode": "name",
+    "graphMode": "none",
     "reduceOptions": {
      "calcs": [
       "lastNotNull"
-     ],
-     "fields": "/^.*$/"
+     ]
     }
    }
   },
@@ -405,7 +407,26 @@
       "spanNulls": false
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": ".* cool"
+      },
+      "properties": [
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {
     "legend": {
