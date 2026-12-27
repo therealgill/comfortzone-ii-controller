@@ -40,6 +40,16 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 - A Docker host within cable reach of the panel. Unraid is covered below; any Linux Docker host works.
 - Optional: Pushover (phone alerts), Home Assistant with an MQTT broker, room sensors (for example ThermoPro Bluetooth sensors through Home Assistant).
 
+## Try it without an HVAC system
+
+No panel, adapter or wiring? Start the container with `MOCK_ONLY=true` and it uses a **pretend panel**, so you can try the whole app, and developers can test how it reacts to any reading:
+
+```
+docker run -d --name czii-mock -p 8095:8080 -v czii-mock-data:/data -e MOCK_ONLY=true ghcr.io/therealgill/comfortzone-ii-controller:latest
+```
+
+Open `http://localhost:8095`. A **Mock panel** link appears under the version number (at the bottom of the page on a phone). It opens a window where every value a real panel reports can be changed: mode, fan, outdoor temperature (or no sensor), humidity, equipment, the clock, and each zone's temperature, setpoints, vents and flags. It can also make the panel stop answering or reject commands, and a simulation (on by default) lets the rooms warm and cool so the equipment actually runs. Nothing in mock mode is real and nothing reaches a real panel. The setting must be exactly `true`; otherwise none of this exists. Details: [`/docs#mock-panel`](app/static/docs.html).
+
 ## Wiring
 
 The controller board has two identical RS-485 terminal blocks, each labelled **V+, RS+, RS−, VG**, wired in parallel. The wall thermostat is on one; use the other.
@@ -378,6 +388,7 @@ JSON over HTTP. Authenticate with `WEB_USER`/`WEB_PASS` (basic auth) or `Authori
 | `CZ2_TIMEOUT` | `90` | Seconds to wait for the panel before giving up a command |
 | `READ_ONLY` | `true` | Block all writes |
 | `POLL_SECONDS` | `30` | Time between panel reads |
+| `MOCK_ONLY` | `false` | `true` uses a pretend panel with no hardware, and shows the Mock panel window (see [Try it without an HVAC system](#try-it-without-an-hvac-system)) |
 | `APP_TITLE` | `Home comfort` | The name in the header, browser tab, help and changelog pages and the installed app (up to 40 characters) |
 | `WEB_USER`, `WEB_PASS`, `API_TOKEN` | | Logins; required once `READ_ONLY=false` |
 | `ALLOW_RAW_WRITE`, `ALLOW_NO_AUTH` | `false` | Safety overrides |
@@ -425,10 +436,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest tests          # about a minute; uses tests/mock_cz2, a fake panel
 ```
 
-- `app/main.py` controller, API and MQTT bridge · `app/store.py` history, run time, cost · `app/features.py` scenes, holds, room sensors, health · `app/ha/` Home Assistant files · `app/static/` the single-page UI and the docs page.
+- `app/main.py` controller, API and MQTT bridge · `app/mockpanel.py` the pretend panel · `app/store.py` history, run time, cost · `app/features.py` scenes, holds, room sensors, health · `app/ha/` Home Assistant files · `app/static/` the single-page UI and the docs page.
 - **Versioning:** versions are `MAJOR.MINOR` in `app/VERSION`, shown at the bottom of the sidebar. Bump minor for small changes and bug fixes, and major for big features, and add an entry to the top of `CHANGELOG.md` in the same change. A test fails if the two disagree. See [CHANGELOG.md](CHANGELOG.md).
 - Every control in the UI needs a `?` help entry and a section in `app/static/docs.html`; `tests/test_app.py` fails otherwise.
-- `tests/dev_server.py` runs the UI against the mock panel.
+- `app/mockpanel.py` is the pretend panel behind `MOCK_ONLY=true` (see above). Run the app on it with `MOCK_ONLY=true STATE_PATH=/tmp/czii/state.json python -m app.main`. `tests/dev_server.py` runs the UI against the fake `cz2` script instead.
 - Tests do not exercise real serial hardware.
 - **Releasing:** set the version's date in `CHANGELOG.md` (an `Unreleased` entry is refused), commit, then tag the commit with the version and push the tag: `git tag v3.10 && git push origin v3.10`. The tag must equal `app/VERSION`. The release workflow runs the tests, builds the image for amd64 and arm64, pushes it to GitHub's container registry as `ghcr.io/<owner>/<repository>` (tagged with the version and `latest`) and creates a GitHub release whose notes are that version's changelog entry. The first time, set the package to **public** under the repository's Packages settings so Unraid and Docker can pull it without a login.
 

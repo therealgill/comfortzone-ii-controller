@@ -15,6 +15,17 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.20] - 2026-12-27
+
+### Added
+- **Mock panel.** Set the container setting `MOCK_ONLY=true` and the controller uses a pretend panel instead of the real one. No hardware, serial adapter or `CZ2_CONNECT` is needed, so anyone can try the whole app, and developers can see how it reacts to any reading. It is off unless the value is exactly `true`; otherwise the `/api/mock` addresses return 404 and nothing about it is shown.
+- **Mock panel window.** A **Mock panel** link under the version number (at the bottom of the page on a phone) opens a window with every value a real panel reports: system mode, running mode and fan, ALL, outdoor temperature (or no sensor), humidity, air handler temperature, equipment (compressor, fan, reversing valve, backup heat), the panel clock, and for each zone the temperature, heat and cool setpoints, vents, hold, temporary and out. Changes apply at once and the page follows. The window also shows the last commands the app sent, and has a Reset button.
+- **Problems to test.** Make the panel stop answering (the panel-lost warning appears after three missed reads), reject every command, or take a long time over each one.
+- **Simulation.** On by default: rooms drift toward the outdoor temperature, a zone outside its setpoints calls for heat or cooling, the equipment runs (backup heat in E Heat or when far below the setpoint) and the room moves back. A speed setting runs the house faster than real time. Turn it off to hold every value exactly where you set it.
+- The pretend panel keeps its state, history and values in a `mock` folder inside the data folder, so it never mixes with a real installation's data. In mock mode writes are on unless `READ_ONLY` is set, and no login is required to start.
+
+---
+
 ## [3.19] - 2026-12-26
 
 ### Changed

@@ -55,5 +55,6 @@
   <Config Name="MQTT_PORT" Target="MQTT_PORT" Default="1883" Mode="" Description="MQTT broker port." Type="Variable" Display="advanced" Required="false" Mask="false">1883</Config>
   <Config Name="MQTT_USER" Target="MQTT_USER" Default="" Mode="" Description="MQTT user." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="MQTT_PASS" Target="MQTT_PASS" Default="" Mode="" Description="MQTT password." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="MOCK_ONLY" Target="MOCK_ONLY" Default="false" Mode="" Description="Set to exactly true to use a pretend panel with no hardware: try the whole app without an HVAC system, or test it. Shows a Mock panel link under the version number. Leave false for a real panel. Needs the Serial adapter device row cleared if no adapter is attached. More: /docs#mock-panel" Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
   <Config Name="LOG_LEVEL" Target="LOG_LEVEL" Default="INFO" Mode="" Description="DEBUG, INFO or WARNING." Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
 </Container>

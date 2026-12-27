@@ -212,6 +212,14 @@ dialog form{display:grid;gap:14px;padding:18px 16px calc(18px + env(safe-area-in
 dialog h2{font:600 22px/1.2 var(--fc)}
 fieldset{border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;margin:0;display:grid;gap:10px}
 legend{padding:0 6px;color:var(--ink2);font-size:14px}
+#mk_dlg{width:min(760px,100vw)}
+#mk_dlg .auto{min-height:36px}
+#mk_dlg .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#mk_dlg input[type=number]{width:100%;max-width:130px}
+#mk_dlg [data-mklog]{font:13px/1.5 var(--fc);white-space:pre-wrap}
+.mklink[hidden]{display:none!important}
+.mklink{color:var(--flame)}
+.mkfoot{margin-top:0}
 .cond{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
 .cond .in{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .cond input[type=number]{width:84px}
@@ -230,6 +238,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;p
   .rail button{border-top:0;border-left:3px solid transparent;min-height:72px;justify-content:center}
   .rail button[aria-current=page]{border-left-color:var(--flame)}
   .rail .ver{display:block;position:absolute;left:0;right:0;bottom:10px}
+  .rail .mklink{bottom:34px}
   .verfoot{display:none}
   main{margin-left:var(--rail);max-width:none;padding:18px 28px 40px}
   main>.pane{max-width:1100px}
@@ -302,6 +311,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   <button data-t="history" title="History: temperature charts, run time and estimated cost"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>History</button>
   <button data-t="system" title="System: mode, fan, Away, who is home, clock, activity log and diagnostics"><svg viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>System</button>
   <a class="ver" href="/changelog" title="Version. Opens the list of changes."></a>
+  <a class="ver mklink" href="#mock" hidden title="Mock panel: change what the pretend panel reports. Only present when MOCK_ONLY=true.">Mock panel</a>
 </nav>
 
 <main>
@@ -487,7 +497,15 @@ table.rt{width:100%;border-collapse:collapse;font-size:15px}.rt th,.rt td{paddin
   </div>
 </section>
   <a class="ver verfoot" href="/changelog" title="Version. Opens the list of changes."></a>
+  <a class="ver verfoot mklink mkfoot" href="#mock" hidden title="Mock panel: change what the pretend panel reports. Only present when MOCK_ONLY=true.">Mock panel</a>
 </main>
+
+<dialog id="mk_dlg"><form method="dialog" id="mk_form">
+  <h2>Mock panel<button type="button" class="help" data-help="mock_panel" aria-label="More info" aria-expanded="false">?</button></h2>
+  <p class="mut">This controller is using a pretend panel (<code>MOCK_ONLY=true</code>). Everything below is what that panel reports, and changes apply at once. Commands from the rest of this app change these values too.</p>
+  <div id="mk_body" style="display:grid;gap:14px"></div>
+  <div class="row"><button class="btn solid" id="mk_close" value="cancel">Close</button><button type="button" class="btn" id="mk_reset">Reset to defaults</button><button type="button" class="help" data-help="mk_reset" aria-label="More info" aria-expanded="false">?</button></div>
+</form></dialog>
 
 <dialog id="scn_dlg"><form method="dialog" id="scn_form">
   <h2 id="scn_title">Scene</h2>
@@ -764,6 +782,16 @@ function act(fn, ok) {
 // [text, anchor on /docs]. tests/test_app.py checks every key used below exists here
 // and that every anchor exists in docs.html.
 const HELP = {
+  mock_panel: ["A pretend panel, on only when the container runs with MOCK_ONLY=true. It stands in for the real thermostat panel so you can try the app without an HVAC system, or test how the app reacts to any reading. Everything the real panel can report is here.", "mock-panel"],
+  mk_system: ["The mode the system is set to, the mode it is actually running in, the fan setting and the ALL switch (zone 1 settings rule every zone). The panel's real modes are Heat, Cool, Auto, E Heat and Off.", "mock-panel"],
+  mk_outside: ["The outdoor temperature, the indoor humidity and the temperature of the air at the air handler. Untick the outdoor sensor to make the panel report no sensor, as a panel without one does, so the app uses the forecast location instead.", "mock-panel"],
+  mk_equip: ["Which equipment is running: compressor, blower fan, reversing valve and backup heat. The app shows them on the Home tab and records their run time.", "mock-panel"],
+  mk_clock: ["How far the pretend panel's clock is from the server's clock, in minutes. Use it to see the clock warning and the clock sync button work.", "mock-panel"],
+  mk_zone: ["One zone as the panel reports it: the room temperature, the heat and cool setpoints, how open the vents are, and the hold, temporary and out flags. The panel only accepts heat 55 to 74 and cool 64 to 99; the gap between them is not checked here, so you can try invalid pairs.", "mock-panel"],
+  mk_sim: ["With the simulation on, rooms drift toward the outdoor temperature, a zone calls for heat or cooling when it leaves its setpoints, the equipment runs and the room moves back. It sets the room temperatures, vents and equipment itself, so those are greyed out. Speed 10 means ten minutes of house time pass every real minute. Turn it off to hold every value exactly where you set it.", "mock-panel"],
+  mk_fail: ["Ways to make the panel misbehave: stop answering (the app shows its panel-lost warning after three missed reads), reject every command it is sent, or take a long time over each one.", "mock-panel"],
+  mk_log: ["The last commands the app sent to the pretend panel, newest last.", "mock-panel"],
+  mk_reset: ["Puts every value, the schedules and the options back to their defaults.", "mock-panel"],
   cs_pick: ["Recolors the whole page in the style of a popular editor theme: Dark+, Monokai, Dracula, One Dark, Nord, GitHub, Tokyo Night, Gruvbox, Solarized, Night Owl, High Contrast and more. A scheme is either dark or light, so the dark switch in the header is greyed out while one is chosen. Pick Default to go back to the app's own colors and that switch. It works with the temperature shading, holiday and season themes. Saved on this device only.", "color-schemes"],
   ap: ["Optional looks for this page: colors that follow the temperature, and holiday and season themes. Each one is a switch below, they are all off until you turn them on, and they are saved on this device only.", "appearance"],
   ap_bg: ["Tints the whole page from blue when it is cold outside to red when it is hot, fading to almost nothing at comfortable temperatures. It uses the outside temperature shown on the Home tab.", "appearance"],
@@ -1044,7 +1072,8 @@ function ruleSentence(r) {
 function render() {
   if (!snap) return;
   applyAppearance();
-  document.querySelectorAll(".ver").forEach(a => a.textContent = snap.version ? "v" + snap.version : "");
+  document.querySelectorAll(".ver:not(.mklink)").forEach(a => a.textContent = snap.version ? "v" + snap.version : "");
+  document.querySelectorAll(".mklink").forEach(a => a.hidden = !snap.mock);
   const s = snap.status, L = snap.limits, wx = snap.weather;
   const st = $("#status");
   $("#filterwrap").hidden = !(snap.health && snap.health.issues.some(i => i.kind === "filter"));
@@ -1594,6 +1623,63 @@ $("#e_form").onsubmit = async e => {
 };
 setInterval(() => { if ($("#history").classList.contains("on") && document.visibilityState === "visible") loadHistory(); }, 60000);
 let hz; window.addEventListener("resize", () => { clearTimeout(hz); hz = setTimeout(() => $("#history").classList.contains("on") && drawHistory(), 150); });
+
+// ---------- Mock panel (only when the server runs with MOCK_ONLY=true) ----------
+const MK = {d: null, t: 0};
+function mkBuild() {
+  const d = MK.d, L = d.limits;
+  const num = (k, lim, z) => `<input type="number" data-mk="${k}"${z === undefined ? "" : ` data-z="${z}"`} min="${L[lim || k][0]}" max="${L[lim || k][1]}" step="${k === "temperature" ? "any" : 1}">`;
+  const sw = (k, label, z) => `<label class="auto"><input type="checkbox" class="switch" data-mk="${k}"${z === undefined ? "" : ` data-z="${z}"`}> ${label}</label>`;
+  const sel = (k, opts) => `<select data-mk="${k}">${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  const lab = (t, c) => `<label class="f"><span>${t}</span>${c}</label>`;
+  return `
+  <fieldset><legend>Behaviour${hp("mk_sim")}</legend><div class="grid2">${sw("simulate", "Simulate a house")}${lab("Speed (x real time)", num("sim_speed"))}</div></fieldset>
+  <fieldset><legend>Problems to test${hp("mk_fail")}</legend><div class="grid2">${sw("unreachable", "Panel not answering")}${sw("fail_writes", "Reject commands")}${lab("Delay per command (ms)", num("delay_ms"))}</div></fieldset>
+  <fieldset><legend>System${hp("mk_system")}</legend><div class="grid2">${lab("Mode", sel("system_mode", d.modes))}${lab("Running as", sel("effective_mode", d.modes))}${lab("Fan", sel("fan_mode", d.fan_modes))}${sw("all_mode", "ALL (zone 1 rules every zone)")}</div></fieldset>
+  <fieldset><legend>Outdoors and air${hp("mk_outside")}</legend><div class="grid2">${sw("outside_sensor", "Outdoor sensor connected")}${lab("Outdoor temp (&deg;F)", num("outside_temp"))}${lab("Indoor humidity (%)", num("zone1_humidity"))}${lab("Air handler temp (&deg;F)", num("air_handler_temp"))}</div></fieldset>
+  <fieldset><legend>Equipment${hp("mk_equip")}</legend><div class="grid2">${sw("compressor", "Compressor")}${sw("fan", "Blower fan")}${sw("reverse", "Reversing valve")}${sw("aux_heat", "Backup heat")}</div></fieldset>
+  <fieldset><legend>Panel clock${hp("mk_clock")}</legend><div class="grid2">${lab("Offset from server (minutes)", num("clock_offset_min"))}<p class="mut" data-mkclock></p></div></fieldset>
+  ${MK.d.zone_names.map((n, i) => `<fieldset><legend>${esc(n)}${i ? "" : hp("mk_zone")}</legend><div class="grid2">${lab("Temperature (&deg;F)", num("temperature", null, i))}${lab("Heat setpoint", num("heat_setpoint", null, i))}${lab("Cool setpoint", num("cool_setpoint", null, i))}${lab("Vents open (%)", num("damper_position", null, i))}${sw("hold", "Hold", i)}${sw("temporary", "Temporary", i)}${sw("out", "Out", i)}</div></fieldset>`).join("")}
+  <fieldset><legend>Commands the panel received${hp("mk_log")}</legend><div data-mklog></div></fieldset>`;
+}
+function mkFill() {
+  const d = MK.d, v = d.values;
+  document.querySelectorAll("#mk_body [data-mk]").forEach(el => {
+    const k = el.dataset.mk, z = el.dataset.z, src = z === undefined ? v : v.zones[+z];
+    let val = k === "outside_sensor" ? v.outside_temp !== -1 : k === "outside_temp" ? (v.outside_temp === -1 ? "" : v.outside_temp) : src[k];
+    el.disabled = (v.simulate && (z === undefined ? d.sim_owned : d.sim_zone_owned).includes(k)) || (k === "outside_temp" && v.outside_temp === -1);
+    if (el === document.activeElement) return;
+    if (el.type === "checkbox") el.checked = !!val;
+    else el.value = k === "temperature" ? Number(val).toFixed(1) : val;
+  });
+  const c = $("#mk_body [data-mkclock]"); if (c) c.textContent = "Panel clock: " + d.panel_time;
+  const g = $("#mk_body [data-mklog]");
+  if (g) g.textContent = d.log.length ? d.log.map(r => new Date(r[0] * 1000).toLocaleTimeString() + "  " + r.slice(1).join(" ")).join("\n") : "None yet.";
+}
+async function mkSend(patch) {
+  try { MK.d = await api("/api/mock", patch); mkFill(); tick(); }
+  catch (er) { toast(er.message, true); try { MK.d = await api("/api/mock"); mkFill(); } catch (_) {} }
+}
+$("#mk_body").addEventListener("change", e => {
+  const el = e.target, k = el.dataset.mk; if (!k) return;
+  if (el.type === "number" && el.value === "") return mkFill();
+  const val = el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) : el.value;
+  if (k === "outside_sensor") return mkSend({outside_temp: val ? Number($("#mk_body [data-mk=outside_temp]").value || 55) : null});
+  if (el.dataset.z !== undefined) { const zs = Array.from({length: +el.dataset.z + 1}, () => ({})); zs[+el.dataset.z][k] = val; return mkSend({zones: zs}); }
+  mkSend({[k]: val});
+});
+$("#mk_form").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.blur(); } });
+document.querySelectorAll(".mklink").forEach(a => a.onclick = async e => {
+  e.preventDefault();
+  try { MK.d = await api("/api/mock"); } catch (er) { return toast(er.message, true); }
+  $("#mk_body").innerHTML = mkBuild(); mkFill(); $("#mk_dlg").showModal();
+  clearInterval(MK.t); MK.t = setInterval(async () => { try { MK.d = await api("/api/mock"); mkFill(); } catch (_) {} }, 3000);
+});
+$("#mk_dlg").addEventListener("close", () => clearInterval(MK.t));
+$("#mk_reset").onclick = async () => {
+  if (!confirm("Put the pretend panel back to its defaults?")) return;
+  try { MK.d = await api("/api/mock/reset", {}); mkFill(); tick(); toast("Mock panel reset"); } catch (er) { toast(er.message, true); }
+};
 
 // ---------- poll ----------
 async function tick() {

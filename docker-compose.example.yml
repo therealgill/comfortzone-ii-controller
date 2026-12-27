@@ -27,6 +27,7 @@ services:
       # WEATHER_LAT: "00.000"        # forecast location (city-level is plenty), or set it in the UI
       # WEATHER_LON: "-00.000"
       # CZ2_TIMEOUT: "90"            # seconds to wait for the panel before giving up a command
+      # MOCK_ONLY: "true"            # pretend panel, no hardware: try the app or test it (also remove devices:)
       # ALLOW_RAW_WRITE: "false"
       # PUSHOVER_TOKEN: ""           # phone alerts (both are needed)
       # PUSHOVER_USER: ""
