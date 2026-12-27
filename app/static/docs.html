@@ -91,6 +91,9 @@ td:first-child{white-space:nowrap}
   <a href="#diagnostics">Diagnostics</a>
   <b>Try it without a panel</b>
   <a href="#mock-panel">Mock panel</a>
+  <b>Prometheus</b>
+  <a href="#prometheus">Prometheus and Grafana</a>
+  <a href="#metrics-list">Exported metrics</a>
   <b>Home Assistant</b>
   <a href="#home-assistant">Setup and entities</a>
   <a href="#ha-events">Events</a>
@@ -598,6 +601,54 @@ td:first-child{white-space:nowrap}
 <p><b>Reset to defaults</b> puts everything back, including the schedules. Schedules are edited on the Schedules tab as usual. Raw reads and writes under Diagnostics work against a small table store that remembers what you wrote.</p>
 <h3 id="mock-sim">The simulation</h3>
 <p>With <i>Simulate a house</i> on (the default), rooms drift toward the outdoor temperature, a zone that goes outside its setpoints calls for heat or cooling, the equipment runs and the room moves back. It sets the room temperatures, vents, compressor, fan, reversing valve, backup heat, air handler temperature and the running mode itself, so those fields are greyed out. Backup heat comes on in E Heat mode or when a zone is more than 3 degrees short. <b>Speed</b> is how many times faster than real time the house runs (10 means ten minutes of house time per real minute). Turn the simulation off to hold every value exactly where you put it.</p>
+</section>
+
+<section id="prometheus">
+<h2>Prometheus and Grafana</h2>
+<p>The controller serves its readings at <code>/metrics</code> in Prometheus's text format, so Prometheus can collect them and Grafana can graph them: zone temperatures against their setpoints, outdoor temperature, equipment run time and more. It is always on and needs no setting. A scrape reads the controller's saved copy of the panel and never talks to the panel itself, so it cannot slow down or collide with the normal polling. Values are refreshed every <code>POLL_SECONDS</code> (30 by default), so scraping more often than that gains nothing.</p>
+<p><b>Login.</b> <code>/metrics</code> needs the same login as the rest of the app. Prometheus can send either one. With <code>WEB_USER</code> and <code>WEB_PASS</code> use <code>basic_auth</code>; with <code>API_TOKEN</code> use <code>authorization</code>. Put the password in a file rather than the config.</p>
+<pre>scrape_configs:
+  - job_name: czii
+    scrape_interval: 30s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["192.168.1.20:8095"]      # the controller's address and port
+    authorization:                          # with API_TOKEN ...
+      credentials_file: /etc/prometheus/czii.token
+    # basic_auth:                           # ... or with WEB_USER and WEB_PASS
+    #   username: your-web-user
+    #   password_file: /etc/prometheus/czii.pass</pre>
+<h3 id="grafana-dashboard">Grafana dashboard</h3>
+<p>A ready-made dashboard is in the repository at <code>docs/grafana/czii-dashboard.json</code>. In Grafana choose <b>Dashboards, New, Import</b>, upload the file, and pick your Prometheus data source. It shows panel status, outdoor temperature, humidity, mode, items needing attention and filter use, then zone temperatures, setpoints, outdoor and forecast temperature, vents, equipment and run time per hour, and room sensors.</p>
+<h3 id="metrics-list">What is exported</h3>
+<p>Temperatures are in &deg;F, as the panel reports them. Counters start at zero whenever the controller restarts, which Prometheus handles. Each zone has the labels <code>zone</code> (1, 2, ...) and <code>name</code>.</p>
+<div class="tbl"><table>
+<tr><th>Metric</th><th>Labels</th><th>Meaning</th></tr>
+<tr><td><code>czii_info</code></td><td>version, mock</td><td>Always 1. The labels carry the controller version and whether it is running on the pretend panel.</td></tr>
+<tr><td><code>czii_panel_up</code></td><td></td><td>1 when the panel answered recently, 0 when the data is stale or it never answered.</td></tr>
+<tr><td><code>czii_last_poll_timestamp_seconds</code></td><td></td><td>Unix time of the last successful panel read.</td></tr>
+<tr><td><code>czii_last_poll_duration_seconds</code></td><td></td><td>How long the last panel read took.</td></tr>
+<tr><td><code>czii_polls_total</code></td><td>result</td><td>Counter of panel reads since the controller started. result is ok or error.</td></tr>
+<tr><td><code>czii_read_only</code>, <code>czii_away</code>, <code>czii_autonomy</code></td><td></td><td>1 when the controller is read-only, Away mode is on, or the master Auto switch is on.</td></tr>
+<tr><td><code>czii_outdoor_temperature_fahrenheit</code></td><td>source</td><td>Outdoor temperature. source is panel, weather (the forecast location) or none. Missing when there is no value.</td></tr>
+<tr><td><code>czii_indoor_humidity_percent</code></td><td></td><td>Indoor humidity from the panel.</td></tr>
+<tr><td><code>czii_air_handler_temperature_fahrenheit</code></td><td></td><td>Air handler temperature from the panel.</td></tr>
+<tr><td><code>czii_system_mode_info</code></td><td>mode, running, fan</td><td>Always 1. The labels say the mode it is set to, the mode it is running as, and the fan setting.</td></tr>
+<tr><td><code>czii_compressor_running</code>, <code>czii_aux_heat_running</code>, <code>czii_reversing_valve</code>, <code>czii_fan_running</code>, <code>czii_all_mode</code></td><td></td><td>1 or 0.</td></tr>
+<tr><td><code>czii_zone_temperature_fahrenheit</code></td><td>zone, name</td><td>Room temperature of each zone.</td></tr>
+<tr><td><code>czii_zone_heat_setpoint_fahrenheit</code>, <code>czii_zone_cool_setpoint_fahrenheit</code></td><td>zone, name</td><td>Each zone's heat and cool setpoints.</td></tr>
+<tr><td><code>czii_zone_vents_open_percent</code></td><td>zone, name</td><td>How open each zone's vents are.</td></tr>
+<tr><td><code>czii_zone_hold</code>, <code>czii_zone_temporary_hold</code>, <code>czii_zone_out</code></td><td>zone, name</td><td>1 when the zone is on hold, on a temporary hold, or set to Out.</td></tr>
+<tr><td><code>czii_zone_action</code></td><td>zone, name, action</td><td>1 for what the zone is getting now: cooling, heating, fan, idle or off.</td></tr>
+<tr><td><code>czii_equipment_run_seconds_total</code></td><td>kind</td><td>Counter of seconds each kind of equipment (cool, heat, aux, fan) has run since the controller started.</td></tr>
+<tr><td><code>czii_filter_blower_hours</code>, <code>czii_filter_limit_hours</code></td><td></td><td>Blower hours since the filter was last reset, and the hours at which the reminder appears.</td></tr>
+<tr><td><code>czii_health_issue</code></td><td>kind, zone</td><td>1 for each open item on the Needs attention list.</td></tr>
+<tr><td><code>czii_room_sensor_temperature_fahrenheit</code>, <code>czii_room_sensor_humidity_percent</code>, <code>czii_room_sensor_occupied</code></td><td>sensor, name, zone</td><td>Room sensor readings (fresh readings only).</td></tr>
+<tr><td><code>czii_person_home</code></td><td>person</td><td>1 when a person is reported home, 0 when away.</td></tr>
+<tr><td><code>czii_forecast_temperature_fahrenheit</code>, <code>czii_forecast_low_24h_fahrenheit</code>, <code>czii_forecast_high_24h_fahrenheit</code></td><td></td><td>Current temperature at the forecast location, and the next 24 hours' low and high.</td></tr>
+<tr><td><code>czii_weather_rule_active</code></td><td>rule</td><td>1 while a weather rule is overriding its zones.</td></tr>
+</table></div>
+<p>A value that is not known (for example the outdoor temperature when there is no sensor and no forecast location) is left out rather than reported as zero.</p>
 </section>
 
 <section id="home-assistant">
