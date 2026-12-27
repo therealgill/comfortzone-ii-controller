@@ -179,3 +179,9 @@ def test_history_chart_has_zone_picker_and_hover_logic():
     assert 'id="h_zone"' not in src
     docs = open(os.path.join(ROOT, "app", "static", "docs.html"), encoding="utf-8").read()
     assert "Where bands overlap" in docs and "only when exactly one zone" in docs
+
+
+def test_readme_links_to_the_community_applications_listing():
+    readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    assert "https://ca.unraid.net/apps/czii-controller-1pt28w11ky6ox1" in readme
+    assert "unraid.net/community/apps" not in readme

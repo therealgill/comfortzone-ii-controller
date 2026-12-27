@@ -70,7 +70,7 @@ The controller board has two identical RS-485 terminal blocks, each labelled **V
 
 ### Unraid
 
-**From the Apps store (recommended).** The controller is listed in Unraid's Community Applications (the **Apps** tab), so there is nothing to download by hand and Unraid shows when an update is available. [Find it in the Community Applications directory](https://unraid.net/community/apps?q=comfortzone) or search inside Unraid:
+**From the Apps store (recommended).** The controller is listed in Unraid's Community Applications (the **Apps** tab), so there is nothing to download by hand and Unraid shows when an update is available. [Find it in the Community Applications directory](https://ca.unraid.net/apps/czii-controller-1pt28w11ky6ox1?q=Comfortzone) or search inside Unraid:
 
 1. Plug in the USB-RS485 adapter and confirm `ls /dev/ttyUSB*` shows it. (No adapter yet? You can still try the app with the [pretend panel](#try-it-without-an-hvac-system): set `MOCK_ONLY` to `true` and clear the **Serial adapter** row.)
 2. Optional: create `/mnt/user/appdata/czii-controller/config/config.yaml`, starting from [`config/config.example.yaml`](config/config.example.yaml).
