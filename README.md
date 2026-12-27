@@ -70,14 +70,22 @@ The controller board has two identical RS-485 terminal blocks, each labelled **V
 
 ### Unraid
 
-1. Plug in the adapter and confirm `ls /dev/ttyUSB*` shows it. Create `/mnt/user/appdata/czii-controller/config/config.yaml` (start from [`config/config.example.yaml`](config/config.example.yaml)).
-2. In an Unraid terminal, download the template:
-   ```
-   wget -O /boot/config/plugins/dockerMan/templates-user/my-czii-controller.xml \
-     https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/templates/czii-controller.xml
-   ```
-3. **Docker > Add Container**, choose the template **my-czii-controller** and fill in the settings. It has a **Serial adapter** device row and every setting described, and it pulls the published image `ghcr.io/therealgill/comfortzone-ii-controller`.
-4. Open `http://<unraid-ip>:8095` (the template maps 8095 to the app's 8080).
+**From the Apps store (recommended).** The controller is listed in Unraid's Community Applications (the **Apps** tab), so there is nothing to download by hand and Unraid shows when an update is available. [Find it in the Community Applications directory](https://ca.unraid.net/apps/czii-controller-1pt28w11ky6ox1) or search inside Unraid:
+
+1. Plug in the USB-RS485 adapter and confirm `ls /dev/ttyUSB*` shows it. (No adapter yet? You can still try the app with the [pretend panel](#try-it-without-an-hvac-system): set `MOCK_ONLY` to `true` and clear the **Serial adapter** row.)
+2. Optional: create `/mnt/user/appdata/czii-controller/config/config.yaml`, starting from [`config/config.example.yaml`](config/config.example.yaml).
+3. Open the **Apps** tab, search for **ComfortZone** (or *CZ2*), and click **Install** on **czii-controller**. If the Apps tab is missing, install the **Community Applications** plugin from [the Unraid forum](https://forums.unraid.net/topic/38582-plug-in-community-applications/) first.
+4. Fill in the settings (the zone names, `TZ`, and a login: `WEB_USER` and `WEB_PASS`) and click **Apply**. Every setting is described in the template, and it pulls the published image `ghcr.io/therealgill/comfortzone-ii-controller`. It starts read-only, so nothing is written to the panel until you set `READ_ONLY` to `false`.
+5. Open `http://<unraid-ip>:8095` (the template maps 8095 to the app's 8080), then follow the [first run checklist](#first-run-checklist).
+
+**Without the Apps store**, add the template by hand. In an Unraid terminal, download it:
+
+```
+wget -O /boot/config/plugins/dockerMan/templates-user/my-czii-controller.xml \
+  https://raw.githubusercontent.com/therealgill/comfortzone-ii-controller/main/templates/czii-controller.xml
+```
+
+Then go to **Docker > Add Container**, choose the template **my-czii-controller** and fill in the same settings.
 
 If the log says permission denied on the serial port, run the container as root (the Unraid default), or add the container user to the group that owns the device.
 
