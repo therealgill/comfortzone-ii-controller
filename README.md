@@ -2,7 +2,7 @@
 
 # ComfortZone II controller
 
-A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **[cz2](https://github.com/ronisaacson/cz2)** by Ron Isaacson (a Perl script that talks RS-485 to the panel; see [Credits](#credits-and-license)) plus a Python web UI, history database, automation rules, Pushover alerts and an optional MQTT / Home Assistant bridge. The wall thermostat keeps working; this is a second device on the same bus.
+A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC system. It runs as one Docker container: **[cz2](https://github.com/ronisaacson/cz2)** by Ron Isaacson (a Perl script that talks RS-485 to the panel; see [Credits](#credits-and-license)) plus a Python web UI, history database, automation rules, Pushover alerts, an optional MQTT / Home Assistant bridge and Prometheus metrics with a ready-made Grafana dashboard. The wall thermostat keeps working; this is a second device on the same bus.
 
 > An independent, community project. It is not made by, affiliated with or endorsed by Carrier. "Carrier" and "ComfortZone" are trademarks of their owners and are used here only to say which equipment this works with.
 
@@ -11,7 +11,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 *The Home tab on a live system. Screenshots in this README come from a real system with names and coordinates redacted, except the history charts, the phone views and the changelog, which show newer features and use demo data.*
 
 **Contents**
-[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Reporting and security](#reporting-problems-and-security) · [Credits and license](#credits-and-license)
+[What it does](#what-it-does) · [Safety](#safety-defaults) · [What you need](#what-you-need) · [Wiring](#wiring) · [Install](#install) · [First run](#first-run-checklist) · [Walkthrough](#walkthrough) · [Everyday use](#everyday-use-recipes) · [Automation](#automation) · [Alerts and presence](#alerts-and-presence) · [Home Assistant](#home-assistant) · [Prometheus and Grafana](#prometheus-and-grafana) · [API](#api) · [Configuration](#configuration-reference) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Limits](#known-limits) · [Reporting and security](#reporting-problems-and-security) · [Credits and license](#credits-and-license)
 
 ## What it does
 
@@ -22,6 +22,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 - **Needs attention:** zone not reaching its setpoint, vents closed while calling, compressor short-cycling or running non-stop, wrong panel clock (optional auto-fix), and a filter reminder with a badge in the page header.
 - **Automation:** time rules, away mode, weather rules (freeze and heat-wave protection from the forecast), presence, and room-sensor rules. One master **Auto** switch turns all of it off.
 - **Alerts** through Pushover, and **Home Assistant** through MQTT discovery: dozens of entities, an events entity, presence and room-sensor input, five blueprints and a generated dashboard.
+- **Prometheus and Grafana:** `/metrics` plus an importable dashboard for long-term graphs of temperatures, setpoints, vents, run time and health. See [Prometheus and Grafana](#prometheus-and-grafana).
 - **Built-in help:** every control has a `?` tip that links to a full guide at `/docs`.
 
 ## Safety defaults
@@ -38,7 +39,7 @@ A web app, API and automation engine for a **Carrier ComfortZone II** zoned HVAC
 - A ComfortZone II panel (the equipment controller board with RS-485 terminals).
 - A **USB-to-RS-485 adapter** (a Waveshare USB-RS485 with an FTDI chip works; the author's shows up as `/dev/ttyUSB0`).
 - A Docker host within cable reach of the panel. Unraid is covered below; any Linux Docker host works.
-- Optional: Pushover (phone alerts), Home Assistant with an MQTT broker, room sensors (for example ThermoPro Bluetooth sensors through Home Assistant).
+- Optional: Pushover (phone alerts), Prometheus and Grafana for long-term graphs, Home Assistant with an MQTT broker, room sensors (for example ThermoPro Bluetooth sensors through Home Assistant).
 
 ## Try it without an HVAC system
 
@@ -373,6 +374,12 @@ scrape_configs:
     authorization:                      # with API_TOKEN; or use basic_auth with WEB_USER / WEB_PASS
       credentials_file: /etc/prometheus/czii.token
 ```
+
+**Grafana:** add Prometheus as a data source, then import `docs/grafana/czii-dashboard.json` (Dashboards, New, Import). It has 14 panels and asks which data source to use. The full list of metrics is in the in-app guide at `/docs#prometheus`.
+
+**On Unraid:** install Prometheus and Grafana from the Apps store. Put `prometheus.yml` and the token file in Prometheus's config folder, and run both containers as user `99:100` (Extra Parameters: `--user 99:100`) so they can write their data folders. Grafana listens on port 3000 by default; if another service has it, map a different host port. Use the server's IP address, not `localhost`, in the data source URL and the scrape target.
+
+Prometheus keeps 15 days of data by default; add `--storage.tsdb.retention.time=30d` (or longer) to keep more. Run-time and trend panels need a few hours of data before they say much.
 
 ## API
 
