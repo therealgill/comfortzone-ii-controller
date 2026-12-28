@@ -15,6 +15,20 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.22] - 2026-12-27
+
+### Added
+- **Search the help.** A box at the top of the help page stays in place as you scroll and searches every word of the guide, including tables and the list of metrics, not just the headings. It filters as you type, ranks the best matches first, highlights the hits in the page, and narrows the contents list to the sections that match. Press `/` to jump to it, the arrow keys and Enter to open a result, Esc to close it.
+
+### Changed
+- **A shorter contents list.** The left-hand contents list is now a set of collapsible groups. It only opens the group you are reading, marks the section you are in, and scrolls on its own when it is taller than the window, so every entry can be reached. Entries that were filed under the wrong tab (colour schemes, appearance, version, credits, outdoor source) are regrouped.
+- **On a phone** the contents list is behind a **Contents** button next to the search box instead of sitting above the guide.
+
+### Fixed
+- Long code samples on the help page no longer make the page wider than a phone screen.
+
+---
+
 ## [3.21] - 2026-12-27
 
 ### Added

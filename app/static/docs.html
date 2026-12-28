@@ -16,30 +16,59 @@
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/assets/fonts/barlow-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
-:root{--bg:#0a1318;--sheet:#101e25;--ink:#e7f1f4;--ink2:#8ea6af;--rule:#223641;--cool-ink:#6cc9e4;--flame-ink:#f4b84f;--alert:#ff8a7a;
+:root{--bar:57px;--hit:#6b5410;--bg:#0a1318;--sheet:#101e25;--ink:#e7f1f4;--ink2:#8ea6af;--rule:#223641;--cool-ink:#6cc9e4;--flame-ink:#f4b84f;--alert:#ff8a7a;
   --f:"Barlow",system-ui,sans-serif;--fc:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;color-scheme:dark}
-:root[data-theme=light]{--bg:#e4ebee;--sheet:#f7fafb;--ink:#10252e;--ink2:#4d636c;--rule:#cbd8dd;--cool-ink:#0b6f89;--flame-ink:#925400;--alert:#b42318;color-scheme:light}
+:root[data-theme=light]{--hit:#ffe08a;--bg:#e4ebee;--sheet:#f7fafb;--ink:#10252e;--ink2:#4d636c;--rule:#cbd8dd;--cool-ink:#0b6f89;--flame-ink:#925400;--alert:#b42318;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f)}
 a{color:var(--cool-ink)}
 :focus-visible{outline:2px solid var(--cool-ink);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:16px 16px 60px;display:grid;grid-template-columns:1fr;gap:20px}
 @media(min-width:900px){.wrap{grid-template-columns:220px 1fr;align-items:start}}
-nav.toc{position:sticky;top:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:12px 14px;font-size:15px}
-nav.toc b{display:block;font:600 14px var(--fc);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
-nav.toc b:first-child{margin-top:0}
-nav.toc a{display:block;padding:3px 0;text-decoration:none}
+.bar{grid-column:1/-1;position:sticky;top:0;z-index:30;background:var(--bg);padding:8px 0;margin:-8px 0 0;border-bottom:1px solid var(--rule)}
+.bar form{display:flex;gap:8px;align-items:center}
+#q{flex:1;min-width:0;height:40px;font:400 16px var(--f);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:0 12px}
+#q::placeholder{color:var(--ink2)}
+#tocbtn{display:none;height:40px;font:600 15px var(--fc);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:0 12px;cursor:pointer}
+#qstat{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#qres{position:absolute;left:0;right:0;top:100%;max-height:min(70vh,560px);overflow:auto;background:var(--sheet);border:1px solid var(--rule);border-top:0;border-radius:0 0 5px 5px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#qres[hidden]{display:none}
+#qres a{display:block;padding:8px 12px;text-decoration:none;color:var(--ink);border-top:1px solid var(--rule)}
+#qres a:first-child{border-top:0}
+#qres a:hover,#qres a.on{background:var(--bg)}
+#qres b{font:600 16px var(--fc)}
+#qres small{display:block;color:var(--ink2);font-size:13px}
+#qres span{display:block;color:var(--ink2);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+#qres .none{padding:12px;color:var(--ink2)}
+mark.hit,#qres mark{background:var(--hit);color:var(--ink);border-radius:2px;padding:0 1px}
+nav.toc{position:sticky;top:calc(var(--bar) + 12px);max-height:calc(100vh - var(--bar) - 24px);overflow:auto;overscroll-behavior:contain;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:8px 14px;font-size:15px}
+nav.toc details{border-top:1px solid var(--rule)}
+nav.toc details:first-child{border-top:0}
+nav.toc summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:600 14px var(--fc);color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;padding:8px 0}
+nav.toc summary::-webkit-details-marker{display:none}
+nav.toc summary::before{content:"\25B8";display:inline-block;width:1em;line-height:1;transition:transform .12s}
+nav.toc details[open]>summary::before{transform:rotate(90deg)}
+nav.toc details[open]{padding-bottom:6px}
+nav.toc a{display:block;padding:3px 0 3px 10px;margin-left:2px;text-decoration:none;border-left:2px solid transparent}
 nav.toc a:hover{text-decoration:underline}
-@media(max-width:899px){nav.toc{position:static}}
+nav.toc a.cur{color:var(--ink);font-weight:600;border-left-color:var(--cool-ink)}
+nav.toc .gone{display:none}
+@media(max-width:899px){
+ #tocbtn{display:block}
+ nav.toc{display:none;position:fixed;z-index:25;left:0;right:0;top:var(--bar);max-height:calc(100vh - var(--bar));border-radius:0;border-width:1px 0}
+ body.tocopen nav.toc{display:block}
+}
 main{min-width:0}
 h1{font:600 28px/1.2 var(--fc);margin:0 0 4px}
 h2{font:600 22px/1.2 var(--fc);margin:34px 0 8px;padding-top:10px;border-top:1px solid var(--rule)}
-h3{font:600 17px/1.3 var(--fc);margin:20px 0 4px;scroll-margin-top:12px}
-h2,h3,section{scroll-margin-top:12px}
+h3{font:600 17px/1.3 var(--fc);margin:20px 0 4px}
+h2,h3,section{scroll-margin-top:calc(var(--bar) + 12px)}
 p{margin:6px 0}
 ul{margin:6px 0;padding-left:22px}
 li{margin:3px 0}
-code,kbd{font:500 14px ui-monospace,Menlo,Consolas,monospace;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
+pre{font:500 14px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:10px 12px;overflow-x:auto;max-width:100%}
+pre code{border:0;padding:0;background:none;overflow-wrap:normal}
+code,kbd{overflow-wrap:anywhere;font:500 14px ui-monospace,Menlo,Consolas,monospace;background:var(--sheet);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
 .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--ink2)}
 .note{border-left:3px solid var(--cool-ink);background:var(--sheet);padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
 .warn{border-left-color:var(--alert)}
@@ -53,64 +82,85 @@ td:first-child{white-space:nowrap}
 </head>
 <body>
 <div class="wrap">
-<nav class="toc" aria-label="Contents">
-  <b>Start</b>
-  <a href="#overview">Overview</a>
-  <a href="#safety">Safety and read-only</a>
-  <a href="#header">Header</a>
-  <b>Home tab</b>
-  <a href="#system-summary">Right now</a>
-  <a href="#zones">Zones</a>
-  <a href="#bulk">Change several zones</a>
-  <a href="#hold-for">Timed holds</a>
-  <a href="#scenes">Scenes</a>
-  <a href="#health">Needs attention</a>
-  <a href="#room-sensors">Room sensors</a>
-  <b>Weather tab</b>
-  <a href="#forecast">Forecast</a>
-  <a href="#rules">Weather rules</a>
-  <a href="#rule-editor">Rule editor</a>
-  <b>Schedules tab</b>
-  <a href="#schedules">Panel schedules</a>
-  <b>History tab</b>
-  <a href="#history">Temperature history</a>
-  <a href="#runtime">Run time and cost</a>
-  <a href="#history-export">Exporting data</a>
-  <a href="#outdoor-source">Outdoor temperature source</a>
-  <a href="#color-schemes">Color schemes</a>
-  <a href="#appearance">Appearance: temperature shading, holidays, seasons</a>
-  <a href="#version">Version and changelog</a>
-  <a href="#credits">Credits and licenses</a>
-  <b>System tab</b>
-  <a href="#system">Heating and cooling</a>
-  <a href="#away">Away</a>
-  <a href="#presence">Leaving and arriving</a>
-  <a href="#maintenance">Maintenance</a>
-  <a href="#clock">Panel clock</a>
-  <a href="#activity">Activity log</a>
-  <a href="#diagnostics">Diagnostics</a>
-  <b>Try it without a panel</b>
-  <a href="#mock-panel">Mock panel</a>
-  <b>Prometheus</b>
-  <a href="#prometheus">Prometheus and Grafana</a>
-  <a href="#metrics-list">Exported metrics</a>
-  <b>Home Assistant</b>
-  <a href="#home-assistant">Setup and entities</a>
-  <a href="#ha-events">Events</a>
-  <a href="#ha-presence">Presence from Home Assistant</a>
-  <a href="#ha-blueprints">Blueprints and dashboard</a>
-  <a href="#ha-topics">MQTT topics</a>
-  <a href="#rules-config">Time rules (config.yaml)</a>
-  <b>Reference</b>
-  <a href="#settings">Container settings</a>
-  <a href="#limits">Temperature limits</a>
-  <a href="#troubleshooting">Troubleshooting</a>
+<div class="bar">
+  <form role="search" onsubmit="return false">
+    <input id="q" type="search" placeholder="Search the guide (press / to focus)" aria-label="Search the guide" autocomplete="off" spellcheck="false" aria-controls="qres" aria-expanded="false">
+    <button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">Contents</button>
+  </form>
+  <div id="qstat" role="status" aria-live="polite"></div>
+  <div id="qres" role="listbox" aria-label="Search results" hidden></div>
+</div>
+
+<nav class="toc" id="toc" aria-label="Contents">
+  <details class="grp"><summary>Start</summary>
+    <a href="#overview">Overview</a>
+    <a href="#safety">Safety and read-only</a>
+    <a href="#header">Header</a>
+  </details>
+  <details class="grp"><summary>Home tab</summary>
+    <a href="#system-summary">Right now</a>
+    <a href="#zones">Zones</a>
+    <a href="#bulk">Change several zones</a>
+    <a href="#hold-for">Timed holds</a>
+    <a href="#scenes">Scenes</a>
+    <a href="#health">Needs attention</a>
+    <a href="#room-sensors">Room sensors</a>
+  </details>
+  <details class="grp"><summary>Weather tab</summary>
+    <a href="#forecast">Forecast</a>
+    <a href="#rules">Weather rules</a>
+    <a href="#rule-editor">Rule editor</a>
+    <a href="#outdoor-source">Outdoor temperature source</a>
+  </details>
+  <details class="grp"><summary>Schedules tab</summary>
+    <a href="#schedules">Panel schedules</a>
+  </details>
+  <details class="grp"><summary>History tab</summary>
+    <a href="#history">Temperature history</a>
+    <a href="#runtime">Run time and cost</a>
+    <a href="#history-export">Exporting data</a>
+  </details>
+  <details class="grp"><summary>System tab</summary>
+    <a href="#system">Heating and cooling</a>
+    <a href="#away">Away</a>
+    <a href="#presence">Leaving and arriving</a>
+    <a href="#maintenance">Maintenance</a>
+    <a href="#clock">Panel clock</a>
+    <a href="#activity">Activity log</a>
+    <a href="#diagnostics">Diagnostics</a>
+  </details>
+  <details class="grp"><summary>Look and about</summary>
+    <a href="#color-schemes">Color schemes</a>
+    <a href="#appearance">Appearance: temperature shading, holidays, seasons</a>
+    <a href="#version">Version and changelog</a>
+    <a href="#credits">Credits and licenses</a>
+  </details>
+  <details class="grp"><summary>Try and connect</summary>
+    <a href="#mock-panel">Mock panel</a>
+    <a href="#prometheus">Prometheus and Grafana</a>
+    <a href="#metrics-list">Exported metrics</a>
+  </details>
+  <details class="grp"><summary>Home Assistant</summary>
+    <a href="#home-assistant">Setup and entities</a>
+    <a href="#ha-events">Events</a>
+    <a href="#ha-presence">Presence from Home Assistant</a>
+    <a href="#ha-blueprints">Blueprints and dashboard</a>
+    <a href="#ha-topics">MQTT topics</a>
+  </details>
+  <details class="grp"><summary>Reference</summary>
+    <a href="#rules-config">Time rules (config.yaml)</a>
+    <a href="#settings">Container settings</a>
+    <a href="#limits">Temperature limits</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </details>
 </nav>
 
 <main>
 <div class="top"><a href="/">&larr; Back to the controller</a></div>
 <h1>Home comfort help</h1>
 <p>Every control in the app has a small <b>?</b> next to it. Hover over it, tap it, or focus it with the keyboard for a short explanation, then follow <b>Learn more</b> to the matching section below.</p>
+
+<p><b>Searching:</b> the box at the top searches every word of this guide, not just the headings. Results appear as you type, the matches are highlighted in the page, and the contents list narrows to the sections that match. Press <kbd>/</kbd> to jump to the box, <kbd>&darr;</kbd> and <kbd>Enter</kbd> to open a result, and <kbd>Esc</kbd> to close it or clear the box. On a phone, the <b>Contents</b> button opens the list.</p>
 
 <section id="overview">
 <h2>Overview</h2>
@@ -814,5 +864,215 @@ td:first-child{white-space:nowrap}
 </section>
 </main>
 </div>
+<script>
+(function(){
+"use strict";
+var main=document.querySelector("main"),input=document.getElementById("q"),res=document.getElementById("qres"),
+    stat=document.getElementById("qstat"),toc=document.getElementById("toc"),btn=document.getElementById("tocbtn"),
+    bar=document.querySelector(".bar");
+if(!main||!input||!toc)return;
+var mobile=window.matchMedia("(max-width:899px)");
+var links=[].slice.call(toc.querySelectorAll("a")),groups=[].slice.call(toc.querySelectorAll("details"));
+var rowN=0;
+
+function txt(el){return (el.textContent||"").replace(/\s+/g," ").trim()}
+function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)}
+function rx(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function eh(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function sizeBar(){document.documentElement.style.setProperty("--bar",bar.offsetHeight+"px")}
+
+/* ---- index: one entry per section intro, sub-heading and table row ---- */
+var chunks=[];
+function fold(s){return s.toLowerCase().replace(/[-_]/g," ")}
+function add(c){c.low=fold(c.title+" \n"+c.sect+" \n"+c.text);c.tlow=fold(c.title);c.slow=fold(c.sect);c.flat=fold(c.text);chunks.push(c)}
+[].forEach.call(main.querySelectorAll("section"),function(sec){
+  var h2=sec.querySelector("h2");if(!h2)return;
+  var sect=txt(h2),cur={id:sec.id,title:sect,sect:"",nodes:[h2],text:"",sec:sec.id};
+  [].forEach.call(sec.children,function(ch){
+    if(ch===h2)return;
+    if(ch.tagName==="H3"){
+      add(cur);
+      if(!ch.id)ch.id=sec.id+"-"+slug(txt(ch));
+      cur={id:ch.id,title:txt(ch),sect:sect,nodes:[ch],text:"",sec:sec.id};
+    }else if(ch.classList.contains("tbl")||ch.tagName==="TABLE"){
+      var parent=cur;
+      [].forEach.call(ch.querySelectorAll("tr"),function(r){
+        if(r.querySelector("th")||!r.children.length)return;
+        if(!r.id)r.id="row-"+(++rowN);
+        add({id:r.id,title:txt(r.children[0]),sect:parent.title,nodes:[r],text:[].slice.call(r.children,1).map(txt).join(" \u00b7 "),sec:sec.id,row:true});
+      });
+    }else{cur.text+=" "+txt(ch);cur.nodes.push(ch)}
+  });
+  add(cur);
+});
+
+/* ---- search ---- */
+function terms(q){return fold(q).split(/\s+/).filter(Boolean)}
+function search(t){
+  var out=[],phrase=t.join(" ");
+  chunks.forEach(function(c,i){
+    var score=0;
+    for(var k=0;k<t.length;k++){
+      if(c.low.indexOf(t[k])<0)return;
+      if(c.tlow.indexOf(t[k])>=0)score+=10+(c.tlow===t[k]?5:0);
+      else if(c.slow.indexOf(t[k])>=0)score+=3;
+      var n=0,p=-1;while(n<5&&(p=c.low.indexOf(t[k],p+1))>=0)n++;
+      score+=n;
+    }
+    if(c.tlow===phrase)score+=15;if(t.length>1){if(c.tlow.indexOf(phrase)>=0)score+=25;else if(c.flat.indexOf(phrase)>=0)score+=12}
+    out.push({c:c,i:i,score:score-(c.row?.5:0)});
+  });
+  out.sort(function(a,b){return b.score-a.score||a.i-b.i});
+  return out;
+}
+function snippet(c,t){
+  var tx=c.text,low=fold(tx),best=-1;
+  t.forEach(function(w){var p=low.indexOf(w);if(p>=0&&(best<0||p<best))best=p});
+  if(best<0)return tx.slice(0,130)+(tx.length>130?"\u2026":"");
+  var a=Math.max(0,best-45),b=Math.min(tx.length,best+110);
+  return (a>0?"\u2026":"")+tx.slice(a,b)+(b<tx.length?"\u2026":"");
+}
+function hl(s,t){
+  s=eh(s);
+  var re=new RegExp("("+t.map(function(w){return rx(eh(w))}).join("|")+")","gi");
+  return s.replace(re,"<mark>$1</mark>");
+}
+
+/* ---- highlight the hits in the page ---- */
+function unmark(){
+  var ms=main.querySelectorAll("mark.hit");
+  for(var i=0;i<ms.length;i++){var m=ms[i],p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()}
+}
+function mark(t){
+  if(!t.length)return;
+  var re=new RegExp("("+t.map(rx).join("|")+")","gi"),w=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+  while((n=w.nextNode())){re.lastIndex=0;if(re.test(n.nodeValue))nodes.push(n)}
+  nodes.slice(0,800).forEach(function(n){
+    var v=n.nodeValue,f=document.createDocumentFragment(),last=0,m;re.lastIndex=0;
+    while((m=re.exec(v))){
+      if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));
+      var k=document.createElement("mark");k.className="hit";k.textContent=m[0];f.appendChild(k);
+      last=m.index+m[0].length;if(!m[0].length)re.lastIndex++;
+    }
+    if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));
+    n.parentNode.replaceChild(f,n);
+  });
+}
+
+/* ---- contents list: filter while searching ---- */
+var saved=null;
+function filterToc(set){
+  links.forEach(function(a){
+    var el=document.getElementById(a.getAttribute("href").slice(1)),s=el&&el.closest("section");
+    a.classList.toggle("gone",!!set&&!(s&&set[s.id]));
+  });
+  groups.forEach(function(d){d.classList.toggle("gone",!d.querySelector("a:not(.gone)"))});
+  if(set&&!saved){saved=groups.map(function(d){return d.open})}
+  if(set){groups.forEach(function(d){d.open=!d.classList.contains("gone")})}
+  else if(saved){groups.forEach(function(d,i){d.open=saved[i]});saved=null}
+}
+
+/* ---- results panel ---- */
+var shown=[],act=-1,MAX=40;
+function setPanel(open){res.hidden=!open;input.setAttribute("aria-expanded",open?"true":"false");if(!open)act=-1}
+function mark_active(i){
+  var as=res.querySelectorAll("a");
+  [].forEach.call(as,function(a){a.classList.remove("on");a.setAttribute("aria-selected","false")});
+  act=i;
+  if(i>=0&&as[i]){as[i].classList.add("on");as[i].setAttribute("aria-selected","true");input.setAttribute("aria-activedescendant",as[i].id);
+    var top=as[i].offsetTop,h=as[i].offsetHeight;
+    if(top<res.scrollTop)res.scrollTop=top;else if(top+h>res.scrollTop+res.clientHeight)res.scrollTop=top+h-res.clientHeight;
+  }else input.removeAttribute("aria-activedescendant");
+}
+function run(){
+  var q=input.value.trim();
+  unmark();
+  if(q.length<2){setPanel(false);stat.textContent="";shown=[];filterToc(null);return}
+  var t=terms(q),r=search(t),set={},secN=0;
+  r.forEach(function(x){if(!set[x.c.sec]){set[x.c.sec]=1;secN++}});
+  filterToc(r.length?set:{});
+  mark(t);
+  shown=r.slice(0,MAX);
+  var msg=r.length?r.length+" result"+(r.length===1?"":"s")+" in "+secN+" section"+(secN===1?"":"s")+(r.length>MAX?" (showing the first "+MAX+")":""):"No matches for \u201c"+q+"\u201d";
+  stat.textContent=msg;
+  var h="";
+  if(!r.length)h='<div class="none">'+eh(msg)+'. Try fewer or shorter words.</div>';
+  shown.forEach(function(x,i){
+    h+='<a role="option" id="r'+i+'" href="#'+x.c.id+'" data-i="'+i+'" aria-selected="false"><b>'+hl(x.c.title,t)+'</b>'+
+       (x.c.sect?'<small>'+eh(x.c.sect)+'</small>':'')+'<span>'+hl(snippet(x.c,t),t)+'</span></a>';
+  });
+  res.innerHTML=h;res.scrollTop=0;setPanel(true);act=-1;
+}
+function go(c){
+  setPanel(false);
+  var target=null;
+  for(var i=0;i<c.nodes.length&&!target;i++){var n=c.nodes[i];target=n.matches&&n.matches("mark.hit")?n:n.querySelector&&n.querySelector("mark.hit")}
+  if(history.replaceState)history.replaceState(null,"","#"+c.id);
+  var head=document.getElementById(c.id);
+  if(target)target.scrollIntoView({block:"center"});else if(head)head.scrollIntoView({block:"start"});
+}
+var timer=null;
+input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,90)});
+input.addEventListener("focus",function(){if(shown.length&&input.value.trim().length>=2)setPanel(true)});
+input.addEventListener("keydown",function(e){
+  var open=!res.hidden,n=res.querySelectorAll("a").length;
+  if(e.key==="ArrowDown"&&n){e.preventDefault();if(!open)setPanel(true);mark_active((act+1)%n)}
+  else if(e.key==="ArrowUp"&&n){e.preventDefault();if(!open)setPanel(true);mark_active(act<=0?n-1:act-1)}
+  else if(e.key==="Enter"){e.preventDefault();clearTimeout(timer);if(input.value.trim().length>=2&&(!shown.length||open===false&&!res.innerHTML))run();var i=act>=0?act:0;if(shown[i])go(shown[i].c)}
+  else if(e.key==="Escape"){if(open)setPanel(false);else if(input.value){input.value="";run()}}
+});
+res.addEventListener("mousemove",function(e){var a=e.target.closest&&e.target.closest("a");if(a)mark_active(+a.dataset.i)});
+res.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;e.preventDefault();var x=shown[+a.dataset.i];if(x)go(x.c)});
+document.addEventListener("click",function(e){
+  if(!bar.contains(e.target))setPanel(false);
+  if(mobile.matches&&document.body.classList.contains("tocopen")&&!toc.contains(e.target)&&e.target!==btn)closeToc();
+});
+document.addEventListener("keydown",function(e){
+  var t=e.target,tag=t&&t.tagName;
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tag!=="INPUT"&&tag!=="TEXTAREA"&&tag!=="SELECT"){e.preventDefault();input.focus();input.select()}
+  else if(e.key==="Escape"&&document.body.classList.contains("tocopen"))closeToc();
+});
+
+/* ---- phone: Contents button ---- */
+function closeToc(){document.body.classList.remove("tocopen");btn.setAttribute("aria-expanded","false")}
+btn.addEventListener("click",function(){
+  var open=!document.body.classList.contains("tocopen");
+  document.body.classList.toggle("tocopen",open);btn.setAttribute("aria-expanded",open?"true":"false");
+  if(open)setPanel(false);
+});
+toc.addEventListener("click",function(e){if(mobile.matches&&e.target.closest("a"))closeToc()});
+if(mobile.addEventListener)mobile.addEventListener("change",function(){closeToc();sizeBar()});
+
+/* ---- contents list: highlight where you are, open that group ---- */
+var secs=[].slice.call(main.querySelectorAll("section")),linkOf={},curId=null,active=null,tick=false;
+links.forEach(function(a){linkOf[a.getAttribute("href").slice(1)]=a});
+groups.forEach(function(d){d.querySelector("summary").addEventListener("click",function(){d.dataset.user="1"})});
+function spy(){
+  tick=false;
+  if(!secs.length)return;
+  var y=bar.offsetHeight+24,id=secs[0].id;
+  for(var i=0;i<secs.length;i++){if(secs[i].getBoundingClientRect().top<=y)id=secs[i].id;else break}
+  if(id===curId)return;
+  curId=id;
+  links.forEach(function(a){a.classList.remove("cur")});
+  var a=linkOf[id];if(!a)return;
+  a.classList.add("cur");
+  var d=a.closest("details");
+  if(!saved){
+    if(active&&active!==d&&!active.dataset.user)active.open=false;
+    d.open=true;active=d;
+  }
+  var tb=toc.getBoundingClientRect(),ab=a.getBoundingClientRect();
+  if(ab.top<tb.top+8||ab.bottom>tb.bottom-8)toc.scrollTop+=ab.top-tb.top-toc.clientHeight/3;
+}
+function onScroll(){if(!tick){tick=true;requestAnimationFrame(spy)}}
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("hashchange",function(){curId=null;onScroll()});
+window.addEventListener("resize",function(){sizeBar();curId=null;onScroll()});
+window.addEventListener("load",function(){sizeBar();curId=null;spy()});
+groups.forEach(function(d){d.open=false});
+sizeBar();spy();
+})();
+</script>
 </body>
 </html>
