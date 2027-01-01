@@ -367,6 +367,12 @@ class Health:
             except (KeyError, TypeError, ValueError):
                 continue
             nm = names[i - 1] if i <= len(names) else f"Zone {i}"
+            if z.get("out"):        # switched Out on purpose: the panel is not conditioning it, so nothing is "wrong"
+                for k in (f"offrange:{i}", f"damper:{i}"):
+                    self._since.pop(k, None)
+                    self._clear(k)
+                self._sp.pop(i, None)
+                continue
             if self._sp.get(i) != (h, cl):            # setpoints just changed: give it time
                 self._sp[i] = (h, cl)
                 for k in (f"offrange:{i}", f"damper:{i}"):
