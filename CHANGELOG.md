@@ -15,6 +15,13 @@ Each entry groups changes under **Added**, **Changed** and **Fixed**.
 
 ---
 
+## [3.23] - 2027-01-01
+
+### Fixed
+- **"Needs attention" no longer flags zones that are switched Out.** A zone set to Out is left alone by the panel on purpose, so it drifts from its setpoints and its vents stay shut. The "not reaching its setpoint" and "vents closed" checks now skip those zones, clear anything already raised for them, and start their timers again when the zone is switched back.
+
+---
+
 ## [3.22] - 2026-12-27
 
 ### Added

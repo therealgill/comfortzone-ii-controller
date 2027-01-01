@@ -242,6 +242,38 @@ def test_zone_not_reaching_setpoint_alerts_after_the_delay_and_clears(env):
     assert not c.health.issues and spy.events[-1][0] == "health_cleared"
 
 
+def test_a_zone_switched_out_is_not_checked(env):
+    """Out means the panel is not conditioning the zone, so it is expected to drift from its setpoints."""
+    c = make(env); c.poll_once(); t0 = 1_700_000_000.0
+    hot = _status(c, temperature=85, damper_position=0, out=True)
+    for minutes in (0, 60, 121, 200, 600):
+        c.health.check(hot, t0 + minutes * 60)
+    assert not c.health.issues
+
+
+def test_switching_a_zone_out_clears_an_open_issue_and_switching_back_restarts_the_clock(env):
+    c = make(env); c.poll_once(); spy = Spy(c); t0 = 1_700_000_000.0
+    hot = _status(c, temperature=85, damper_position=0)
+    c.health.check(hot, t0); c.health.check(hot, t0 + 121 * 60)
+    assert {"offrange:1", "damper:1"} <= set(c.health.issues)
+    out = _status(c, temperature=85, damper_position=0, out=True)
+    c.health.check(out, t0 + 130 * 60)
+    assert not c.health.issues and spy.events[-1][0] == "health_cleared"
+    c.health.check(hot, t0 + 200 * 60)                      # back on: grace period starts again
+    assert not c.health.issues
+    c.health.check(hot, t0 + 200 * 60 + 121 * 60)
+    assert "offrange:1" in c.health.issues
+
+
+def test_other_zones_are_still_checked_when_one_is_out(env):
+    c = make(env); c.poll_once(); t0 = 1_700_000_000.0
+    st = json.loads(json.dumps(c.status)); st["system_time"] = None
+    st["zones"][0].update(temperature=85, out=True)
+    st["zones"][1].update(temperature=85, out=False)
+    c.health.check(st, t0); c.health.check(st, t0 + 121 * 60)
+    assert "offrange:2" in c.health.issues and "offrange:1" not in c.health.issues
+
+
 def test_changing_a_setpoint_restarts_the_clock(env):
     c = make(env); c.poll_once(); t0 = 1_700_000_000.0
     c.health.check(_status(c, temperature=85), t0)
